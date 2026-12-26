@@ -56,8 +56,12 @@ try {
   await page.goto('/services');
   await page.locator('main article').getByText('Published test service').waitFor();
   assert.equal(await page.locator('main article').count(), 1);
-  await page.locator('main article button').last().click();
+  await page.getByRole('link', {name: 'Published test service'}).first().click();
+  await page.locator('.service-layout .action').click();
   assert.equal(await page.locator('#enquiry-service').inputValue(), 'Published test service');
+  await page.goto('/services/' + samples.services[0].id);
+  await page.getByRole('heading', {name:'Page Not Found',exact:false}).waitFor();
+  assert.equal(await page.locator('.service-layout').count(), 0);
   assert.deepEqual(errors, []);
   console.log('Cloud mode passed empty, offline, retry, draft filtering and quote preselection tests.');
 } finally {

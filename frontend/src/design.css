@@ -212,3 +212,36 @@ main .catalog-tabs button:hover { border-color:#234075 }
   .catalog-head>span {font-size:13px}
   main .catalog-tabs button {font-size:12px; padding:8px 10px; min-height:44px}
 }
+
+/* Technical service pages */
+.detail-banner>img { width:65%; left:auto }
+.detail-banner:after { background:linear-gradient(90deg,#061b34 35%,#061b34da 54%,#061b3426 100%) }
+.detail-banner nav { flex-wrap:wrap; row-gap:6px }
+.detail-banner h1 { max-width:68%; font-size:clamp(33px,3.6vw,60px) }
+.service-layout,.related-tests { color:var(--ink); padding-block:clamp(40px,5vw,84px) }
+.service-layout { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(314px,1fr); align-items:start; gap:8% }
+.service-layout .eyebrow { color:var(--burnt) }
+.service-layout h2,.related-tests h2 { font-size:clamp(24px,2vw,33px); font-weight:780; letter-spacing:-.035em; line-height:1.22; margin:13px 0 20px }
+.service-layout p:not(.eyebrow) { line-height:1.75; color:#46576b; margin-bottom:14px; font-size:17px }
+.service-layout p+h2:not(.eyebrow+h2) { margin-top:36px }
+.service-layout li,.related-tests a { display:flex; gap:14px; padding:17px 0; border-top:1px solid var(--rule); align-items:center }
+.service-layout li svg,.related-tests svg { color:var(--burnt); flex:none }
+.service-layout aside { background:white; border:1px solid var(--rule); border-top:4px solid var(--hot); padding:clamp(24px,2.6vw,42px); border-radius:8px; display:flex; flex-direction:column; align-items:flex-start }
+.service-layout aside h2,.related-tests h2 { margin-top:0 }
+.service-layout aside .action { width:100%; margin:12px 0 15px }
+.service-layout aside .text-link { width:100%; border-top:1px solid var(--rule); margin-top:10px; padding-top:20px }
+.service-layout aside span { font-size:14px; color:#31577d }
+.related-tests { background:white }
+.related-tests a { justify-content:space-between; font-weight:650; font-size:17px }
+.related-tests a:hover { color:var(--burnt) }
+.service-search { position:relative; display:flex; align-items:center; color:#475970; width:min(100%,340px) }
+.service-search svg { position:absolute; left:14px; pointer-events:none }
+.service-search input { min-height:46px; width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:9px 12px 9px 42px; background:white; font-size:16px }
+.service-search input::placeholder {color:#576a80}
+@media (max-width:800px) {
+  .detail-banner>img {width:100%}
+  .detail-banner:after {background:linear-gradient(105deg,#04172df7,#061c36b8)}
+  .detail-banner h1 {max-width:100%}
+  .service-layout {grid-template-columns:1fr; gap:28px}
+  .service-search {width:100%}
+}

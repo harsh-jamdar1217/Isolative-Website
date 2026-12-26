@@ -1,22 +1,47 @@
 import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 import { loadEnv } from 'vite';
 
-const { SEO: pages } = JSON.parse(await readFile('src/data/site.json', 'utf8'));
+const { SEO: pages, SERVICES_LIST } = JSON.parse(await readFile('src/data/site.json', 'utf8'));
 const template = await readFile('dist/index.html', 'utf8');
-const url = loadEnv('production', process.cwd()).VITE_SITE_URL?.trim();
+const env = loadEnv('production', process.cwd());
+const url = env.VITE_SITE_URL?.trim();
 if (url && !/^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(url)) {
   throw new Error('VITE_SITE_URL must be the HTTPS site origin without a path');
 }
 const origin = url ? new URL(url).origin : '';
+// Only generate share metadata from the same public catalog the visitor sees.
+let catalog = SERVICES_LIST;
+const catalogOrigin = env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '');
+if (catalogOrigin) {
+  if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(catalogOrigin)) throw new Error('Invalid Supabase origin');
+  const endpoint = new URL('/rest/v1/services', catalogOrigin);
+  endpoint.search = 'select=id,title,short_description,published&published=eq.true&order=display_order.asc,id.asc';
+  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (!key?.startsWith('sb_publishable_')) throw new Error('A Supabase publishable key is required');
+  const response = await fetch(endpoint, {
+    headers: {apikey: key}, redirect: 'error', signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error('Unable to read the public service catalog (' + response.status + ')');
+  const rows = await response.json();
+  catalog = rows.filter(row => row.published === true).map(row => ({...row, shortDescription: row.short_description}));
+}
+for (const {id, title, shortDescription} of catalog) {
+  if (!/^[a-z0-9-]{1,100}$/.test(id)) throw new Error('Invalid service slug');
+  pages['/services/' + id] = {title, description: shortDescription || title};
+}
+function escapeHtml(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
 const urls = [];
-for (const [path, {title: name, description}] of Object.entries(pages)) {
+for (const [path, {title: name, description: summary}] of Object.entries(pages)) {
   const hidden = path === '/404';
-  const title = name + ' | Isolative Electricals';
+  const description = escapeHtml(summary);
+  const title = escapeHtml(name) + ' | Isolative Electricals';
   const canonical = origin + path;
   let html = template
-    .replace(/<title>.*?<\/title>/, '<title>' + title + '</title>')
-    .replace(/(<meta\s+(?:name|property)="(?:og:|twitter:)?description"\s+content=")[^"]*/g, '$1' + description)
-    .replace(/(<meta\s+(?:name|property)="(?:og:|twitter:)title" content=")[^"]*/g, '$1' + title)
+    .replace(/<title>.*?<\/title>/, () => '<title>' + title + '</title>')
+    .replace(/(<meta\s+(?:name|property)="(?:og:|twitter:)?description"\s+content=")[^"]*/g, (_, prefix) => prefix + description)
+    .replace(/(<meta\s+(?:name|property)="(?:og:|twitter:)title" content=")[^"]*/g, (_, prefix) => prefix + title)
     .replace('rel="canonical" href="/"', 'rel="canonical" href="' + canonical + '"')
     .replace('property="og:url" content="/"', 'property="og:url" content="' + canonical + '"')
     .replaceAll('content="/share.jpg"', 'content="' + origin + '/share.jpg"');
@@ -48,9 +73,7 @@ for (const family of ['public-sans', 'plus-jakarta-sans', 'jetbrains-mono']) {
   await copyFile('node_modules/@fontsource-variable/' + family + '/LICENSE', 'dist/' + family + '-LICENSE.txt');
 }
 
-const catalogOrigin = loadEnv('production', process.cwd()).VITE_SUPABASE_URL?.trim().replace(/\/$/, '');
 if (catalogOrigin) {
-  if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(catalogOrigin)) throw new Error('Invalid Supabase origin');
   const headers = await readFile('dist/_headers', 'utf8');
   await writeFile('dist/_headers', headers.replace("default-src 'self';",
     "default-src 'self'; connect-src 'self' " + catalogOrigin + ";"));

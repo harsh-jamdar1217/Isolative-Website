@@ -1,27 +1,36 @@
 import { useSite } from '../data/site';
 import { useEffect } from 'react';
+import { services, useCatalog } from '../data/catalog';
 import { useLocation } from 'react-router-dom';
 
 
 export function RouteMetadata() {
   const { pathname } = useLocation();
-  const { SEO } = useSite();
+  const { SEO, SERVICES_LIST } = useSite();
+  const { items, status } = useCatalog(services, SERVICES_LIST);
+  const slug = pathname.match(/^\/services\/([a-z0-9-]+)\/?$/)?.[1];
+  const service = items.find(row => row.id === slug);
   useEffect(() => {
     const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
-    const key = Object.hasOwn(SEO, path) ? path as keyof typeof SEO : '/404';
-    const { title, description } = SEO[key];
+    const key = slug && status !== 'ready' ? '/services'
+      : Object.hasOwn(SEO, path) ? path as keyof typeof SEO : '/404';
+    const { title, description } = service
+      ? { title: service.title, description: service.shortDescription || service.title }
+      : SEO[key];
     document.title = title + ' | Isolative Electricals';
-    const canonical = new URL(key, location.origin).href;
+    const canonical = new URL(service ? path : key, location.origin).href;
     const values = {
       description, 'og:description': description, 'twitter:description': description,
       'og:title': document.title, 'twitter:title': document.title, 'og:url': canonical,
-      robots: key === '/404' ? 'noindex, nofollow' : 'index, follow',
+      robots: !service && key === '/404' ? 'noindex, nofollow' : 'index, follow',
     };
     for (const [name, content] of Object.entries(values)) {
       document.querySelector(`meta[name="${name}"],meta[property="${name}"]`)?.setAttribute('content', content);
     }
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical);
+  }, [pathname, SEO, service, slug, status]);
+  useEffect(() => {
     document.querySelector<HTMLElement>('#main-content')?.focus({ preventScroll: true });
-  }, [pathname, SEO]);
+  }, [pathname]);
   return null;
 }

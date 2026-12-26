@@ -7,8 +7,9 @@ import {
   ArrowRight,
   X,
   CheckCircle2,
+  Search,
 } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ServiceItem } from '../data/companyData';
 import { ServiceElectricalIcon } from './ElectricalIcons';
 
@@ -29,10 +30,20 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
   const [selection, setSelectedService] = useState<ServiceItem | null>(null);
   const selectedService = SERVICES_LIST.find(row => row.id === selection?.id);
 
-  const filteredServices =
-    activeFilter === 'all'
-      ? SERVICES_LIST
-      : SERVICES_LIST.filter((s) => s.category === activeFilter);
+  const query = params.get('q') || '';
+  const words = query.trim().toLowerCase().split(/\s+/);
+  const matching = SERVICES_LIST.filter(item => {
+    const text = [item.title, item.categoryLabel, item.shortDescription, ...item.keyActivities].join(' ').toLowerCase();
+    return words.every(word => text.includes(word));
+  });
+  const filteredServices = matching.filter(item => activeFilter === 'all' || item.category === activeFilter);
+
+  function updateFilter(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  }
 
   return (
     <section
@@ -43,14 +54,18 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="catalog-head">
           <h2 id="services-main-heading">Service directory</h2>
-          {status === 'ready' && <span>{filteredServices.length} of {SERVICES_LIST.length} services</span>}
+          <label className="service-search">
+            <Search size={18} aria-hidden="true"/>
+            <input type="search" aria-label="Search services" placeholder="Search tests or equipment"
+              value={query} maxLength={100} onChange={e => updateFilter('q', e.target.value)}/>
+          </label>
         </div>
         <CatalogStatus status={status} label="services" retry={services.refresh} />
-        {status === 'ready' && !filteredServices.length && (
+        {status === 'ready' && !SERVICES_LIST.length && (
           <p role="status" className="mb-6">No services are currently listed here. Contact our team for assistance.</p>
         )}
         {/* Category Filters Bar */}
-        <div className="mb-10">
+        <div className="mb-6">
           <div
             className="catalog-tabs"
             role="group"
@@ -60,15 +75,15 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
               const isActive = activeFilter === tab.id;
               const count =
                 tab.id === 'all'
-                  ? SERVICES_LIST.length
-                  : SERVICES_LIST.filter((s) => s.category === tab.id).length;
+                  ? matching.length
+                  : matching.filter((s) => s.category === tab.id).length;
 
               return (
                 <button
                   key={tab.id}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setParams(tab.id === 'all' ? {} : {category: tab.id}, {replace:true})}
+                  onClick={() => updateFilter('category', tab.id === 'all' ? '' : tab.id)}
                   className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl border transition-all duration-150 whitespace-nowrap cursor-pointer shrink-0 ${
                     isActive
                       ? 'bg-[#234075] border-[#234075] text-white shadow-xs'
@@ -91,7 +106,12 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
           </div>
         </div>
 
-        {/* Responsive Grid of Equal-Sized Service Cards */}
+        {status === 'ready' && SERVICES_LIST.length > 0 && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+            <span role="status">{filteredServices.length ? filteredServices.length+' of '+SERVICES_LIST.length+' services' : 'No matching services. Try another test name or category.'}</span>
+            {(query || activeFilter !== 'all') && <button type="button" className="underline font-semibold" onClick={() => setParams({}, {replace:true})}>Clear filters</button>}
+          </div>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredServices.map((service) => (
             <article
@@ -118,7 +138,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
 
                 {/* Service Name */}
                 <h3 className="text-lg font-bold text-[#0F172A] group-hover:text-[#234075] transition-colors duration-150 mb-2.5 leading-snug">
-                  {service.title}
+                  <Link className="hover:underline underline-offset-4" to={'/services/'+service.id}>{service.title}</Link>
                 </h3>
 
                 {/* Short, Simple, Easy-to-Understand Description (approx 15-25 words) */}
@@ -131,11 +151,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                 <button
                   type="button"
-                  onClick={() => setSelectedService(service)}
+                  aria-label={'Quick view of '+service.title} onClick={() => setSelectedService(service)}
                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#234075] hover:text-[#09645E] transition-colors cursor-pointer group/link"
                 >
-                  <span>{copy.Learn_More}</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/link:translate-x-0.5" />
+                  <span>Quick view</span>
+
                 </button>
 
                 <button
@@ -225,6 +245,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 onClick={() => setSelectedService(null)}
                 className="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
               >{copy.Close}</button>
+              <Link className="text-link" to={'/services/'+selectedService.id}>Full details <ArrowRight size={16}/></Link>
 
               <button
                 type="button"

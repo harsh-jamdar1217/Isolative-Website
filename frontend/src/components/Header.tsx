@@ -40,7 +40,7 @@ export function Header() {
     <div className="wrap mast-row">
       <Link className="brand" to="/" aria-label={copy.Isolative_Electricals_Private_Limited_Home}><BrandLogo className="brand-logo" /></Link>
       <nav className="primary-nav" aria-label={copy.Primary_Navigation}>
-        {NAV_ITEMS.map(({path, label}) => <NavLink to={path} end key={path}>{label}</NavLink>)}
+        {NAV_ITEMS.map(({path, label}) => <NavLink to={path} end={path !== '/services'} key={path}>{label}</NavLink>)}
       </nav>
       <Link to="/contact" className="action action-orange quote-link">{copy.Get_a_Quote}<ArrowUpRight size={18}/></Link>
       <button ref={toggle} id="menu-toggle" type="button" aria-expanded={open} aria-controls="mobile-navigation"
@@ -49,7 +49,7 @@ export function Header() {
       </button>
     </div>
     <nav id="mobile-navigation" aria-label={copy.Mobile_Navigation} hidden={!open}>
-      {NAV_ITEMS.map(({path,label}) => <NavLink key={path} to={path} end onClick={() => setOpen(false)}>{label}<ChevronRight size={18}/></NavLink>)}
+      {NAV_ITEMS.map(({path,label}) => <NavLink key={path} to={path} end={path !== '/services'} onClick={() => setOpen(false)}>{label}<ChevronRight size={18}/></NavLink>)}
     </nav>
   </header>;
 }

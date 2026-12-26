@@ -4,7 +4,7 @@ The public site on `main` runs as a static React application. Node.js is needed 
 
 ## Design preview
 
-[Desktop](docs/design/desktop.jpg) · [Mobile](docs/design/mobile.jpg) · [Full homepage](docs/design/homepage.jpg)
+[Desktop](docs/design/desktop.jpg) · [Mobile](docs/design/mobile.jpg) · [Full homepage](docs/design/homepage.jpg) · [Service page](docs/design/service.jpg) · [Service page on mobile](docs/design/service-mobile.jpg)
 
 ![Isolative Electricals homepage with a field engineer, transformer and links to services and projects](docs/design/desktop.jpg)
 
@@ -24,6 +24,7 @@ Open http://127.0.0.1:3000/. The frontend folder works independently.
 
 ## Visitor journeys
 
+- Search Services by test name or equipment and narrow the results by category. The URL preserves both filters. Open a service title for its scope, related tests and a shareable link such as `/services/transformer-tan-delta`.
 - Browse services, equipment, projects and industries. The quotation link carries the chosen item to Contact. Select **Open email draft**, complete the message and send it in your email app.
 - On Careers, choose a job, review its responsibilities, then select **Apply by email**. Attach the CV and send it in your email app.
 - The recipient is visible for visitors without a configured email client. Phone and WhatsApp links are also available on Contact.
@@ -65,4 +66,4 @@ For a cloud preview, create an untracked frontend/.env.staging.local using the t
 npm run dev -- --mode staging
 ```
 
-For a production build set both values in the hosting environment before running npm run build. Confirm the approved listings have been published first. To run the isolated cloud browser checks after installing Chromium, use `node tests/catalog.mjs`. The original browser checks use a default build with both variables unset.
+For a production build set both values in the hosting environment before running npm run build. Confirm the approved listings have been published first. The build reads the public service list to generate direct links, page descriptions and sitemap entries. Rebuild after publishing, updating or withdrawing services to keep static pages and link previews in sync. If the catalog is unreachable the cloud build stops. To run the isolated cloud browser checks after installing Chromium, use `node tests/catalog.mjs`. The original browser checks use a default build with both variables unset.

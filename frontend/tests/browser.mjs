@@ -24,6 +24,7 @@ try {
     return route.continue();
   });
 
+  routes['/services/' + SERVICES_LIST[0].id] = SERVICES_LIST[0];
   for (const [path, {title}] of Object.entries(routes)) {
     await page.goto(path === '/404' ? '/unknown-page' : path);
     await page.waitForSelector('main h1');
@@ -102,6 +103,42 @@ try {
     assert.equal(link.pathname, SITE_CONFIG.contact.emailHr || SITE_CONFIG.contact.emailPrimary);
     assert.equal(link.searchParams.get('subject'), 'Application for ' + role.position);
   }
+  await page.goto('/services');
+  const search = page.getByRole('searchbox', {name:'Search services'});
+  await search.fill('unknown-service');
+  await page.getByText(/No matching services/).waitFor();
+  await page.getByRole('button',{name:'Clear filters'}).click();
+  await search.fill('tan delta');
+  await page.locator('#services article').first().locator('h3 a').click();
+  await page.waitForSelector('.service-layout');
+  await page.reload();
+  await page.waitForSelector('.service-layout');
+  assert.equal(await page.locator('main h1').innerText(), SERVICES_LIST[0].title);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', {name:'Copy service link'}).click();
+  await page.getByText('Link copied').waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), page.url());
+  await page.locator('.related-tests a').first().click();
+  await page.waitForURL('**/services/' + SERVICES_LIST[1].id);
+  await page.getByText('Link copied').waitFor({state:'hidden'});
+  await page.goto('/services/not-a-service');
+  await page.waitForSelector('main h1');
+  assert.equal(await page.title(), routes['/404'].title + ' | Isolative Electricals');
+  for (const {id, title, keyActivities} of SERVICES_LIST) {
+    const path = '/services/'+id;
+    const response = await page.goto(path + '/');
+    assert.equal(response.status(), 200);
+    assert.ok((await response.text()).includes(path+'"'), 'Missing static link for '+path);
+    await page.waitForSelector('.service-layout');
+    assert.equal(await page.locator('h1').innerText(), title);
+    assert.equal(await page.title(), title+' | Isolative Electricals');
+    assert.equal(new URL(await page.locator('link[rel="canonical"]').getAttribute('href')).pathname, path);
+    assert.deepEqual(await page.locator('.service-layout li').allTextContents(), keyActivities);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path);
+    await page.locator('.service-layout .action').click();
+    assert.equal(await selector.inputValue(), title);
+  }
+  console.log('Verified all service pages, search, direct loads and quote links');
   await page.goto('/admin');
   await page.waitForSelector('main h1');
   assert.equal(await page.title(), routes['/404'].title + ' | Isolative Electricals');
