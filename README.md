@@ -46,3 +46,7 @@ Before launch confirm the contact addresses, claims, project and client permissi
 ## Development history
 
 The separate `full-stack-reference` branch preserves the previous React, Spring Boot and MySQL implementation from source snapshot `e2c8a38`. It is reference material for later design decisions. Deploy only `main`. No database contents, private environment files or upstream Git history were imported.
+
+## Planned cloud backend
+
+We selected hosted Supabase for PostgreSQL, Auth, Storage and Edge Functions. [Cloud setup and access checks](supabase/README.md) covers the first catalog migration. The frontend still runs independently and uses the checked-in content and email drafts. Importing drafts into Supabase does not change which jobs or services the current site displays.

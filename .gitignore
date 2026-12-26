@@ -14,3 +14,8 @@ backend/.mvn/wrapper/maven-wrapper.jar
 *.sql.partial
 *.sql.sha256
 isolative_electricals-*.sql
+
+# Supabase CLI project links and generated imports
+supabase/.temp/
+supabase/.branches/
+supabase/catalog-import.sql
