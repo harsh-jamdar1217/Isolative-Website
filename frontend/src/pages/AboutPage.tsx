@@ -29,7 +29,6 @@ export const AboutPage: React.FC = () => {
         breadcrumbCurrent={copy.About_Us}
         kicker={copy.Corporate_Profile_amp_Engineering_Excellence}
         backgroundImage={aboutHeroEngineers}
-        backgroundOverlayOpacity={0.25}
       />
 
       {/* Main About Editorial Section */}

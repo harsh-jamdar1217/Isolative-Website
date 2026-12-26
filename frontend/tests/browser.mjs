@@ -45,6 +45,29 @@ try {
   await page.click('#menu-toggle');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'), 'false');
+
+  // Check controls and category links at a narrow phone width.
+  await page.goto('/');
+  await page.getByRole('button', { name:'Next slide' }).click();
+  assert.match(await page.locator('h1').innerText(), /Protection Testing/);
+  await page.getByRole('button', { name:'Show Renewable energy' }).click();
+  assert.equal(await page.locator('.feature-links a').first().getAttribute('href'), '/industries');
+  await page.getByRole('button', { name:'Previous slide' }).click();
+  assert.match(await page.locator('h1').innerText(), /Protection Testing/);
+  await page.locator('.approach summary').first().click();
+  assert.equal(await page.locator('.approach details[open]').count(), 1);
+  await page.locator('.cap-link').first().click();
+  await page.waitForSelector('#services article');
+  assert.equal(await page.locator('#services article').count(), SERVICES_LIST.filter(row => row.category === 'transformer').length);
+  await page.locator('#services .catalog-tabs button').first().click();
+  assert.equal(await page.locator('#services article').count(), SERVICES_LIST.length);
+  await page.locator('.quote-link').click();
+  await page.waitForSelector('#enquiry-service');
+  assert.equal(new URL(page.url()).pathname,'/contact');
+  await page.click('#menu-toggle');
+  await page.locator('#mobile-navigation a[href="/projects"]').click();
+  await page.waitForSelector('#projects');
+  assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
   for (const path of ['/services', '/equipment', '/careers']) {
     await page.goto(path);
     const trigger = path === '/careers' ? page.locator('#careers button').first() : page.locator('main article button').first();

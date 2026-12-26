@@ -16,6 +16,7 @@ interface BrandLogoProps {
  * If `SITE_CONFIG.customLogoUrl` is set in `src/data/companyData.ts`, it renders that image file directly.
  */
 export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-12', compact = false }) => {
+  const wave = React.useId();
   const { SITE_CONFIG, PAGE_TEXT: { BrandLogo: copy } } = useSite();
   if (SITE_CONFIG.customLogoUrl) {
     return (
@@ -39,7 +40,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-12', compac
     >
       <defs>
         {/* Exact two-tone wave split across İSOLATİVE wordmark matching the uploaded RGB logo */}
-        <clipPath id="isolative-wordmark-wave-bottom">
+        <clipPath id={wave}>
           <path d="M 165 58 C 215 48, 255 68, 310 66 C 365 64, 415 44, 475 52 C 535 60, 585 68, 670 55 L 670 110 L 165 110 Z" />
         </clipPath>
       </defs>
@@ -104,7 +105,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-12', compac
         </g>
 
         {/* Bottom Wave Layer (Golden Amber #EB962A) of İSOLATİVE */}
-        <g clipPath="url(#isolative-wordmark-wave-bottom)" fill="#EB962A">
+        <g clipPath={`url(#${wave})`} fill="#EB962A">
           <text
             x="175"
             y="92"

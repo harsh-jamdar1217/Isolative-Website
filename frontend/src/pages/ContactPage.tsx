@@ -16,7 +16,6 @@ export const ContactPage: React.FC = () => {
         breadcrumbCurrent={copy.Contact_Us}
         kicker={copy.PanIndia_Testing_Commissioning_Support}
         backgroundImage={contactHeroSupport}
-        backgroundOverlayOpacity={0.2}
       />
 
       {/* Main Interactive Contact Section */}

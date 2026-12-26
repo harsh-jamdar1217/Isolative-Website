@@ -45,7 +45,7 @@ const CATEGORY_TABS: CategoryTabConfig[] = [
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   onEnquireSimilarProject,
 }) => {
-  const { CATEGORY_INTRO_CONFIG, PROJECTS_LIST, PROJECTS_SECTION_CONFIG, PAGE_TEXT: { ProjectsSection: copy } } = useSite();
+  const { CATEGORY_INTRO_CONFIG, PROJECTS_LIST, PAGE_TEXT: { ProjectsSection: copy } } = useSite();
   const [activeTab, setActiveTab] = useState<PublicProjectCategoryTab>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortField, setSortField] = useState<SortField>('capacity');
@@ -130,44 +130,17 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
     <section
       id="projects"
       aria-labelledby="our-projects-heading"
-      className="py-16 sm:py-20 lg:py-24 bg-[#F8FAFC] border-b border-slate-200/80"
+      className="catalog-section border-b border-slate-200/80"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Heading & Introduction */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
-          <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#09645E] tracking-wider uppercase mb-2.5">{copy.Field_Execution_Track_Record_nbspnbsp}</p>
-            <h2
-              id="our-projects-heading"
-              className="text-3xl sm:text-4xl font-bold text-[#234075] tracking-tight"
-            >
-              {PROJECTS_SECTION_CONFIG.heading}
-            </h2>
-            <p className="mt-2.5 text-lg sm:text-xl font-semibold text-[#0F172A]">
-              {PROJECTS_SECTION_CONFIG.subtitle}
-            </p>
-            <p className="mt-3.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-              {PROJECTS_SECTION_CONFIG.introduction}
-            </p>
-            <div className="mt-4 w-20 h-1 bg-gradient-to-r from-[#234075] via-[#0D9488] to-[#EA5B25] rounded-full" />
-          </div>
-
-          {/* Quick Counter */}
-          <div className="hidden sm:flex items-center gap-3 p-3.5 rounded-xl bg-white border border-slate-200/80 self-start lg:self-auto shrink-0 shadow-2xs">
-            <div className="w-10 h-10 rounded-lg bg-[#234075]/10 text-[#234075] flex items-center justify-center font-bold text-sm">
-              {PROJECTS_LIST.length}
-            </div>
-            <div className="text-xs">
-              <p className="font-bold text-[#0F172A]">{copy.Verified_Projects}</p>
-              <p className="text-slate-500">{copy.Up_to_400_KV_Substation}</p>
-            </div>
-          </div>
+        <div className="catalog-head">
+          <h2 id="our-projects-heading">Project portfolio</h2>
+          <span>{filteredProjects.length} of {PROJECTS_LIST.length} projects</span>
         </div>
-
         {/* 1. Category Tabs Bar (6 Functional Tabs) */}
         <div className="mb-8">
           <div
-            className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none"
+            className="catalog-tabs"
             role="group"
             aria-label={copy.Filter_projects_by_category}
           >
@@ -195,7 +168,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       isActive ? 'text-[#2DD4BF]' : 'text-slate-500'
                     }`}
                   />
-                  <span>{CATEGORY_INTRO_CONFIG[tab.id].tabLabel}</span>
+                  <span>{tab.label.replace(/ Projects$/, '')}</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                       isActive

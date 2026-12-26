@@ -4,12 +4,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   Zap,
   ArrowRight,
-  ShieldCheck,
   CheckCircle2,
-  FileCheck,
-  Building,
   PhoneCall,
-  SlidersHorizontal,
   Layers,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
@@ -44,53 +40,18 @@ export const IndustriesPage: React.FC = () => {
         breadcrumbCurrent={copy.Industries}
         kicker={copy.Isolative_Electricals_Private_Limited}
         backgroundImage={industriesHeroPanoramic}
-        backgroundOverlayOpacity={0.18}
       />
 
       {/* 2. Executive Corporate Introduction Banner */}
-      <section className="py-12 sm:py-16 bg-white border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto text-center space-y-6">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#09645E]">
-              <ShieldCheck className="w-4 h-4 text-[#A5370C]" />
-              <span>{copy.MultiSector_Technical_Expertise}</span>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0F172A] leading-tight">{copy.Specialized_HighVoltage_Testing_Commissioning_for}</h2>
-
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed text-justify sm:text-center">{copy.Isolative_Electricals_Pvt_Ltd_provides}</p>
-
-            {/* Quiet Metric Separators (Zero Pill Discipline) */}
-            <div className="pt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-slate-500">
-              <span className="flex items-center gap-1.5 text-slate-700">
-                <CheckCircle2 className="w-4 h-4 text-[#09645E]" />{copy.Up_to_400_kV_Class}</span>
-              <span aria-hidden="true" className="text-slate-300 hidden sm:inline">
-                ·
-              </span>
-              <span className="flex items-center gap-1.5 text-slate-700">
-                <FileCheck className="w-4 h-4 text-[#09645E]" />{copy.CEIG_CEA_Statutory_Compliance}</span>
-              <span aria-hidden="true" className="text-slate-300 hidden sm:inline">
-                ·
-              </span>
-              <span className="flex items-center gap-1.5 text-slate-700">
-                <Building className="w-4 h-4 text-[#09645E]" />{copy.OEMCalibrated_Precision_Test_Sets}</span>
-            </div>
-          </div>
+      <section className="wrap catalog-section">
+        <div className="catalog-head">
+          <h2>Industry sectors</h2>
+          <span>{filteredIndustries.length} of {INDUSTRIES_LIST.length} sectors</span>
         </div>
-      </section>
-
-      {/* 3. Industry Navigation & Filter Bar */}
-      <section className="sticky top-[61px] sm:top-[69px] z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 py-3 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 overflow-x-auto scrollbar-none">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 shrink-0">
-            <SlidersHorizontal className="w-4 h-4 text-[#09645E]" />
-            <span className="uppercase tracking-wider">{copy.Filter_Sector}</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto scrollbar-none">
+        <div className="catalog-tabs mb-8">
             <button
               type="button"
-              onClick={() => setSelectedIndustry('all')}
+              aria-pressed={selectedIndustry === 'all'} onClick={() => setSelectedIndustry('all')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedIndustry === 'all'
                   ? 'bg-[#234075] text-white shadow-2xs'
@@ -99,7 +60,7 @@ export const IndustriesPage: React.FC = () => {
             >{copy.All_Sectors}</button>
             {INDUSTRIES_LIST.map((ind) => (
               <button
-                key={ind.id}
+                key={ind.id} aria-pressed={selectedIndustry === ind.id}
                 type="button"
                 onClick={() => setSelectedIndustry(ind.id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -111,12 +72,7 @@ export const IndustriesPage: React.FC = () => {
                 {ind.name}
               </button>
             ))}
-          </div>
         </div>
-      </section>
-
-      {/* 4. Professional Industry Cards */}
-      <section className="py-14 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Responsive 2-Column Grid: exactly 2 cards per row on desktop and tablet (4 rows total), 1 card on mobile */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {filteredIndustries.map((industry: IndustryItem, index: number) => {

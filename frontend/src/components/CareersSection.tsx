@@ -16,14 +16,12 @@ export const CareersSection: React.FC = () => {
   };
 
   return (
-    <section id="careers" className="py-20 lg:py-28 bg-white border-b border-slate-200/80">
+    <section id="careers" className="catalog-section border-b border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Career Header & Prominent Orange APPLY NOW CTA Banner */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
+        <div className="catalog-head">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#A5370C] tracking-wider mb-2.5">{copy.Engineering_amp_Operations_Careers_nbspnbsp}</p>
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">{copy.Build_Your_Career_With_Isolative}</h2>
-            <p className="mt-3.5 text-base sm:text-lg text-slate-600 leading-relaxed">{copy.We_are_looking_for_motivated}</p>
+            <h2>Open positions</h2>
           </div>
 
           {/* Review the selected vacancy */}

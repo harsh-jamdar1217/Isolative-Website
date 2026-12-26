@@ -22,8 +22,9 @@ export const CareersPage: React.FC = () => {
         breadcrumbCurrent={copy.Careers}
         kicker={copy.Join_Our_Technical_Engineering_Practice}
         backgroundImage={careersHeroTeam}
-        backgroundOverlayOpacity={0.18}
       />
+
+      <CareersSection />
 
       {/* Why Work With Us Section */}
       <section className="py-14 sm:py-16 bg-white border-b border-slate-200/80">
@@ -70,8 +71,6 @@ export const CareersPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Main Careers Section (Open Positions & Application Form) */}
-      <CareersSection />
     </div>
   );
 };

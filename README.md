@@ -2,6 +2,14 @@
 
 The public site on `main` runs as a static React application. Node.js is needed for the build. A static file host serves the result. The default preview uses the bundled catalog and requires no credentials. The optional cloud catalog reads published services and jobs directly from Supabase.
 
+## Design preview
+
+[Desktop](docs/design/desktop.jpg) · [Mobile](docs/design/mobile.jpg) · [Full homepage](docs/design/homepage.jpg)
+
+![Isolative Electricals homepage with a field engineer, transformer and links to services and projects](docs/design/desktop.jpg)
+
+These screenshots use the bundled catalog. The main field engineer image is an AI-generated illustration. Before public launch, confirm the displayed voltage class, project volumes, testing standards and client permissions with the company.
+
 ## Run locally
 
 Use Node.js 24 and npm. From the repository root run

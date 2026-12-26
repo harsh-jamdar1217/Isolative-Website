@@ -545,8 +545,8 @@ const Carousel: React.FC = () => {
         {/* Section Heading & Controls — Tightened vertical space */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
           <div>
-            <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase mb-1.5">{copy.Our_Trusted_Clients_nbspnbsp_Power}</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">{copy.Trusted_by_Leading_Industrial_amp}</h2>
+            <p className="eyebrow">Our clients</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">Industrial and utility clients</h2>
             <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">{copy.Serving_premier_utilities_energy_developers}</p>
           </div>
 

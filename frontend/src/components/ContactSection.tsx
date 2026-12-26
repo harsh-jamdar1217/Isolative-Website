@@ -44,16 +44,9 @@ export const ContactSection: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-20 lg:py-28 bg-circuit-light border-b border-slate-200/80">
+    <section id="contact" className="catalog-section border-b border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Heading */}
-        <div className="max-w-3xl mb-14">
-          <p className="text-xs font-semibold text-[#A5370C] tracking-wider mb-2.5">{copy.Technical_Enquiries_nbspnbsp_Site_Testing}</p>
-          <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">{copy.Contact} {SITE_CONFIG.companyName}
-          </h2>
-          <p className="mt-3.5 text-base sm:text-lg text-slate-600 leading-relaxed">{copy.Discuss_your_electrical_testing_transformer}</p>
-        </div>
-
+        <h2 className="sr-only">Contact details and quotations</h2>
         {/* Main Two-Column Contact Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Column: Corporate Address, Contact Channels & Google Maps Placeholder */}
@@ -192,7 +185,7 @@ export const ContactSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-10">
+          <div className="lg:col-span-7 max-lg:order-first min-w-0 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-10">
             <div className="mb-7 pb-5 border-b border-slate-100">
               <p className="text-xs font-mono-tabular text-[#A5370C] mb-1">{copy.REQUEST_FOR_QUOTATION_TECHNICAL_CONSULTATION}</p>
 

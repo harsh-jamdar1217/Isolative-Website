@@ -18,15 +18,6 @@ export const ServicesPage: React.FC = () => {
     }
   };
 
-  const scrollToSubSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      const headerOffset = 80;
-      const top = el.getBoundingClientRect().top + window.scrollY - headerOffset;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
-  };
-
   return (
     <div>
       {/* Dedicated Page Header with Breadcrumbs & Golden Hour Substation Background */}
@@ -36,37 +27,8 @@ export const ServicesPage: React.FC = () => {
         breadcrumbCurrent={copy.Our_Services}
         kicker={copy.Comprehensive_Engineering_Capabilities}
         backgroundImage={servicesHeroSubstation}
-        backgroundOverlayOpacity={0.25}
       />
 
-      {/* Sub-Navigation Quick Anchor Bar */}
-      <nav
-        aria-label={copy.Services_Subnavigation}
-        className="sticky top-[61px] sm:top-[69px] z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 py-2.5 px-4 shadow-2xs"
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between overflow-x-auto gap-4 text-xs font-semibold scrollbar-none">
-          <span className="text-slate-600 uppercase tracking-wider whitespace-nowrap shrink-0 hidden md:inline">{copy.Quick_Jump}</span>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => scrollToSubSection('services')}
-              className="px-3 py-1.5 rounded-md text-slate-700 hover:text-[#EA5B25] hover:bg-orange-50/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >{copy.All_Testing_Services}</button>
-            <button
-              type="button"
-              onClick={() => scrollToSubSection('custom-scope-section')}
-              className="px-3 py-1.5 rounded-md text-slate-700 hover:text-[#EA5B25] hover:bg-orange-50/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >{copy.Custom_Scope_amp_Consultation}</button>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleRequestQuote()}
-            className="px-3.5 py-1.5 rounded-md bg-[#C2410C] hover:bg-[#9A3412] text-white transition-colors whitespace-nowrap shrink-0 ml-auto cursor-pointer"
-          >{copy.Request_Quotation}</button>
-        </div>
-      </nav>
-
-      {/* 1. All 13 Core Electrical Testing & Commissioning Services */}
       <ServicesSection
         onSelectServiceQuote={(serviceName) => handleRequestQuote(serviceName)}
       />

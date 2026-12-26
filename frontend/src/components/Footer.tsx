@@ -23,7 +23,7 @@ export const Footer: React.FC = () => {
   return (
     <footer className="bg-[#0B1528] text-slate-300 border-t border-slate-800">
       {/* Top Brand Accent Line */}
-      <div className="h-1 bg-gradient-to-r from-[#EA5B25] via-[#EB962A] to-[#234075]" />
+      <div className="h-px bg-white/15" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">

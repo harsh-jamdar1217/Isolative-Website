@@ -22,7 +22,7 @@ for (const [path, {title: name, description}] of Object.entries(pages)) {
     .replaceAll('content="/share.jpg"', 'content="' + origin + '/share.jpg"');
   if (hidden) html = html.replace('index, follow', 'noindex, nofollow');
   else urls.push(canonical);
-  if (path === '/') html = html.replace('</head>', '<link rel="preload" as="image" href="/assets/images/home_hero_substation_commissioning_1792663452657.webp" /></head>');
+  if (path === '/') html = html.replace('</head>', '<link rel="preload" as="image" href="/assets/images/field-engineer.webp" /></head>');
   if (html.split('content="' + description + '"').length !== 4 || !html.includes('rel="canonical" href="' + canonical + '"')) {
     throw new Error('Missing route metadata for ' + path);
   }

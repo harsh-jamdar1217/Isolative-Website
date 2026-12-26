@@ -58,57 +58,17 @@ export const EquipmentPage: React.FC = () => {
         breadcrumbCurrent={copy.Our_Equipment}
         kicker={copy.Tier1_Precision_Diagnostic_Fleet}
         backgroundImage={equipmentHeroSubstation}
-        backgroundOverlayOpacity={0.15}
       />
 
       {/* 2. Calibration & Technical Assurance Strip */}
-      <section className="bg-white border-b border-slate-200/80 py-6">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="flex items-center gap-3.5 p-3 rounded-lg bg-slate-50 border border-slate-100">
-              <div className="w-10 h-10 rounded-lg bg-orange-100 text-[#A5370C] flex items-center justify-center shrink-0">
-                <FileCheck2 className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-[#0F172A]">{copy.Annual_Traceable_Calibration}</p>
-                <p className="text-xs text-slate-500">{copy.Every_test_set_is_certified}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 p-3 rounded-lg bg-slate-50 border border-slate-100">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 text-[#234075] flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-[#0F172A]">{copy.Global_Tier1_Manufacturers}</p>
-                <p className="text-xs text-slate-500">{copy.Authentic_OMICRON_Megger_Scope_and}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 p-3 rounded-lg bg-slate-50 border border-slate-100">
-              <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                <Wrench className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-[#0F172A]">{copy.PanIndia_Rapid_Mobilization}</p>
-                <p className="text-xs text-slate-500">{copy.Fieldready_transit_cases_ready_for}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* 3. Main Equipment Catalog Section */}
-      <section className="py-14 sm:py-16 lg:py-20 bg-[#F8FAFC]">
+      <section className="catalog-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Heading & Category Filter Controls */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div className="catalog-head">
             <div>
-              <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase mb-1.5">{copy.Technical_Instrumentation_Fleet}</p>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">{copy.HighPrecision_Test_Kits}</h2>
-              <p className="mt-2 text-slate-600 text-sm sm:text-base max-w-2xl">{copy.Explore_our_dedicated_testing_equipment}</p>
+              <h2>Equipment directory</h2>
             </div>
-
             {/* Quick Search Input */}
             <div className="w-full md:w-72 relative">
               <Search className="w-4 h-4 text-slate-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -117,7 +77,7 @@ export const EquipmentPage: React.FC = () => {
                 aria-label={copy.Search_equipment_or_brand} placeholder={copy.Search_equipment_or_brand}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#EA5B25] focus:ring-1 focus:ring-[#EA5B25] transition-all"
+                className="w-full pl-9 pr-16 py-3 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#EA5B25] focus:ring-1 focus:ring-[#EA5B25] transition-all"
               />
               {searchQuery && (
                 <button
@@ -130,12 +90,12 @@ export const EquipmentPage: React.FC = () => {
           </div>
 
           {/* Category Filter Pills (Functional Buttons) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-4 mb-8 scrollbar-none">
+          <div className="catalog-tabs mb-8">
             {categories.map((cat) => {
               const isActive = selectedCategory === cat.id;
               return (
                 <button
-                  key={cat.id}
+                  key={cat.id} aria-pressed={isActive}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
@@ -392,6 +352,42 @@ export const EquipmentPage: React.FC = () => {
       )}
 
       {/* 5. Bottom Consultation Banner */}
+      <section className="bg-white border-b border-slate-200/80 py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="flex items-center gap-3.5 p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="w-10 h-10 rounded-lg bg-orange-100 text-[#A5370C] flex items-center justify-center shrink-0">
+                <FileCheck2 className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#0F172A]">{copy.Annual_Traceable_Calibration}</p>
+                <p className="text-xs text-slate-500">{copy.Every_test_set_is_certified}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3.5 p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="w-10 h-10 rounded-lg bg-blue-100 text-[#234075] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#0F172A]">{copy.Global_Tier1_Manufacturers}</p>
+                <p className="text-xs text-slate-500">{copy.Authentic_OMICRON_Megger_Scope_and}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3.5 p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                <Wrench className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#0F172A]">{copy.PanIndia_Rapid_Mobilization}</p>
+                <p className="text-xs text-slate-500">{copy.Fieldready_transit_cases_ready_for}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="bg-gradient-to-r from-[#0B1528] via-[#16294C] to-[#234075] text-white py-16 px-4">
         <div className="max-w-4xl mx-auto text-center space-y-4">
           <p className="text-xs font-semibold text-[#EB962A] tracking-wider uppercase">{copy.Custom_Diagnostic_Testing_amp_Commissioning}</p>

@@ -2816,9 +2816,9 @@
     },
     "HomePage": {
       "text_150": "150+",
-      "Substations_Tested": "Substations Tested",
+      "Substations_Tested": "Substations tested",
       "text_500": "500+",
-      "Transformers_Evaluated": "Transformers Evaluated",
+      "Transformers_Evaluated": "Transformers evaluated",
       "IEC_amp_IS": "IEC & IS",
       "Strict_Compliance": "Strict Compliance",
       "About_Our_Engineering_Practice": "About Our Engineering Practice",
@@ -2928,6 +2928,8 @@
     }
   },
   "PAGE_IMAGES": {
+    "fieldEngineer": "/assets/images/field-engineer.webp",
+    "solarField": "/assets/images/solar_power_plant_project_1791870045666.webp",
     "ContactSectionPhoto0": "/assets/aistudio/ee8f0c75-78fc-4ac4-8c7a-57e8d657bad2_3f8ba733.webp",
     "ContactSectionPhoto1": "/assets/aistudio/image_44967c77.webp",
     "heroSubstationImg": "/assets/images/home_hero_substation_commissioning_1792663452657.webp",
@@ -3053,7 +3055,7 @@
     },
     {
       "path": "/services",
-      "label": "Our Services"
+      "label": "Services"
     },
     {
       "path": "/industries",
@@ -3061,11 +3063,11 @@
     },
     {
       "path": "/equipment",
-      "label": "Our Equipment"
+      "label": "Equipment"
     },
     {
       "path": "/projects",
-      "label": "Our Projects"
+      "label": "Projects"
     },
     {
       "path": "/careers",
@@ -3073,7 +3075,7 @@
     },
     {
       "path": "/contact",
-      "label": "Contact Us"
+      "label": "Contact"
     }
   ],
   "FILTER_TABS": [
