@@ -1,7 +1,7 @@
 import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 import { loadEnv } from 'vite';
 
-const pages = JSON.parse(await readFile('src/routes.json', 'utf8'));
+const { SEO: pages } = JSON.parse(await readFile('src/data/site.json', 'utf8'));
 const template = await readFile('dist/index.html', 'utf8');
 const url = loadEnv('production', process.cwd()).VITE_SITE_URL?.trim();
 if (url && !/^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(url)) {
@@ -9,8 +9,8 @@ if (url && !/^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(url)) {
 }
 const origin = url ? new URL(url).origin : '';
 const urls = [];
-for (const [path, [name, description]] of Object.entries(pages)) {
-  const hidden = ['/admin', '/404'].includes(path);
+for (const [path, {title: name, description}] of Object.entries(pages)) {
+  const hidden = path === '/404';
   const title = name + ' | Isolative Electricals';
   const canonical = origin + path;
   let html = template

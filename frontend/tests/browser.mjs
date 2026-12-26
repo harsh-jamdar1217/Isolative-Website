@@ -1,10 +1,9 @@
-import { checkFollowUp } from "./followUp.mjs";
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { readFile } from 'node:fs/promises';
 
-const routes = JSON.parse(await readFile('src/routes.json', 'utf8'));
+const {SEO: routes, SITE_CONFIG, SERVICES_LIST, CAREER_OPENINGS} = JSON.parse(await readFile('src/data/site.json', 'utf8'));
 const server = await preview({ preview: { host: '127.0.0.1', port: 4397, strictPort: true } });
 let browser;
 try {
@@ -13,16 +12,19 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => {
-    if (response.status() >= 400 && !response.url().includes('/api/')) errors.push(response.url());
+    if (response.status() >= 400) errors.push(response.url());
   });
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
-    if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 401, json: {} });
+    if (url.pathname.startsWith('/api/')) {
+      errors.push('Unexpected API call: ' + url.pathname);
+      return route.abort();
+    }
     if (url.hostname !== '127.0.0.1') return route.abort();
     return route.continue();
   });
 
-  for (const [path, [title]] of Object.entries(routes)) {
+  for (const [path, {title}] of Object.entries(routes)) {
     await page.goto(path === '/404' ? '/unknown-page' : path);
     await page.waitForSelector('main h1');
     assert.equal(await page.title(), title + ' | Isolative Electricals');
@@ -52,7 +54,35 @@ try {
     await page.waitForSelector('dialog', {state:'detached'});
     assert.ok(await trigger.evaluate(button => document.activeElement === button));
   }
-  await checkFollowUp(page);
+  await page.goto('/services');
+  await page.locator('main article').first().locator('button').last().click();
+  const selector = page.locator('#enquiry-service');
+  const quote = page.getByRole('link', {name: 'Open email draft'});
+  assert.equal(await selector.inputValue(), SERVICES_LIST[0].title);
+  for (const {title} of SERVICES_LIST) {
+    await selector.selectOption(title);
+    const link = new URL(await quote.getAttribute('href'));
+    assert.equal(link.protocol, 'mailto:');
+    assert.equal(link.pathname, SITE_CONFIG.contact.emailPrimary);
+    assert.equal(link.searchParams.get('subject'), 'Quotation request - ' + title);
+    assert.ok(link.searchParams.get('body').includes(title));
+  }
+  await page.goto('/contact?service=unknown%0D%0ABcc%3Atest%40example.org');
+  assert.equal(await selector.inputValue(), '');
+  assert.equal(new URL(await quote.getAttribute('href')).searchParams.get('subject'), 'Electrical service enquiry');
+  await page.goto('/careers');
+  await page.locator('#careers button').first().click();
+  for (const role of CAREER_OPENINGS) {
+    await page.locator('#position').selectOption(role.id);
+    const link = new URL(await page.getByRole('link', {name:'Apply by email'}).getAttribute('href'));
+    assert.equal(link.protocol, 'mailto:');
+    assert.equal(link.pathname, SITE_CONFIG.contact.emailHr || SITE_CONFIG.contact.emailPrimary);
+    assert.equal(link.searchParams.get('subject'), 'Application for ' + role.position);
+  }
+  await page.goto('/admin');
+  await page.waitForSelector('main h1');
+  assert.equal(await page.title(), routes['/404'].title + ' | Isolative Electricals');
+  console.log('Verified quote and career drafts and disabled admin route');
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();

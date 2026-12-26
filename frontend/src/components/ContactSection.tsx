@@ -1,70 +1,17 @@
 import { useSite } from '../data/site';
 import { useSearchParams } from 'react-router-dom';
-import { quoteDefaults, otherService, multipleServices, validPhone, submissionError } from '../services/formHelpers';
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  MapPin,
-  Phone,
-  Mail,
-  MessageSquare,
-  Linkedin,
-  CheckCircle2,
-  Copy,
-  Check,
-  Send,
-  Loader2,
-  AlertCircle,
-  ExternalLink,
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { MapPin, Phone, Mail, MessageSquare, Linkedin, Copy, Check, ExternalLink } from 'lucide-react';
 
-import {
-  DuplicateEnquiryError,
-  submitEnquiry,
-  validateEnquiryInput,
-  type SubmitEnquiryResult,
-} from '../services/enquiryService';
-import {
-  getTurnstileSiteKey,
-  notifyError,
-  notifySuccess,
-  notifyWarning,
-} from '../notifications/notificationService';
-import { TurnstileWidget } from './TurnstileWidget';
+const multipleServices = 'Multiple / Turnkey Testing & Commissioning';
+const otherService = 'Other Electrical Engineering Requirement';
 
-interface ContactSectionProps {
-  preselectedService?: string;
-}
-
-export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedService }) => {
+export const ContactSection: React.FC = () => {
   const { SERVICES_LIST, EQUIPMENT_LIST, PROJECTS_LIST, INDUSTRIES_LIST, FOOTER_SERVICES, SITE_CONFIG, PAGE_TEXT: { ContactSection: copy }, PAGE_IMAGES: { ContactSectionPhoto0, ContactSectionPhoto1 } } = useSite();
-  const [name, setName] = useState('');
-  const [company, setCompany] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [serviceRequired, setServiceRequired] = useState('');
-  const [message, setMessage] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
-  const [isDuplicateWarning, setIsDuplicateWarning] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [submissionResult, setSubmissionResult] = useState<SubmitEnquiryResult | null>(null);
   const [copiedAddress, setCopiedAddress] = useState(false);
-  const [honeypot, setHoneypot] = useState('');
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [captchaResetSignal, setCaptchaResetSignal] = useState(0);
-  const formRef = useRef<HTMLFormElement | null>(null);
-  const errorRef = useRef<HTMLDivElement | null>(null);
-  const turnstileSiteKey = getTurnstileSiteKey();
-
-  useEffect(() => {
-    if (errorMsg && errorRef.current) {
-      errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, [errorMsg]);
-
+  const [copyError, setCopyError] = useState(false);
   const [params] = useSearchParams();
-  const lastPrefill = useRef('');
-  const requested = preselectedService || params.get('service') || params.get('industry') || '';
+  const requested = params.get('service') || params.get('industry') || '';
   const catalogMatch = requested.length <= 200 && (
     EQUIPMENT_LIST.some(item => item.name === requested) ||
     INDUSTRIES_LIST.some(item => item.name === requested) ||
@@ -72,109 +19,22 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
     FOOTER_SERVICES.some(item => item.serviceName === requested)
   ) ? requested : '';
   const matchedService = SERVICES_LIST.find(service => service.title === requested)?.title || catalogMatch;
-  useEffect(() => {
-    const defaults = quoteDefaults(requested,
-      params.get('industry') || '', [matchedService]);
-    setServiceRequired(defaults.service);
-    const previous = lastPrefill.current;
-    setMessage(text => !text || text === previous ? defaults.message : text);
-    lastPrefill.current = defaults.message;
-    setErrorMsg('');
-    setSubmitted(false);
-  }, [params, requested, matchedService]);
+  const [selection, setSelection] = useState<{ query: string; value: string }>();
+  const serviceRequired = selection?.query === requested ? selection.value : matchedService;
+  const subject = serviceRequired ? 'Quotation request - ' + serviceRequired : 'Electrical service enquiry';
+  const draft = 'Hello,\r\n\r\nPlease provide a quotation for ' + (serviceRequired || 'the following work') +
+    '.\r\n\r\nSite location: \r\nEquipment and voltage rating: \r\nPreferred dates: \r\nContact number: ';
+  const emailLink = 'mailto:' + SITE_CONFIG.contact.emailPrimary + '?subject=' +
+    encodeURIComponent(subject) + '&body=' + encodeURIComponent(draft);
 
   const handleCopyAddress = async () => {
     try {
       await navigator.clipboard.writeText(SITE_CONFIG.contact.addressLines.join(' '));
+      setCopyError(false);
       setCopiedAddress(true);
       setTimeout(() => setCopiedAddress(false), 2500);
     } catch {
-      notifyError("Please select and copy the address manually.");
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isSubmitting) return;
-
-    // Reject only if automated filler populates the non-autofillable trap field, with clear feedback
-    if (honeypot.trim() !== '') {
-      setErrorMsg('Unable to verify form submission. Please refresh the page and try again.');
-      return;
-    }
-
-    setIsDuplicateWarning(false);
-
-    if (!name.trim() || !email.trim() || !phone.trim() || !message.trim()) {
-      setErrorMsg('Please fill in your Name, Email, Phone number, and Enquiry Message.');
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
-      setErrorMsg('Please enter a valid corporate or personal email address.');
-      return;
-    }
-
-    if (!validPhone(phone)) {
-      setErrorMsg('Enter a phone number with 10 to 15 digits.');
-      return;
-    }
-    if (!serviceRequired) {
-      setErrorMsg('Please select a service.');
-      return;
-    }
-
-    const payload = {
-      customerName: name,
-      companyName: company,
-      email,
-      phone,
-      serviceRequired,
-      message,
-    };
-
-    const validationError = validateEnquiryInput(payload);
-    if (validationError) {
-      setErrorMsg(validationError);
-      return;
-    }
-
-    const domCaptchaToken =
-      formRef.current
-        ?.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')
-        ?.value?.trim() || null;
-    const activeCaptchaToken = captchaToken || domCaptchaToken;
-
-    if (turnstileSiteKey && !activeCaptchaToken) {
-      setErrorMsg('Please complete the security verification check below before submitting.');
-      return;
-    }
-
-    setErrorMsg('');
-    setIsSubmitting(true);
-
-    try {
-      const result = await submitEnquiry(payload, activeCaptchaToken, honeypot);
-      setSubmissionResult(result);
-      setSubmitted(true);
-      notifySuccess(`Reference ${result.enquiryId}`, 'Enquiry received');
-    } catch (error) {
-      if (error instanceof DuplicateEnquiryError) {
-        setIsDuplicateWarning(true);
-        setErrorMsg(error.message);
-        notifyWarning(error.message, 'Duplicate Enquiry');
-      } else {
-        const message = submissionError(error);
-        setErrorMsg(message);
-        notifyError(message, 'Enquiry unconfirmed');
-      }
-    } finally {
-      setIsSubmitting(false);
-      if (turnstileSiteKey) {
-        setCaptchaToken(null);
-        setCaptchaResetSignal((prev) => prev + 1);
-      }
+      setCopyError(true);
     }
   };
 
@@ -228,6 +88,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       )}
                     </button>
                   </div>
+                  {copyError && <p role="status">Please select and copy the address manually.</p>}
                   <address className="not-italic text-sm sm:text-base text-slate-700 leading-relaxed mt-1">
                     {SITE_CONFIG.contact.addressLines.map((line, i) => (
                       <span key={i} className="block">
@@ -326,133 +187,25 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
             </div>
           </div>
 
-          {/* Right Column: Technical Enquiry Form */}
           <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-10">
             <div className="mb-7 pb-5 border-b border-slate-100">
               <p className="text-xs font-mono-tabular text-[#A5370C] mb-1">{copy.REQUEST_FOR_QUOTATION_TECHNICAL_CONSULTATION}</p>
-              <h3 className="text-2xl font-bold text-[#0F172A]">{copy.Submit_a_Service_Enquiry}</h3>
-              <p className="text-sm text-slate-600 mt-1">{copy.Complete_the_form_below_and}</p>
+
+              <h3 className="text-2xl font-bold text-[#0F172A]">Request a quotation by email</h3>
+              <p className="text-sm text-slate-600 mt-2">Choose a service or leave it open for a general enquiry.</p>
             </div>
-
-            {submitted ? (
-              <div className="p-8 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-center space-y-4">
-                <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h4 className="text-xl font-bold text-[#0F172A]">{copy.Enquiry_Received_Successfully}</h4>
-                <p className="text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed">{copy.Thank_you} <strong>{name}</strong>
-                  {company ? ` (${company})` : ''}{copy.We_have_logged_your_enquiry}{' '}
-                  <strong className="text-[#234075]">{serviceRequired}</strong> {copy.and_will_get_in_touch} <strong>{email}</strong> / <strong>{phone}</strong>.
-                </p>
-                {submissionResult && (
-                  <div className="max-w-md mx-auto bg-white border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-600 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-500">{copy.Enquiry_Reference_ID}</span>
-                      <span className="font-mono font-bold text-[#234075]">
-                        {submissionResult.enquiryId}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-500">{copy.Recorded_At}</span>
-                      <span className="font-medium text-slate-700">
-                        {submissionResult.submittedAtDisplay}
-                      </span>
-                    </div>
-                  </div>
-                )}
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setSubmissionResult(null);
-                      setMessage('');
-                    }}
-                    className="px-5 py-2.5 text-sm font-semibold text-white bg-[#234075] hover:bg-[#1a315c] rounded-lg transition-colors cursor-pointer"
-                  >{copy.Submit_Another_Enquiry}</button>
-                </div>
-              </div>
-            ) : (
-              <form aria-busy={isSubmitting} ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label
-                      htmlFor="enquiry-name"
-                      className="block text-xs font-semibold text-slate-700 mb-1.5"
-                    >{copy.Name}</label>
-                    <input
-                      id="enquiry-name" maxLength={120}
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder={copy.Your_Full_Name}
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="enquiry-company"
-                      className="block text-xs font-semibold text-slate-700 mb-1.5"
-                    >{copy.Company}</label>
-                    <input
-                      id="enquiry-company" maxLength={150}
-                      type="text"
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                      placeholder={copy.Organization_Utility_EPC_Name}
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label
-                      htmlFor="enquiry-email"
-                      className="block text-xs font-semibold text-slate-700 mb-1.5"
-                    >{copy.Email_}</label>
-                    <input
-                      id="enquiry-email" maxLength={160}
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder={copy.youcompanycom}
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="enquiry-phone"
-                      className="block text-xs font-semibold text-slate-700 mb-1.5"
-                    >{copy.Phone_}</label>
-                    <input
-                      id="enquiry-phone" maxLength={30}
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder={copy.text_91_XXXXX_XXXXX}
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div>
+            <div>
                   <label
                     htmlFor="enquiry-service"
                     className="block text-xs font-semibold text-slate-700 mb-1.5"
-                  >{copy.Service_Required}</label>
+                  >Service or equipment</label>
                   <select
                     id="enquiry-service"
-                    required value={serviceRequired}
-                    onChange={(e) => setServiceRequired(e.target.value)}
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                    value={serviceRequired}
+                    onChange={(e) => setSelection({query: requested, value: e.target.value})}
+                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 min-w-0 focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
                   >
-                    <option value="" disabled>{copy.Select_a_service}</option>
+                    <option value="" >General enquiry</option>
                     {catalogMatch && !SERVICES_LIST.some(item=>item.title===catalogMatch) &&
                       <option value={catalogMatch}>{catalogMatch}</option>}
                     {SERVICES_LIST.map((service) => (
@@ -465,83 +218,21 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                   </select>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="enquiry-message"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5"
-                  >{copy.Message}</label>
-                  <textarea
-                    id="enquiry-message" maxLength={3000}
-                    rows={4}
-                    required
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder={copy.Specify_equipment_type_eg_Power}
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
-                  />
-                </div>
-
-                <input
-                  type="text"
-                  name="iepl_hp_field"
-                  value={honeypot}
-                  onChange={(e) => setHoneypot(e.target.value)}
-                  tabIndex={-1}
-                  autoComplete="new-password"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
-                  data-bwignore="true"
-                  data-form-type="other"
-                  aria-hidden="true"
-                  className="sr-only"
-                />
-
-                {turnstileSiteKey && (
-                  <TurnstileWidget
-                    siteKey={turnstileSiteKey}
-                    onTokenChange={setCaptchaToken}
-                    resetSignal={captchaResetSignal}
-                  />
-                )}
-
-                {errorMsg && (
-                  <div
-                    ref={errorRef}
-                    role="alert"
-                    className={`flex items-start gap-2.5 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg border ${
-                      isDuplicateWarning
-                        ? 'text-amber-800 bg-amber-50 border-amber-200'
-                        : 'text-red-600 bg-red-50 border-red-200'
-                    }`}
-                  >
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>{errorMsg}</span>
-                  </div>
-                )}
-
-                <div className="pt-2 relative z-10 space-y-2">
-                  <p className="text-sm text-slate-600">{copy.We_use_these_details_to} <a href="/privacy-policy" target="_blank" rel="noopener" className="underline">{copy.Privacy_policy}</a></p>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] active:bg-[#bd4215] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer touch-manipulation select-none"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>{copy.Submitting_enquiry}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>{copy.SUBMIT_ENQUIRY}</span>
-                        <Send className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-
-                </div>
-              </form>
-            )}
+            <div className="my-6 rounded-xl bg-slate-50 p-5 text-slate-700">
+              <h4 className="font-semibold text-[#234075]">What to include</h4>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
+                <li>Site location and equipment voltage rating</li>
+                <li>Testing scope and preferred dates</li>
+                <li>Your company and callback number</li>
+              </ul>
+            </div>
+            <a href={emailLink} className="inline-flex items-center gap-2 rounded-lg bg-[#C2410C] px-6 py-3 font-bold text-white hover:bg-[#9A3412]">
+              <Mail size={18} aria-hidden="true" /> Open email draft
+            </a>
+            <p className="mt-4 text-sm leading-6 text-slate-600">
+              Review and send the draft in your email app. If it doesn’t open, write to{' '}
+              <strong className="break-all">{SITE_CONFIG.contact.emailPrimary}</strong>.
+            </p>
           </div>
         </div>
 

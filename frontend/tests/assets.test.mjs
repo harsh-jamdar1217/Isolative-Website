@@ -27,7 +27,7 @@ test('image content is stored once', () => {
 });
 
 test('default publication references shipped assets', () => {
-  const seed = readFileSync('../backend/src/main/resources/site.json', 'utf8');
+  const seed = readFileSync('src/data/site.json', 'utf8');
   const paths = [...seed.matchAll(/"\/assets\/([^"]+)"/g)];
   assert.ok(paths.length > 0);
   for (const [, path] of paths) assert.ok(existsSync('public/assets/' + path), path);

@@ -1,88 +1,48 @@
-# Isolative Electricals Website
+# Isolative Electricals
 
-Full-stack corporate web application for **Isolative Electricals Private Limited** using:
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router (`frontend/src/`)
-- **Backend:** Java 21, Spring Boot, Spring Security (BCrypt + JWT), Spring Data JPA, Flyway, OpenPDF, JavaMail (`backend/`)
-- **Database:** MySQL 8.0 (`isolative_electricals`)
+The public site on `main` runs as a static React application. Node.js is needed for the build. A static file host serves the result. There is no database, server process, SMTP account or API key to configure.
 
----
+## Run locally
 
-## Prerequisites
-- **Node.js** (v20+ / v24) & **npm**
-- **Java JDK 21**
-- **MySQL 8.0**
+Use Node.js 24 and npm. From the repository root run
 
----
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
-## 1. Run Backend (Spring Boot + MySQL)
+Open http://127.0.0.1:3000/. The frontend folder works independently.
 
-1. Configure environment variables (see `backend/.env.example`):
-   - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`
-   - `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD` (required on first boot to seed primary admin)
-   - `JWT_SECRET` (required in `prod` profile; min 32 bytes)
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `NOTIFICATION_RECIPIENT_EMAIL`
-   - `TURNSTILE_ENABLED`, `TURNSTILE_SECRET_KEY` (optional in `dev` profile)
+## Visitor journeys
 
-2. Run backend tests:
-   ```powershell
-   cd backend
-   .\mvnw.cmd test
-   ```
+- Browse services, equipment, projects and industries. The quotation link carries the chosen item to Contact. Select **Open email draft**, complete the message and send it in your email app.
+- On Careers, choose a job, review its responsibilities, then select **Apply by email**. Attach the CV and send it in your email app.
+- The recipient is visible for visitors without a configured email client. Phone and WhatsApp links are also available on Contact.
 
-3. Start the Spring Boot server (port `8080`):
-   ```powershell
-   cd backend
-   .\mvnw.cmd spring-boot:run
-   ```
+Opening a draft sends nothing. The site issues no reference numbers or automatic replies and has no admin login. Edit the catalog, company details, vacancies, page text and metadata in `frontend/src/data/site.json`. Store public images in `frontend/public/assets`. Rebuild to publish updates.
 
----
+## Verify and build
 
-## 2. Run Frontend (React + Vite)
+Run inside `frontend`. Set `VITE_SITE_URL` to the final HTTPS origin in the build environment to generate absolute canonical links and a sitemap. A local build works without it. Only public values belong in Vite variables.
 
-1. From the repository root, install dependencies:
-   ```powershell
-   cd frontend
-   npm ci
-   ```
+```sh
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run test:browser
+npm run preview
+```
 
-2. Configure `.env.local` from `.env.example` if needed (Vite automatically proxies `/api/*` to `http://localhost:8080` in local dev).
+The browser checks exercise the production build without sending mail. They cover the page layouts, accessibility, modal keyboard behavior, email draft recipients and subjects, and unexpected API calls.
 
-3. Run the development server (port `3000`):
-   ```powershell
-   npm run dev
-   ```
+## Hosting
 
-4. Build and type-check:
-   ```powershell
-   npm run lint
-   npm test
-   npm run build
-   ```
+Use `frontend` as the build directory, `npm ci && npm run build` as the build command and `dist` as output. Serve at the domain root over HTTPS. Enable directory index files for deep links and return `404.html` with status 404 on unknown paths. Apply the security headers in `public/_headers` through your host if it does not read that file automatically.
 
-Run frontend commands inside `frontend/`. If you have an existing local Vite
-environment file, move it to `frontend/.env.local`. Keep backend secrets separate.
-The production build writes to `frontend/dist/`. When deploying from Git,
-set the frontend root to `frontend` and the output directory to `dist`.
+Before launch confirm the contact addresses, claims, project and client permissions, and active vacancies with the company. Check the correct drafts open in a real mail client and verify inbox delivery. Review privacy wording against the selected host.
 
-REST requests live in `frontend/src/services/`. Toast events and their display
-component live in `frontend/src/notifications/`.
+## Development history
 
-## Following up on an enquiry
-
-In Admin → Enquiries, open **View**, record the agreed next action and choose a callback date. Select **Save follow-up**. A date alone is enough. The note is visible to signed-in admins and stays out of customer replies, PDFs and CSV files. Keep passwords and sensitive personal information out of notes.
-
-Use **Follow-ups due today or overdue** to prepare the call list. Dates use India time. The filter works with the existing status and search filters. Refresh for changes from other staff. After calling, update the note and move the date or clear it and save. Closing a case removes the date and retains its note. Reopening requires scheduling a new date. This is a manual queue with no outbound reminders.
-
-Deploy the backend first. Flyway V3 adds two nullable fields and a revision counter to service_enquiries. Existing rows begin with no follow-up. Back up the database before upgrading. The admin-only PATCH endpoint at /api/v1/admin/enquiries/{enquiryId}/follow-up accepts followUpOn (ISO date or null), internalNote (up to 1000 characters) and followUpRevision from the last read. On a 409 conflict, copy any unsaved text, refresh, and reconcile changes before saving.
-
-## Service operations
-
-[Operator guide, deployment and backup](backend/OPERATIONS.md) covers the workflow added in migration V4. Run the frontend and backend from the same branch. Review the backup instructions before starting the upgraded backend on an existing database.
-
-## Publishing website changes
-
-Sign in to Admin and choose **Edit website**. Use **Section** to edit company details, jobs, services, photos, page copy, navigation, projects, clients and search metadata. Add or remove entries and reorder them before choosing **Publish changes**. This publishes all edits together. Drafts live only in the open editor. If another admin publishes first, copy your unsaved changes and reopen the editor to reconcile them.
-
-Use distinct service titles and job positions. Add an image description when uploading a service photo. Use **Footer services** to choose which links to promote separately. Changing a job title or removing an opening stops applications under its previous title. Previously received applications keep their original position and reference.
-
-Open visitor tabs check for changes every five seconds and on return to the tab. Build from a full checkout of both folders. The frontend bundles the default content in backend/src/main/resources/site.json for initial display and offline fallback. Keep the backend running to see published edits and accept submissions. See [operations](backend/OPERATIONS.md) for V5 and SMTP setup.
+The separate `full-stack-reference` branch preserves the previous React, Spring Boot and MySQL implementation from source snapshot `e2c8a38`. It is reference material for later design decisions. Deploy only `main`. No database contents, private environment files or upstream Git history were imported.

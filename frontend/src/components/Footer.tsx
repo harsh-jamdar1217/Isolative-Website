@@ -156,10 +156,6 @@ export const Footer: React.FC = () => {
           <div className="flex flex-wrap items-center gap-4 text-slate-300">
             <span>{copy.Professional_nbspnbsp_Reliable_nbspnbsp_Technical}</span>
             <Link to="/privacy-policy" className="underline">{copy.Privacy_policy}</Link>
-            <Link
-              to="/admin"
-              className="text-slate-400 hover:text-[#EB962A] transition-colors border-l border-white/15 pl-4"
-            >{copy.Admin_Portal}</Link>
           </div>
         </div>
       </div>

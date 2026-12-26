@@ -1,4 +1,3 @@
-import { useLiveSite } from "./data/site";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -14,7 +13,6 @@ import { ScrollToTop } from './components/ScrollToTop';
 
 import { HomePage } from './pages/HomePage';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { ToastNotificationHost } from './notifications/ToastNotificationHost';
 
 const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
 const ServicesPage = lazy(() => import('./pages/ServicesPage').then(m => ({ default: m.ServicesPage })));
@@ -23,10 +21,8 @@ const EquipmentPage = lazy(() => import('./pages/EquipmentPage').then(m => ({ de
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then(m => ({ default: m.ProjectsPage })));
 const CareersPage = lazy(() => import('./pages/CareersPage').then(m => ({ default: m.CareersPage })));
 const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
-const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage })));
 
 export default function App() {
-  useLiveSite();
   return (
     <ErrorBoundary>
       <BrowserRouter>
@@ -53,7 +49,6 @@ export default function App() {
                 <Route path="/projects" element={<ProjectsPage />} />
                 <Route path="/careers" element={<CareersPage />} />
                 <Route path="/contact" element={<ContactPage />} />
-                <Route path="/admin" element={<AdminDashboardPage />} />
 
                 <Route path="/privacy-policy" element={<PrivacyPage />} />
                 <Route path="*" element={<NotFoundPage />} />
@@ -64,7 +59,6 @@ export default function App() {
           {/* Consistent Corporate Footer across all pages */}
           <Footer />
         </div>
-        <ToastNotificationHost />
       </BrowserRouter>
     </ErrorBoundary>
   );
