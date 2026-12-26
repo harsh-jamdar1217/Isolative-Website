@@ -1,11 +1,19 @@
--- Staging only. Run as postgres after the migration and import.
--- Supply an actual allowlisted editor and a signed-in non-editor via the two settings.
+-- Staging only. Run as postgres with the default catalog in a single transaction.
 begin;
+select set_config('test.editor_id',gen_random_uuid()::text,true);
+select set_config('test.member_id',gen_random_uuid()::text,true);
+insert into auth.users(id) values(current_setting('test.editor_id')::uuid),(current_setting('test.member_id')::uuid);
+insert into private.site_editors values(current_setting('test.editor_id')::uuid);
 select set_config('request.jwt.claim.sub', current_setting('test.editor_id'), true);
 set local role authenticated;
 do $$
 begin
   if not private.is_site_editor() then raise exception 'Expected editor'; end if;
+  insert into public.job_openings
+    select 'qa-opening-' || auth.uid(), display_order, position, experience, location, employment_type,
+      short_description, key_responsibilities, false from public.job_openings limit 1;
+  delete from public.job_openings where id='qa-opening-' || auth.uid();
+  if not found then raise exception 'Editor cannot manage openings'; end if;
   update public.services set published = (id = 'transformer-tan-delta');
   update public.job_openings set published = (id = 'sr-testing-engineer');
   if (select count(*) from public.services) < 2 or (select count(*) from public.job_openings) < 2
@@ -50,4 +58,6 @@ begin
   exception when insufficient_privilege then null;
   end;
 end $$;
+reset role;
+select 'catalog checks passed' as result;
 rollback;

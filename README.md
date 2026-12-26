@@ -56,6 +56,10 @@ Before launch confirm the contact addresses, claims, project and client permissi
 
 The separate `full-stack-reference` branch preserves the previous React, Spring Boot and MySQL implementation from source snapshot `e2c8a38`. It is reference material for later design decisions. Deploy only `main`. No database contents, private environment files or upstream Git history were imported.
 
+## Hosted submission workflows
+
+[Database contracts and staff access](supabase/workflows.md) cover enquiry, quote and application references, sales and HR inboxes, history and email retries. The public pages still open mail drafts. The server intake endpoint, mail worker and staff dashboard are pending.
+
 ## Hosted catalog
 
 [Supabase setup and access checks](supabase/README.md) describes the hosted PostgreSQL catalog, row-level security and optional cloud preview. The rest of the public content remains in site.json. Enquiries and applications still use email drafts.
