@@ -47,3 +47,11 @@ await writeFile('dist/robots.txt', robots);
 for (const family of ['public-sans', 'plus-jakarta-sans', 'jetbrains-mono']) {
   await copyFile('node_modules/@fontsource-variable/' + family + '/LICENSE', 'dist/' + family + '-LICENSE.txt');
 }
+
+const catalogOrigin = loadEnv('production', process.cwd()).VITE_SUPABASE_URL?.trim().replace(/\/$/, '');
+if (catalogOrigin) {
+  if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(catalogOrigin)) throw new Error('Invalid Supabase origin');
+  const headers = await readFile('dist/_headers', 'utf8');
+  await writeFile('dist/_headers', headers.replace("default-src 'self';",
+    "default-src 'self'; connect-src 'self' " + catalogOrigin + ";"));
+}

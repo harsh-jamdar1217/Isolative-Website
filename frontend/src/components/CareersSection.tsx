@@ -1,11 +1,15 @@
+import { CatalogStatus } from './CatalogStatus';
+import { openings, useCatalog } from '../data/catalog';
 import { useSite } from '../data/site';
 import { Modal } from '../components/Modal';
 import React, { useState } from 'react';
 import { ArrowRight, X, CheckCircle2 } from 'lucide-react';
 import { CareerOpening } from '../data/companyData';
 export const CareersSection: React.FC = () => {
-  const { CAREER_OPENINGS, SITE_CONFIG, PAGE_TEXT: { CareersSection: copy } } = useSite();
-  const [activeVacancy, setActiveVacancy] = useState<CareerOpening | null>(null);
+  const { CAREER_OPENINGS: localJobs, SITE_CONFIG, PAGE_TEXT: { CareersSection: copy } } = useSite();
+  const { items: CAREER_OPENINGS, status } = useCatalog(openings, localJobs);
+  const [selection, setActiveVacancy] = useState<CareerOpening | null>(null);
+  const activeVacancy = CAREER_OPENINGS.find(row => row.id === selection?.id);
   const recipient = SITE_CONFIG.contact.emailHr || SITE_CONFIG.contact.emailPrimary;
   const openApplicationModal = (opening = CAREER_OPENINGS[0]) => {
     if (opening) setActiveVacancy(opening);
@@ -37,7 +41,8 @@ export const CareersSection: React.FC = () => {
           </div>
         </div>
 
-        {!CAREER_OPENINGS.length && <p role="status">{copy.There_are_no_open_positions}</p>}
+        <CatalogStatus status={status} label="job openings" retry={openings.refresh} />
+        {status === 'ready' && !CAREER_OPENINGS.length && <p role="status">{copy.There_are_no_open_positions}</p>}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {CAREER_OPENINGS.map((job, idx) => (
             <article

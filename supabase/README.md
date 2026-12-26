@@ -1,6 +1,20 @@
 # Hosted Supabase setup
 
-This directory prepares the catalog for a cloud deployment. The public site currently reads frontend/src/data/site.json. The migration does not connect the browser to Supabase, provision resources or change the static site.
+The isolative-electricals project already has the catalog migration and the import. Skip the fresh-project steps for that project. All initial records were loaded as drafts. The public site defaults to the bundled sample catalog, including sample openings. Do not use that mode for a public launch without reviewing the content.
+
+## Connect a frontend preview
+
+Create frontend/.env.staging.local with the following values, replacing the placeholder with the public key from Supabase Dashboard → Project Settings → API Keys. Never use the service role, a secret key or a database password here.
+
+```dotenv
+VITE_SUPABASE_URL=https://pkbbacqmwngaswpcbsjm.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_REPLACE_ME
+```
+
+From frontend run `npm run dev -- --mode staging`. The ordinary `npm run dev` still uses bundled data unless both variables are present in the active environment. The build rejects partial credentials. Production builds generate a connect-src directive for the configured project in dist/_headers. Apply that policy on hosts without _headers support.
+
+Cloud mode reads only published rows. It loads services for footer links and quotations and loads vacancies on Careers. It refreshes on tab return, reconnection or page reload. An empty response stays empty. Failures offer a retry. Approve individual records by setting published to true in the Table Editor after company review. Set it to false to withdraw a listing. Cloud and bundled catalogs do not synchronize. The first six published services populate the footer. Service photos currently use paths under /assets/ in the frontend.
+
 
 ## Architecture
 
@@ -9,7 +23,7 @@ This directory prepares the catalog for a cloud deployment. The public site curr
 - In later phases use Edge Functions for enquiry, quotation and application intake. Verify input, role availability and anti-spam checks server-side. Save the submission and its email queue entry together. Keep visitor data out of public catalog rows. The visitor should receive a reference only after the transaction commits.
 - Use Supabase Storage for future uploads. Public marketing photos and private CVs require separate policies and buckets. No upload access is granted by this migration.
 
-## Prepare staging
+## Prepare a fresh staging project
 
 1. Use a company-controlled hosted Supabase project. Review available regions, backup options, data retention and costs before adding personal data. No local MySQL, Postgres server or Docker installation is required.
 2. Disable public Auth signup. Invite the initial editor through Auth. Require staff MFA before production. Keep server credentials and database passwords outside Git and Vite. When the frontend integration is enabled, only the project URL and publishable key belong in browser settings. Update the static host's connect-src policy for that exact project origin then.
@@ -20,7 +34,7 @@ This directory prepares the catalog for a cloud deployment. The public site curr
 node supabase/catalog-import.mjs
 ```
 
-The generated supabase/catalog-import.sql is ignored by Git. New records default to unpublished. Repeating the import skips existing IDs and preserves edits. Review the six starting vacancies with HR before enabling them. The current static site continues to show the original listings until changed separately.
+The generated supabase/catalog-import.sql is ignored by Git. New records default to unpublished. Repeating the import skips existing IDs and preserves edits. Review the six starting vacancies with HR before enabling them. The bundled preview continues to show the original listings until changed separately.
 
 5. Grant access using the editor's verified UUID from Auth. Replace the placeholder before executing. Remove the row to revoke editing rights without deleting the account.
 

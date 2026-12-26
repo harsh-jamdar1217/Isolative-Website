@@ -1,6 +1,6 @@
 # Isolative Electricals
 
-The public site on `main` runs as a static React application. Node.js is needed for the build. A static file host serves the result. There is no database, server process, SMTP account or API key to configure.
+The public site on `main` runs as a static React application. Node.js is needed for the build. A static file host serves the result. The default preview uses the bundled catalog and requires no credentials. The optional cloud catalog reads published services and jobs directly from Supabase.
 
 ## Run locally
 
@@ -47,6 +47,14 @@ Before launch confirm the contact addresses, claims, project and client permissi
 
 The separate `full-stack-reference` branch preserves the previous React, Spring Boot and MySQL implementation from source snapshot `e2c8a38`. It is reference material for later design decisions. Deploy only `main`. No database contents, private environment files or upstream Git history were imported.
 
-## Planned cloud backend
+## Hosted catalog
 
-We selected hosted Supabase for PostgreSQL, Auth, Storage and Edge Functions. [Cloud setup and access checks](supabase/README.md) covers the first catalog migration. The frontend still runs independently and uses the checked-in content and email drafts. Importing drafts into Supabase does not change which jobs or services the current site displays.
+[Supabase setup and access checks](supabase/README.md) describes the hosted PostgreSQL catalog, row-level security and optional cloud preview. The rest of the public content remains in site.json. Enquiries and applications still use email drafts.
+
+For a cloud preview, create an untracked frontend/.env.staging.local using the two VITE_SUPABASE settings in frontend/.env.example. From frontend run
+
+```sh
+npm run dev -- --mode staging
+```
+
+For a production build set both values in the hosting environment before running npm run build. Confirm the approved listings have been published first. To run the isolated cloud browser checks after installing Chromium, use `node tests/catalog.mjs`. The original browser checks use a default build with both variables unset.

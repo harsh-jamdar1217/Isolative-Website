@@ -1,3 +1,5 @@
+import { CatalogStatus } from './CatalogStatus';
+import { services, useCatalog } from '../data/catalog';
 import { useSite } from '../data/site';
 import { Modal } from '../components/Modal';
 import React, { useState } from 'react';
@@ -23,7 +25,8 @@ type CategoryFilter = 'all' | ServiceCategoryKey;
 
 
 export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServiceQuote }) => {
-  const { SERVICES_LIST, FILTER_TABS, PAGE_TEXT: { ServicesSection: copy } } = useSite();
+  const { SERVICES_LIST: localServices, FILTER_TABS, PAGE_TEXT: { ServicesSection: copy } } = useSite();
+  const { items: SERVICES_LIST, status } = useCatalog(services, localServices);
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>('all');
   const [selection, setSelectedService] = useState<ServiceItem | null>(null);
   const selectedService = SERVICES_LIST.find(row => row.id === selection?.id);
@@ -67,6 +70,10 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
           </div>
         </div>
 
+        <CatalogStatus status={status} label="services" retry={services.refresh} />
+        {status === 'ready' && !filteredServices.length && (
+          <p role="status" className="mb-6">No services are currently listed here. Contact our team for assistance.</p>
+        )}
         {/* Category Filters Bar */}
         <div className="mb-10">
           <div className="flex items-center gap-2 mb-3 sm:hidden text-xs font-semibold text-slate-500 uppercase tracking-wider">

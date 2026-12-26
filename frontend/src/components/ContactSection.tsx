@@ -1,3 +1,5 @@
+import { CatalogStatus } from './CatalogStatus';
+import { cloud, services, useCatalog } from '../data/catalog';
 import { useSite } from '../data/site';
 import { useSearchParams } from 'react-router-dom';
 import React, { useState } from 'react';
@@ -7,7 +9,8 @@ const multipleServices = 'Multiple / Turnkey Testing & Commissioning';
 const otherService = 'Other Electrical Engineering Requirement';
 
 export const ContactSection: React.FC = () => {
-  const { SERVICES_LIST, EQUIPMENT_LIST, PROJECTS_LIST, INDUSTRIES_LIST, FOOTER_SERVICES, SITE_CONFIG, PAGE_TEXT: { ContactSection: copy }, PAGE_IMAGES: { ContactSectionPhoto0, ContactSectionPhoto1 } } = useSite();
+  const { SERVICES_LIST: localServices, EQUIPMENT_LIST, PROJECTS_LIST, INDUSTRIES_LIST, FOOTER_SERVICES, SITE_CONFIG, PAGE_TEXT: { ContactSection: copy }, PAGE_IMAGES: { ContactSectionPhoto0, ContactSectionPhoto1 } } = useSite();
+  const { items: SERVICES_LIST, status } = useCatalog(services, localServices);
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [params] = useSearchParams();
@@ -16,11 +19,13 @@ export const ContactSection: React.FC = () => {
     EQUIPMENT_LIST.some(item => item.name === requested) ||
     INDUSTRIES_LIST.some(item => item.name === requested) ||
     PROJECTS_LIST.some(item => 'Project Testing: ' + item.projectName === requested) ||
-    FOOTER_SERVICES.some(item => item.serviceName === requested)
+    (!cloud && FOOTER_SERVICES.some(item => item.serviceName === requested))
   ) ? requested : '';
   const matchedService = SERVICES_LIST.find(service => service.title === requested)?.title || catalogMatch;
   const [selection, setSelection] = useState<{ query: string; value: string }>();
-  const serviceRequired = selection?.query === requested ? selection.value : matchedService;
+  const options = [...SERVICES_LIST.map(row => row.title), catalogMatch, multipleServices, otherService, ''];
+  const serviceRequired = selection?.query === requested && options.includes(selection.value)
+    ? selection.value : matchedService;
   const subject = serviceRequired ? 'Quotation request - ' + serviceRequired : 'Electrical service enquiry';
   const draft = 'Hello,\r\n\r\nPlease provide a quotation for ' + (serviceRequired || 'the following work') +
     '.\r\n\r\nSite location: \r\nEquipment and voltage rating: \r\nPreferred dates: \r\nContact number: ';
@@ -195,6 +200,7 @@ export const ContactSection: React.FC = () => {
               <p className="text-sm text-slate-600 mt-2">Choose a service or leave it open for a general enquiry.</p>
             </div>
             <div>
+                  <CatalogStatus status={status} label="services" retry={services.refresh} />
                   <label
                     htmlFor="enquiry-service"
                     className="block text-xs font-semibold text-slate-700 mb-1.5"

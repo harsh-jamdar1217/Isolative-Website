@@ -1,3 +1,4 @@
+import { cloud, services, useCatalog } from '../data/catalog';
 import { useSite } from '../data/site';
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -11,6 +12,8 @@ import { BrandLogo } from './BrandLogo';
 
 export const Footer: React.FC = () => {
   const { SITE_CONFIG, QUICK_LINKS, FOOTER_SERVICES, PAGE_TEXT: { Footer: copy } } = useSite();
+  const { items } = useCatalog(services, []);
+  const links = cloud ? items.slice(0, 6).map(row => ({label: row.title, serviceName: row.title})) : FOOTER_SERVICES;
   const navigate = useNavigate();
 
   const handleServiceClick = (serviceName: string) => {
@@ -86,7 +89,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-3">
             <h3 className="text-xs font-semibold text-white uppercase tracking-wider mb-4">{copy.Our_Services}</h3>
             <ul className="space-y-2.5">
-              {FOOTER_SERVICES.map((srv) => (
+              {links.map((srv) => (
                 <li key={srv.label}>
                   <button
                     type="button"
