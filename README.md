@@ -62,13 +62,19 @@ The separate `full-stack-reference` branch preserves the previous React, Spring 
 
 The `/admin` route includes sales and HR inboxes, service and job editing, and company details. The screenshots use sample records. Staff access requires a separate database migration and authorized accounts. The integration remains disabled in the default build.
 
+## Website library
+
+[Editing and setup guide](supabase/media.md) · [Website library](docs/design/staff-library.jpg) · [Mobile library](docs/design/staff-library-mobile.jpg) · [Equipment editor](docs/design/staff-equipment.jpg)
+
+Site editors can manage projects, equipment, client logos, industries and seven page banners in the optional website library. Service images can use the same uploads. The default build keeps the bundled content. The new database migration and public media bucket are pending. Only approved marketing images belong in public storage, including files used on draft entries.
+
 ## Hosted submission workflows
 
 [Database contracts and staff access](supabase/workflows.md) cover enquiry, quote and application references, sales and HR inboxes, history and email retries. The public pages still open mail drafts. The [form and email integration](supabase/intake.md) is kept in this repository for testing. The hosted function, email delivery and staff dashboard are inactive.
 
 ## Hosted catalog
 
-[Supabase setup and access checks](supabase/README.md) describes the hosted PostgreSQL catalog, row-level security and optional cloud preview. The rest of the public content remains in site.json. Enquiries and applications still use email drafts.
+[Supabase setup and access checks](supabase/README.md) describes the hosted PostgreSQL catalog, row-level security and optional cloud preview. The bundled site.json supplies remaining static content and page defaults. Enquiries and applications still use email drafts.
 
 For a cloud preview, create an untracked frontend/.env.staging.local using the two VITE_SUPABASE settings in frontend/.env.example. From frontend run
 

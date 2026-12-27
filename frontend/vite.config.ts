@@ -12,10 +12,12 @@ export default defineConfig(({ mode }) => {
     throw new Error('Provide an HTTPS Supabase project URL and an sb_publishable_ key together, or leave both empty.');
   }
   if (env.VITE_TURNSTILE_SITE_KEY?.trim() && !url) throw new Error('Online forms require the hosted catalog.');
+  if(env.VITE_MANAGED_CONTENT==='true' && (!url||env.VITE_STAFF_PORTAL!=='true'))throw new Error('Managed content needs a hosted catalog and staff portal.');
   return {
     plugins: [react(), tailwindcss()],
     define: {
-      __SERVICE_IMAGES__: JSON.stringify(readdirSync('public/assets/images').filter(name=>/^[\w-]+\.webp$/i.test(name)).map(name=>'/assets/images/'+name)),
+      __SERVICE_IMAGES__: JSON.stringify(['images','aistudio'].flatMap(folder =>
+        readdirSync('public/assets/'+folder).filter(name=>/^[\w.-]+\.webp$/i.test(name)).map(name=>'/assets/'+folder+'/'+name))),
       __CATALOG__: JSON.stringify(url ? { url, key } : null) },
     server: { host: '127.0.0.1', port: 3000 },
     preview: { host: '127.0.0.1', port: 3000 },

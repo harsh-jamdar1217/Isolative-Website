@@ -10,11 +10,11 @@ The dashboard lives at `/admin`. The default build shows a disabled sign-in form
 | --- | --- | --- |
 | Sales | Enquiries, Quotations | Search by contact, reference or subject, filter by status, inspect history, reply by email or phone and advance a request |
 | HR | Applications | Review applicants, contact them and record recruitment decisions |
-| Site editor | Services, Job openings, Company details | Create, edit, publish, withdraw or delete listings and change contact details and the homepage introduction |
+| Site editor | Services, Job openings, Company details, optional Website library | Create, edit, publish, withdraw or delete listings and change contact details and the homepage introduction, manage [website content and images](media.md) |
 
 A person can have multiple memberships. An authenticated account without a membership cannot enter the dashboard. Catalog editing grants no inbox privileges. The staff access and search functions use the caller’s rights and existing row-level security. Authorization remains in Postgres even if a client changes the interface.
 
-The portal tracks quotations through the sales workflow. Staff still prepare and send prices themselves. No pricing engine, invoice generation or file upload is included. Visitor forms continue to use [email drafts](intake.md), so those drafts do not populate the inbox.
+The portal tracks quotations through the sales workflow. Staff still prepare and send prices themselves. No pricing engine, invoice generation or visitor file upload is included. Visitor forms continue to use [email drafts](intake.md), so those drafts do not populate the inbox.
 
 ## Editing content
 
@@ -22,7 +22,7 @@ The portal tracks quotations through the sales workflow. Staff still prepare and
 - Pick a shipped WebP image or use the category default. Provide an accessible description for a selected image. Enter activities or responsibilities one per line.
 - When an item changes during editing, refresh before trying again. Revision checks protect against overwriting a concurrent edit. Delete requires confirmation and keeps earlier request snapshots.
 - Company details are public immediately after saving to a connected catalog. Browser tabs refresh on reload, regaining visibility or reconnecting. Email routing for the future delivery worker is separate from the displayed contact addresses.
-- Rebuild after service publication changes to update direct links and social previews. Other page copy, projects, industries and equipment remain in the bundled site file.
+- Rebuild after service publication changes to update direct links and social previews. The optional [website library](media.md) adds project, equipment, client, industry and banner editing. Other page copy remains in the bundled site file.
 
 ## Integration requirements for a future staging rollout
 

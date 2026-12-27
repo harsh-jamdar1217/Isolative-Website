@@ -1,3 +1,4 @@
+import { EntryStatus } from '../components/EntryStatus';
 import { useSite } from '../data/site';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -18,7 +19,7 @@ import { IndustryItem } from '../data/companyData';
 export const IndustriesPage: React.FC = () => {
   const { INDUSTRIES_LIST, SITE_CONFIG, PAGE_TEXT: { IndustriesPage: copy }, PAGE_IMAGES: { industriesHeroPanoramic } } = useSite();
   const navigate = useNavigate();
-  const [selectedIndustry, setSelectedIndustry] = useState<string>('all');
+  const [filter, setSelectedIndustry] = useState<string>('all');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
 
@@ -26,6 +27,7 @@ export const IndustriesPage: React.FC = () => {
     navigate(`/contact?industry=${encodeURIComponent(industryName)}`);
   };
 
+  const selectedIndustry = INDUSTRIES_LIST.some(item => item.id === filter) ? filter : 'all';
   const filteredIndustries =
     selectedIndustry === 'all'
       ? INDUSTRIES_LIST
@@ -43,7 +45,7 @@ export const IndustriesPage: React.FC = () => {
       />
 
       {/* 2. Executive Corporate Introduction Banner */}
-      <section className="wrap catalog-section">
+      {INDUSTRIES_LIST.length?<section className="wrap catalog-section">
         <div className="catalog-head">
           <h2>Industry sectors</h2>
           <span>{filteredIndustries.length} of {INDUSTRIES_LIST.length} sectors</span>
@@ -76,7 +78,7 @@ export const IndustriesPage: React.FC = () => {
         {/* Responsive 2-Column Grid: exactly 2 cards per row on desktop and tablet (4 rows total), 1 card on mobile */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {filteredIndustries.map((industry: IndustryItem, index: number) => {
-            const hasFailed = failedImages[industry.id];
+            const hasFailed = failedImages[industry.image];
             const imageSrc = industry.image;
 
             return (
@@ -93,7 +95,7 @@ export const IndustriesPage: React.FC = () => {
                       loading={index < 3 ? 'eager' : 'lazy'}
                       decoding="async"
                       onError={() =>
-                        setFailedImages((prev) => ({ ...prev, [industry.id]: true }))
+                        setFailedImages((prev) => ({ ...prev, [industry.image]: true }))
                       }
                       className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
                     />
@@ -191,7 +193,7 @@ export const IndustriesPage: React.FC = () => {
             );
           })}
         </div>
-      </section>
+      </section>:<EntryStatus section="industries"/>}
 
       {/* 5. Comprehensive Cross-Sector Callout Section */}
       <section className="bg-gradient-to-br from-[#0B1528] via-[#10203D] to-[#0B1528] text-white py-16 sm:py-20 relative overflow-hidden border-t border-slate-800">

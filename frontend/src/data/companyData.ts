@@ -36,7 +36,7 @@ export interface EquipmentItem {
   imageUrl: string;
   imageAlt: string;
   verificationNote?: string;
-  diagramType: 'cpc100' | 'ct-analyzer' | 'ir-tester' | 'earth-tester' | 'multimeter' | 'clamp-meter' | 'relay-kit' | 'breaker-tester';
+  diagramType?: 'cpc100' | 'ct-analyzer' | 'ir-tester' | 'earth-tester' | 'multimeter' | 'clamp-meter' | 'relay-kit' | 'breaker-tester';
 }
 
 export type ProjectCategoryKey = 'solar' | 'substation' | 'msedcl' | 'railway' | 'sugar-cogen' | 'sugar';
@@ -60,6 +60,7 @@ export interface ProjectItem {
   scopeOfWork: string;
   availableDetails?: string;
   imageUrl?: string;
+  imageAlt?: string;
   isEditablePlaceholder?: boolean;
   highlights?: string[];
 }

@@ -1,3 +1,4 @@
+import { EntryStatus } from '../components/EntryStatus';
 import { useSite } from '../data/site';
 import { Modal } from '../components/Modal';
 import React, { useState } from 'react';
@@ -62,7 +63,7 @@ export const EquipmentPage: React.FC = () => {
 
       {/* 2. Calibration & Technical Assurance Strip */}
       {/* 3. Main Equipment Catalog Section */}
-      <section className="catalog-section">
+      {EQUIPMENT_LIST.length?<section className="catalog-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Heading & Category Filter Controls */}
           <div className="catalog-head">
@@ -226,7 +227,7 @@ export const EquipmentPage: React.FC = () => {
             </div>
           )}
         </div>
-      </section>
+      </section>:<EntryStatus section="equipment"/>}
 
       {/* 4. Equipment Technical Details Modal */}
       {activeModalItem && (

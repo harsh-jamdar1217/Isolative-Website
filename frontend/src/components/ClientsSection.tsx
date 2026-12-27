@@ -1,3 +1,4 @@
+import {managed} from '../data/entries';
 import { useSite } from '../data/site';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -20,6 +21,7 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
     );
   }
 
+  if(managed) return <span className="font-semibold text-[#234075]">{client.name}</span>;
   switch (client.id) {
     case 'tata-power':
       return (
@@ -333,6 +335,11 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
 
 export const ClientsSection: React.FC = () => {
   const { CLIENTS_LIST } = useSite();
+  if(managed && CLIENTS_LIST.length>0 && CLIENTS_LIST.length<=5) return <section className="wrap py-12">
+    <h2 className="text-2xl font-bold text-center mb-8">Our clients</h2>
+    <div className="flex flex-wrap justify-center items-center gap-7">{CLIENTS_LIST.map(client=>
+      <div key={client.id} className="w-44 text-center"><ClientLogoMark client={client}/></div>)}</div>
+  </section>;
   return CLIENTS_LIST.length ? <Carousel key={CLIENTS_LIST.length} /> : null;
 };
 

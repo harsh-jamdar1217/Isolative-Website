@@ -1,3 +1,5 @@
+import { managed } from '../data/entries';
+import { Website } from './Website';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -7,6 +9,7 @@ import {
   Eye,
   EyeOff,
   FileText,
+  Images,
   Inbox,
   LockKeyhole,
   LogOut,
@@ -25,6 +28,7 @@ const sections = [
   { key: 'application', name: 'Applications', role: 'hr', icon: Users },
   { key: 'services', name: 'Services', role: 'editor', icon: Workflow },
   { key: 'job_openings', name: 'Job openings', role: 'editor', icon: BriefcaseBusiness },
+  { key: 'website', name: 'Website library', role: 'editor', icon: Images },
   { key: 'company_profile', name: 'Company details', role: 'editor', icon: Building2 },
 ] as const;
 
@@ -97,7 +101,7 @@ function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }
 }
 
 function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => void }) {
-  const available = sections.filter((item) => staff.access[item.role]);
+  const available = sections.filter((item) => staff.access[item.role] && (managed || item.key !== 'website'));
   const [page, select] = useState(available[0]);
   useEffect(() => {
     let active = true;
@@ -175,6 +179,8 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
         <h1>{page.name}</h1>
         {page.key === 'enquiry' || page.key === 'quote' || page.key === 'application'
           ? <InboxView token={staff.token} kind={page.key} />
+          : page.key === 'website'
+          ? <Website token={staff.token} />
           : <Content token={staff.token} table={page.key} />}
       </main>
     </div>

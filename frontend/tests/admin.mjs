@@ -7,8 +7,11 @@ const origin = 'https://stafftest.supabase.co';
 process.env.VITE_SUPABASE_URL = origin;
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_staff_test';
 process.env.VITE_STAFF_PORTAL = 'true';
+process.env.VITE_MANAGED_CONTENT = 'true';
 const config = { build: { outDir: 'node_modules/.staff-preview' }, logLevel: 'error' };
-const { SERVICES_LIST, CAREER_OPENINGS } = JSON.parse(await readFile('src/data/site.json', 'utf8'));
+const { SERVICES_LIST, CAREER_OPENINGS, EQUIPMENT_LIST, INDUSTRIES_LIST, PROJECTS_LIST } = JSON.parse(
+  await readFile('src/data/site.json', 'utf8'),
+);
 const row = (obj, i) => ({
   revision: 1,
   published: false,
@@ -19,6 +22,25 @@ const row = (obj, i) => ({
   ),
 });
 const tables = { services: SERVICES_LIST.map(row), job_openings: CAREER_OPENINGS.map(row), company_profile: [] };
+const entries = (kind, rows) =>
+  rows.map(({ id, name, projectName, imageUrl, image, imageAlt, ...data }, i) => ({
+    kind,
+    id,
+    title: projectName || name,
+    image_path: imageUrl || image || '',
+    image_alt: imageAlt || '',
+    data,
+    display_order: i,
+    published: false,
+    revision: 1,
+  }));
+tables.site_entries = [
+  ...entries('equipment', EQUIPMENT_LIST.slice(0, 6)),
+  ...entries('industry', INDUSTRIES_LIST.slice(0, 2)),
+  ...entries('project', PROJECTS_LIST.slice(0, 2)),
+];
+const uploads = new Map();
+let offline = false;
 const records = [
   'Transformer diagnostics',
   'Substation commissioning',
@@ -64,6 +86,28 @@ try {
     };
     const reply = (json, status = 200) => route.fulfill({ status, headers, json });
     if (req.method() === 'OPTIONS') return route.fulfill({ headers, status: 204 });
+    if (path.startsWith('/storage/v1/object/public/ie-public-media/')) {
+      const asset = uploads.get(path.split('/').pop());
+      if (!asset) errors.push(path);
+      return route.fulfill({ headers, contentType: 'image/webp', body: asset });
+    }
+    if (path.startsWith('/storage/v1/object/')) {
+      if (
+        req.headers().authorization !== 'Bearer staff-test-session' ||
+        req.headers().apikey !== process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+      ) errors.push('Storage auth');
+      if (path === '/storage/v1/object/list/ie-public-media') {
+        return reply([...uploads.keys()].map((name) => ({ name })));
+      }
+      const bytes = req.postDataBuffer();
+      assert.match(path, /^\/storage\/v1\/object\/ie-public-media\/media\/[a-f0-9-]{36}\.webp$/);
+      assert.ok(bytes.length <= 2097152);
+      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+      uploads.set(path.split('/').pop(), bytes);
+      return reply({ Key: path });
+    }
+    if (offline && path === '/rest/v1/site_entries') return reply({}, 503);
     const body = req.postDataJSON() || {};
     if (req.headers().apikey !== process.env.VITE_SUPABASE_PUBLISHABLE_KEY) errors.push('Missing project key');
     if (path === '/auth/v1/token') {
@@ -112,6 +156,7 @@ try {
       return reply([rows.at(-1)], 201);
     }
     const i = rows.findIndex((r) =>
+      (table !== 'site_entries' || url.searchParams.get('kind') === 'eq.' + r.kind) &&
       'eq.' + r.id === url.searchParams.get('id') && 'eq.' + r.revision === url.searchParams.get('revision')
     );
     if (i === -1) return reply([]);
@@ -229,6 +274,77 @@ try {
   await page.locator('input[name=maps]').fill('https://example.org/unapproved');
   await btn('Save changes').click();
   await page.getByText(/Use a Google Maps link/).waitFor();
+  await btn('Website library').click();
+  await btn('Client logos').click();
+  await btn('New client').click();
+  await field('Permanent ID').fill('qa-client');
+  await field('Client name').fill('Example client');
+  await field('Sector').selectOption('industrial');
+  await field('Sector label').fill('Industry');
+  const file = page.locator('input[type=file]');
+  await file.setInputFiles({ name: 'sample.txt', mimeType: 'text/plain', buffer: Buffer.from('invalid') });
+  await page.getByRole('alert').filter({ hasText: 'Select a JPEG' }).waitFor();
+  await file.setInputFiles('public/assets/images/field-engineer.webp');
+  await btn('Upload public image').waitFor();
+  assert.equal(uploads.size, 0);
+  assert.ok(await btn('Save entry').isDisabled());
+  await btn('Cancel upload').click();
+  assert.equal(uploads.size, 0);
+  await file.setInputFiles('public/assets/images/field-engineer.webp');
+  await btn('Upload public image').click();
+  await page.getByText(/Image uploaded/).waitFor();
+  assert.equal(uploads.size, 1);
+  await btn('Save entry').click();
+  await page.getByText('Example client').click();
+  assert.equal(tables.site_entries.at(-1).published, false);
+  await field('Published on the website').check();
+  await btn('Save entry').click();
+  await page.getByText('Changes saved.').waitFor();
+  assert.equal(tables.site_entries.at(-1).published, true);
+  await btn('Projects').click();
+  await page.getByText(PROJECTS_LIST[0].projectName, { exact: true }).click();
+  await field('Project name').fill('Published test project');
+  await btn('Browse uploads').click();
+  await btn('Choose uploaded image 1').click();
+  await field('Image description').fill('Commissioning engineer on site');
+  await field('Published on the website').check();
+  await btn('Save entry').click();
+  await page.getByText('Changes saved.').waitFor();
+  await page.getByText(PROJECTS_LIST[1].projectName, { exact: true }).click();
+  page.once('dialog', (dialog) => dialog.accept());
+  await btn('Delete entry').click();
+  await page.getByText('Entry deleted.').waitFor();
+  assert.equal(tables.site_entries.filter((r) => r.kind === 'project').length, 1);
+  await btn('Services').click();
+  await page.getByText(SERVICES_LIST[0].title, { exact: true }).click();
+  await btn('Browse uploads').click();
+  await btn('Choose uploaded image 1').click();
+  await btn('Save changes').click();
+  await page.getByText('Listing published.').waitFor();
+  assert.equal(tables.services[0].image_url, tables.site_entries.at(-1).image_path);
+  await btn('Website library').click();
+  await btn('Page banners').click();
+  await btn('New banner').click();
+  await field('Page').selectOption('projects');
+  await field('Heading').fill('Our completed installations');
+  await field('Text above heading').fill('Field portfolio');
+  await field('Introduction').fill('Recent commissioning work');
+  await field('Published on the website').check();
+  await btn('Save entry').click();
+  await page.getByText('Changes saved.').waitFor();
+  await btn('Equipment').click();
+  await page.getByText(EQUIPMENT_LIST[0].name, { exact: true }).waitFor();
+  await checkLayout('library');
+  await page.getByText(EQUIPMENT_LIST[0].name, { exact: true }).click();
+  await field('Published on the website').check();
+  await checkLayout('equipment-editor');
+  await btn('Save entry').click();
+  await page.getByText('Changes saved.').waitFor();
+  await btn('Industries').click();
+  await page.getByText(INDUSTRIES_LIST[0].name, { exact: true }).click();
+  await field('Published on the website').check();
+  await btn('Save entry').click();
+  await page.getByText('Changes saved.').waitFor();
   await btn('Sign out').click();
   await field('Password').waitFor();
   assert.ok(signedOut >= 1);
@@ -237,14 +353,36 @@ try {
   await btn('Applications').waitFor();
   assert.equal(await btn('Enquiries').count(), 0);
   assert.equal(await btn('Services').count(), 0);
+  assert.equal(await btn('Website library').count(), 0);
   expired = true;
   await btn('Refresh').click();
   await page.getByText(/session ended/).waitFor();
   await page.goto('/');
   await page.getByText('Updated homepage text for testing.').waitFor();
+  await page.getByAltText('Example client').evaluate((img) => {
+    img.scrollIntoView();
+    return img.decode();
+  });
+  await page.goto('/services/' + SERVICES_LIST[0].id);
+  await page.getByAltText('Field engineer', { exact: true }).first().evaluate((img) => img.decode());
+  await page.goto('/equipment');
+  await page.getByText(EQUIPMENT_LIST[0].name, { exact: true }).first().waitFor();
+  assert.equal(await page.getByText(EQUIPMENT_LIST[1].name, { exact: true }).count(), 0);
+  await page.goto('/industries');
+  await page.getByText(INDUSTRIES_LIST[0].name, { exact: true }).first().waitFor();
+  offline = true;
+  await page.goto('/projects');
+  await btn('Try again').waitFor();
+  assert.equal(await page.getByText(PROJECTS_LIST[0].projectName, { exact: true }).count(), 0);
+  offline = false;
+  await btn('Try again').click();
+  await page.getByRole('heading', { name: 'Our completed installations' }).waitFor();
+  await page.getByText('Published test project').waitFor();
+  await page.locator('tbody button').first().click();
+  await page.getByAltText('Commissioning engineer on site').evaluate((img) => img.decode());
   assert.deepEqual(errors, []);
   console.log(
-    'Staff login, permissions, expiry, inbox, catalog changes, publication, accessibility and layouts passed',
+    'Staff login, permissions, expiry, inbox, catalog changes, media, publication, accessibility and layouts passed',
   );
 } finally {
   await browser?.close();

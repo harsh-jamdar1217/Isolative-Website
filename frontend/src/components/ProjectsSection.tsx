@@ -503,6 +503,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
             {/* Modal Body: Verified Specifications */}
             <div className="p-6 sm:p-8 space-y-6">
+              {selectedProject.imageUrl && <img className="w-full max-h-80 object-contain rounded-xl" src={selectedProject.imageUrl} alt={selectedProject.imageAlt||selectedProject.projectName}/>}
               {/* Technical Parameters Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs">
                 <div>

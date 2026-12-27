@@ -1,10 +1,12 @@
+import {decodeEntries,managed,publishedEntries} from './entries';
 import { useSyncExternalStore } from 'react';
 import seed from './site.json';
-import type { CategoryIntroData, ClientItem, EquipmentItem, ProjectItem, PublicProjectCategoryTab, ServiceCategoryKey, ServiceItem } from './companyData';
+import type { CategoryIntroData, ClientItem, EquipmentItem, IndustryItem, ProjectItem, PublicProjectCategoryTab, ServiceCategoryKey, ServiceItem } from './companyData';
 
 type Catalog = {
   CATEGORY_INTRO_CONFIG: Record<PublicProjectCategoryTab, CategoryIntroData>;
   CLIENTS_LIST: ClientItem[];
+  INDUSTRIES_LIST: IndustryItem[];
   EQUIPMENT_LIST: EquipmentItem[];
   PROJECTS_LIST: ProjectItem[];
   SERVICES_LIST: ServiceItem[];
@@ -31,7 +33,22 @@ function applyProfile(p:Profile) {
       mapsUrl:p.maps,linkedInUrl:p.linkedin}
   }};
 }
-let site=applyProfile(originalProfile);
+const empty=decodeEntries([]);
+let site={...applyProfile(originalProfile),banners:empty.banners,...(managed?empty:{}),entryStatus:managed?'loading':'ready'};
+let loadingEntries=false;
+export async function refreshEntries(){
+  if(!managed||document.hidden||loadingEntries)return;
+  loadingEntries=true;
+  try {
+    const content=await publishedEntries();
+    site={...site,...content,entryStatus:'ready'};
+  } catch {
+    site={...site,...empty,entryStatus:'error'};
+  } finally {
+    loadingEntries=false;
+    listeners.forEach(notify=>notify());
+  }
+}
 const listeners=new Set<()=>void>();
 let pending=false;
 async function refreshProfile() {
@@ -47,7 +64,8 @@ async function refreshProfile() {
     if(!/^https:\/\/(maps\.app\.goo\.gl\/|www\.google\.com\/maps\/|maps\.google\.com\/)/.test(row.maps) ||
        !/^https:\/\/(www\.)?linkedin\.com\/company\//.test(row.linkedin) ||
        ![row.email,row.hr_email,row.other_email].every(v=>!v || /^[\w.%+-]+@[\w.-]+\.[a-z]+$/i.test(v)))return;
-    site=applyProfile(row);
+    const {SITE_CONFIG,introduction}=applyProfile(row);
+    site={...site,SITE_CONFIG,introduction};
     listeners.forEach(notify=>notify());
   } catch { /* Retain the last available company details during an outage. */ }
   finally {pending=false;}
@@ -58,12 +76,17 @@ function subscribe(notify:()=>void) {
   listeners.add(notify);
   if(listeners.size===1){
     void refreshProfile();
+    void refreshEntries();
+    document.addEventListener('visibilitychange',refreshEntries);
+    window.addEventListener('online',refreshEntries);
     document.addEventListener('visibilitychange',refreshProfile);
     window.addEventListener('online',refreshProfile);
   }
   return ()=>{
     listeners.delete(notify);
     if(!listeners.size){
+      document.removeEventListener('visibilitychange',refreshEntries);
+      window.removeEventListener('online',refreshEntries);
       document.removeEventListener('visibilitychange',refreshProfile);
       window.removeEventListener('online',refreshProfile);
     }

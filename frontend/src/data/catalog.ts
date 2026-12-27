@@ -1,3 +1,4 @@
+import {imageSource} from './entries';
 import { useSyncExternalStore } from 'react';
 import type { CareerOpening, ServiceItem, ServiceCategoryKey } from './companyData';
 
@@ -28,7 +29,7 @@ function service(row: Row): ServiceItem {
     shortDescription: field(row,'short_description'), detailedOverview: field(row,'detailed_overview'),
     importance: field(row,'importance'), keyActivities: list(row,'key_activities'),
     imageAlt: field(row,'image_alt'),
-    imageUrl: /^\/assets\/[\w/-]+\.(png|jpe?g|webp|avif)$/i.test(image) ? image : '',
+    imageUrl: imageSource(image),
   };
 }
 function opening(row: Row): CareerOpening {

@@ -1,3 +1,4 @@
+import { EntryStatus } from '../components/EntryStatus';
 import { useSite } from '../data/site';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -7,7 +8,7 @@ import { ProjectsSection } from '../components/ProjectsSection';
 
 
 export const ProjectsPage: React.FC = () => {
-  const { PAGE_TEXT: { ProjectsPage: copy }, PAGE_IMAGES: { projectsHeroBg } } = useSite();
+  const { PROJECTS_LIST, PAGE_TEXT: { ProjectsPage: copy }, PAGE_IMAGES: { projectsHeroBg } } = useSite();
   const navigate = useNavigate();
 
 
@@ -27,7 +28,7 @@ export const ProjectsPage: React.FC = () => {
         backgroundImage={projectsHeroBg}
       />
 
-      <ProjectsSection onEnquireSimilarProject={handleEnquireProject} />
+      {PROJECTS_LIST.length?<ProjectsSection onEnquireSimilarProject={handleEnquireProject} />:<EntryStatus section="projects"/>}
 
       {/* Bottom Project Consultation Banner */}
       <section className="bg-gradient-to-r from-[#0B1528] to-[#16294C] text-white py-16 px-4">

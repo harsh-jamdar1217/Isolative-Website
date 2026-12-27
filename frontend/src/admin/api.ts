@@ -84,10 +84,16 @@ export async function login(email: string, password: string): Promise<Staff> {
     throw e;
   }
 }
-export async function save(token: string, table: string, id: string, revision: number | undefined, body?: object) {
-  const query = revision === undefined
-    ? ''
-    : '?' + new URLSearchParams({ id: 'eq.' + id, revision: 'eq.' + revision });
+export async function save(
+  token: string,
+  table: string,
+  id: string,
+  revision: number | undefined,
+  body?: object,
+  kind?: string,
+) {
+  const query = revision === undefined ? '' : '?' +
+    new URLSearchParams({ id: 'eq.' + id, revision: 'eq.' + revision, ...(kind ? { kind: 'eq.' + kind } : {}) });
   const rows = await request<unknown[]>(
     token,
     table + query,

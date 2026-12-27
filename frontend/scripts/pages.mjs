@@ -78,6 +78,7 @@ if (catalogOrigin) {
   const headers = await readFile('dist/_headers', 'utf8');
   const challenge = env.VITE_TURNSTILE_SITE_KEY?.trim()
     ? " script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com;" : '';
-  await writeFile('dist/_headers', headers.replace("default-src 'self';",
+  const images = env.VITE_MANAGED_CONTENT === 'true' ? headers.replace("img-src 'self' data:", "img-src 'self' data: blob: "+catalogOrigin+"/storage/v1/object/public/ie-public-media/") : headers;
+  await writeFile('dist/_headers', images.replace("default-src 'self';",
     "default-src 'self'; connect-src 'self' " + catalogOrigin + ";" + challenge));
 }

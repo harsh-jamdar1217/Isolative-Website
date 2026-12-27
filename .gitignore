@@ -19,3 +19,4 @@ isolative_electricals-*.sql
 supabase/.temp/
 supabase/.branches/
 supabase/catalog-import.sql
+supabase/content-import.sql

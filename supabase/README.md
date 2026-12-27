@@ -13,7 +13,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_REPLACE_ME
 
 From frontend run `npm run dev -- --mode staging`. The ordinary `npm run dev` still uses bundled data unless both variables are present in the active environment. The build rejects partial credentials. Production builds generate a connect-src directive for the configured project in dist/_headers. Apply that policy on hosts without _headers support.
 
-Cloud mode reads only published rows. It loads services for footer links and quotations and loads vacancies on Careers. It refreshes on tab return, reconnection or page reload. An empty response stays empty. Failures offer a retry. Approve individual records by setting published to true in the Table Editor after company review. Set it to false to withdraw a listing. Cloud and bundled catalogs do not synchronize. The first six published services populate the footer. Service photos currently use paths under /assets/ in the frontend.
+Cloud mode reads only published rows. It loads services for footer links and quotations and loads vacancies on Careers. It refreshes on tab return, reconnection or page reload. An empty response stays empty. Failures offer a retry. Approve individual records by setting published to true in the Table Editor after company review. Set it to false to withdraw a listing. Cloud and bundled catalogs do not synchronize. The first six published services populate the footer. Service photos use shipped assets by default. The optional [website library](media.md) also supports uploaded images.
 
 
 ## Architecture
@@ -21,7 +21,7 @@ Cloud mode reads only published rows. It loads services for footer links and quo
 - Keep static assets and pages on a static host such as Cloudflare Pages. Use the hosted Supabase Data API for published services and vacancies once connected. Order by display_order and then id. Preserve the existing slug when editing. Treat an empty result as intentional, especially when recruitment closes.
 - Use Supabase Auth for staff invitations. An authenticated user needs a separate entry in private.site_editors to manage the catalog. Keep that schema outside the exposed Data API schemas. Only public catalog data belongs in the two catalog tables. Every field in a published row is readable.
 - The [submit function](intake.md) is included for testing only. Verify input, role availability and anti-spam checks server-side. Save the submission and its email queue entry together. Keep visitor data out of public catalog rows. The visitor should receive a reference only after the transaction commits.
-- Use Supabase Storage for future uploads. Public marketing photos and private CVs require separate policies and buckets. No upload access is granted by this migration.
+- The optional [media migration](media.md) adds a public bucket for marketing images. The catalog migration alone grants no upload access. Keep CVs and private documents out of public storage.
 
 ## Prepare a fresh staging project
 

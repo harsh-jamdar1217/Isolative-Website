@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronRight, Plus, RefreshCw, Save, Trash2 } from 'lucide-r
 import { defaults, originalProfile } from '../data/site';
 import { message, request, save } from './api';
 
-declare const __SERVICE_IMAGES__: string[];
+import { ImageField } from './ImageField';
 type Table = 'services' | 'job_openings' | 'company_profile';
 type Row = {
   id: string;
@@ -82,6 +82,7 @@ function Editor({ token, table, row, finish }: { row: Row; finish: (result?: str
   const service = table === 'services';
   const creating = row.revision === undefined;
   const [image, setImage] = useState(String(row.image_url || ''));
+  const [pending, setPending] = useState(false);
   const [error, fail] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirm, ask] = useState(false);
@@ -108,6 +109,7 @@ function Editor({ token, table, row, finish }: { row: Row; finish: (result?: str
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (pending || busy) return;
     const form = new FormData(e.currentTarget);
     const body: Record<string, unknown> = {};
     for (const [key, value] of form) {
@@ -132,7 +134,14 @@ function Editor({ token, table, row, finish }: { row: Row; finish: (result?: str
     } else {
       body.published = form.has('published');
       body.display_order = Number(body.display_order);
-      if (service && !image) body.image_alt = '';
+      if (service) {
+        body.image_url = image;
+        if (!image) body.image_alt = '';
+        else if (!body.image_alt) {
+          fail('Add an image description.');
+          return;
+        }
+      }
     }
     void commit(body);
   }
@@ -229,24 +238,21 @@ function Editor({ token, table, row, finish }: { row: Row; finish: (result?: str
           );
         })}
         {service && (
-          <label>
-            Service image<select name='image_url' value={image} onChange={(e) => setImage(e.target.value)}>
-              <option value=''>Category default</option>
-              {__SERVICE_IMAGES__.map((path) => (
-                <option key={path} value={path}>
-                  {path.split('/').pop()?.replace(/(_\d+)?\.webp$/, '').replaceAll('_', ' ')}
-                </option>
-              ))}
-            </select>
-            {image && <img src={image} alt='Selected service preview' />}
-          </label>
+          <ImageField
+            token={token}
+            name='image_url'
+            label='Service image'
+            value={image}
+            change={setImage}
+            pending={setPending}
+          />
         )}
         {!company && (
           <label className='staff-check staff-wide'>
             <input type='checkbox' name='published' defaultChecked={row.published} /> Published on the website
           </label>
         )}
-        <button type='submit' className='staff-primary'>
+        <button disabled={pending} type='submit' className='staff-primary'>
           <Save size={17} />
           {busy ? 'Saving…' : 'Save changes'}
         </button>
