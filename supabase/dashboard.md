@@ -28,7 +28,16 @@ The portal tracks quotations through the sales workflow. Staff still prepare and
 
 Use an approved staging project with the four previous migrations and the [dashboard migration](migrations/20261227033529_staff_dashboard.sql). Keep the private schema outside the exposed API schemas. Run the [dashboard rollback test](tests/dashboard.sql) as one transaction on a staging catalog with an empty inbox. It simulates separate Auth identities, verifies membership restrictions, reads and writes, and rolls back.
 
-A staff member needs a verified Supabase Auth password account and explicit [editor](README.md) or [team membership](workflows.md). There is no default password, public signup, invite handling or password recovery in this UI. Use the project administrator for account provisioning. The dashboard uses password authentication only. Before handling real personal data, complete staff MFA with server-side enforcement and verify real sessions, revocation and device policies.
+### Authenticator setup
+
+Apply the [MFA migration](migrations/20261227040643_require_staff_mfa.sql) after the earlier migrations, including [media](media.md) if using the full library. It requires the signed token’s `aal2` assurance level for editor and inbox membership. Published data remains public. Run the [MFA test](tests/mfa.sql) and repeat the catalog, workflow, dashboard and media tests on isolated staging. The tests simulate claims in transactions. Confirm actual token behavior on staging as well.
+
+Disable public signup and enable TOTP enrollment and verification in Supabase Auth. The checked-in config does not change hosted settings. Use an administrator-provisioned account with a verified address and a unique password. There is no public invitation or password recovery flow.
+
+1. Provision the account without staff membership. Have the staff member sign in at `/admin`, scan the QR code with an authenticator app and enter a six-digit code. Use the manual key only on the staff member’s device. Never share the QR code or key. The setup screen expires in five minutes.
+2. After successful enrollment a user without permissions sees “This account has no staff access.” Confirm the identity and verified factor with the administrator before granting [editor](README.md) or [team membership](workflows.md).
+3. Sign in again with password and authenticator code. Check assigned sections, incorrect codes, sign-out, role changes and session expiry. Use a device with automatic time synchronization.
+4. For a lost device, remove memberships and revoke sessions first. Verify identity outside the application, remove the lost factor through an authorized administrator and repeat enrollment before restoring access. Review active sessions and token expiry. Never disable the database check for recovery.
 
 For an authorized test build, the frontend requires the hosted catalog variables and `VITE_STAFF_PORTAL=true`. This flag controls the interface and public company profile refresh. It does not grant database permissions. Keep the flag off until the migration is present. The public build must never contain a service role key or database password. Enabling the dashboard does not enable email delivery.
 
@@ -42,4 +51,4 @@ From the frontend directory, after installing dependencies and Chromium, run the
 node tests/admin.mjs
 ```
 
-The suite uses an isolated Vite build, simulated Auth and database responses and a local browser. No project credentials are needed. It exercises denied access, multi-role and HR-only sessions, expiry, search, status changes, revision conflicts, publication, job creation and deletion, company edits, page widths and automated accessibility checks. It does not establish that hosted Auth or a deployed site works.
+The suite uses an isolated Vite build, simulated Auth and database responses and a local browser. No project credentials are needed. It exercises TOTP enrollment, cancellation, invalid and valid challenge responses, denied access, multi-role and HR-only sessions, expiry, search, status changes, revision conflicts, publication, job creation and deletion, company edits, page widths and automated accessibility checks. It does not establish that hosted Auth or a deployed site works.

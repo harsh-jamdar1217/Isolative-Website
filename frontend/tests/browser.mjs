@@ -154,6 +154,14 @@ try {
   assert.ok(await page.getByRole('button',{name:'Sign in'}).isDisabled());
   assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow');
   console.log('Verified quote and career drafts and disabled staff login');
+  // Use a fresh document so the browser has to request the lazy route chunk.
+  await page.route('**/assets/ProjectsPage-*.js', route=>route.abort(), {times:1});
+  await page.goto('/projects');
+  await page.getByText('Page download interrupted').waitFor();
+  await page.getByRole('button',{name:'Reload Page'}).click();
+  await page.locator('main .page-banner h1').waitFor();
+  assert.equal(await page.title(),routes['/projects'].title+' | Isolative Electricals');
+  console.log('Verified recovery after a missing page chunk');
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();

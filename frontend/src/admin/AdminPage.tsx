@@ -1,6 +1,6 @@
 import { managed } from '../data/entries';
 import { Website } from './Website';
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -17,7 +17,17 @@ import {
   Workflow,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
-import { checkAccess, enabled, login, logout, message, type Staff } from './api';
+import {
+  cancelVerification,
+  checkAccess,
+  enabled,
+  login,
+  logout,
+  message,
+  type Staff,
+  type Verification,
+  verify,
+} from './api';
 import { InboxView } from './Inbox';
 import { Content } from './Content';
 import './admin.css';
@@ -36,14 +46,57 @@ function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [visible, setVisible] = useState(false);
+  const [pending, setPending] = useState<Verification>();
+  const deadline = useRef(0);
+  useEffect(() => {
+    if (!pending) return;
+    const expire = () => {
+      deadline.current = 0;
+      setPending(undefined);
+      setError('Verification expired. Sign in again.');
+      void logout();
+    };
+    const timer = setTimeout(expire, 5 * 60 * 1000);
+    window.addEventListener('pagehide', expire);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pagehide', expire);
+    };
+  }, [pending]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!enabled || busy) return;
-    const data = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const data = new FormData(form);
     setBusy(true);
     setError('');
     try {
-      start(await login(String(data.get('email')).trim(), String(data.get('password'))));
+      if (!pending) {
+        const result = await login(String(data.get('email')).trim(), String(data.get('password')));
+        form.reset();
+        setVisible(false);
+        deadline.current = Date.now() + 5 * 60 * 1000;
+        setPending(result);
+        return;
+      }
+      const factorId = String(data.get('factor') || pending.factors[0].id);
+      const code = String(data.get('code'));
+      (form.elements.namedItem('code') as HTMLInputElement).value = '';
+      const session = await verify(factorId, code);
+      try {
+        const access = await checkAccess(session.token);
+        if (Date.now() >= deadline.current) {
+          setPending(undefined);
+          setError('Verification expired. Sign in again.');
+          await logout();
+          return;
+        }
+        start({ email: pending.email, access, ...session });
+      } catch (err) {
+        setPending(undefined);
+        await logout();
+        throw err;
+      }
     } catch (err) {
       setError(message(err));
     } finally {
@@ -57,41 +110,98 @@ function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }
         <a href='/' aria-label='Isolative Electricals home'>
           <BrandLogo className='staff-logo' />
         </a>
-        <form onSubmit={submit}>
-          <span className='staff-label'>
-            <LockKeyhole size={15} /> Staff portal
-          </span>
-          <h1>Sign in</h1>
-          <p>Use the email address assigned to your staff account.</p>
-          {!enabled && <p role='status' className='staff-note'>Staff sign-in is disabled in this preview.</p>}
-          <fieldset disabled={!enabled || busy}>
-            <label>
-              Email address<input name='email' type='email' required autoComplete='username' />
-            </label>
-            <label>
-              Password<span className='staff-password'>
-                <input
-                  name='password'
-                  required
-                  type={visible ? 'text' : 'password'}
-                  autoComplete='current-password'
-                />
+        {pending
+          ? (
+            <form onSubmit={submit} key='verify'>
+              <span className='staff-label'>
+                <LockKeyhole size={15} />Staff portal
+              </span>
+              <h1>{pending.setup ? 'Set up verification' : 'Verify your sign-in'}</h1>
+              {pending.setup
+                ? (
+                  <div className='staff-setup'>
+                    <p>Scan this code with your authenticator app. Keep the setup key private.</p>
+                    <img src={pending.setup.qr} alt='Authenticator setup QR code' width='192' height='192' />
+                    <details>
+                      <summary>Enter a setup key manually</summary>
+                      <code>{pending.setup.secret}</code>
+                    </details>
+                  </div>
+                )
+                : <p>Enter the six-digit code from your authenticator app.</p>}
+              <fieldset disabled={busy}>
+                {pending.factors.length > 1 && (
+                  <label>
+                    Authenticator<select name='factor'>
+                      {pending.factors.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                    </select>
+                  </label>
+                )}
+                <label>
+                  Verification code<input
+                    required
+                    autoFocus
+                    name='code'
+                    autoComplete='one-time-code'
+                    inputMode='numeric'
+                    pattern='[0-9]{6}'
+                    maxLength={6}
+                  />
+                </label>
+                {error && <p role='alert'>{error}</p>}
+                <button className='staff-primary' type='submit'>{busy ? 'Verifying…' : 'Verify code'}</button>
                 <button
                   type='button'
-                  aria-label={visible ? 'Hide password' : 'Show password'}
-                  onClick={() => setVisible(!visible)}
+                  onClick={async () => {
+                    setBusy(true);
+                    await cancelVerification(pending);
+                    setError('');
+                    setPending(undefined);
+                    setBusy(false);
+                  }}
                 >
-                  {visible ? <EyeOff /> : <Eye />}
+                  Back to sign in
                 </button>
+              </fieldset>
+            </form>
+          )
+          : (
+            <form onSubmit={submit} key='password'>
+              <span className='staff-label'>
+                <LockKeyhole size={15} /> Staff portal
               </span>
-            </label>
-            {(error || notice) && <p role='alert'>{error || notice}</p>}
-            <button className='staff-primary' type='submit'>
-              {busy ? 'Signing in…' : 'Sign in'}
-              <ArrowUpRight size={18} />
-            </button>
-          </fieldset>
-        </form>
+              <h1>Sign in</h1>
+              <p>Use the email address assigned to your staff account.</p>
+              {!enabled && <p role='status' className='staff-note'>Staff sign-in is disabled in this preview.</p>}
+              <fieldset disabled={!enabled || busy}>
+                <label>
+                  Email address<input name='email' type='email' required autoComplete='username' />
+                </label>
+                <label>
+                  Password<span className='staff-password'>
+                    <input
+                      name='password'
+                      required
+                      type={visible ? 'text' : 'password'}
+                      autoComplete='current-password'
+                    />
+                    <button
+                      type='button'
+                      aria-label={visible ? 'Hide password' : 'Show password'}
+                      onClick={() => setVisible(!visible)}
+                    >
+                      {visible ? <EyeOff /> : <Eye />}
+                    </button>
+                  </span>
+                </label>
+                {(error || notice) && <p role='alert'>{error || notice}</p>}
+                <button className='staff-primary' type='submit'>
+                  {busy ? 'Signing in…' : 'Sign in'}
+                  <ArrowUpRight size={18} />
+                </button>
+              </fieldset>
+            </form>
+          )}
         <a href='/'>
           <ArrowLeft size={17} /> Back to website
         </a>

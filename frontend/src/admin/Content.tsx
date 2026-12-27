@@ -70,7 +70,8 @@ const fields = {
   ],
 };
 const categories = defaults.FILTER_TABS.filter((item) => item.id !== 'all');
-const icons = [...new Set(defaults.SERVICES_LIST.map((item) => item.iconName))].sort();
+declare const __SERVICE_ICONS__:string[];
+const icons=__SERVICE_ICONS__;
 const name = (r: Row) => String(r.title || r.position || r.company || '');
 type Props = { token: string; table: Table };
 

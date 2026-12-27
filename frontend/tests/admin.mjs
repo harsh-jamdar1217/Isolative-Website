@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { build, preview } from 'vite';
 import { chromium } from 'playwright';
@@ -40,7 +40,7 @@ tables.site_entries = [
   ...entries('project', PROJECTS_LIST.slice(0, 2)),
 ];
 const uploads = new Map();
-let offline = false;
+let offline = false, enrolled = false, accessChecks = 0;
 const records = [
   'Transformer diagnostics',
   'Substation commissioning',
@@ -59,6 +59,14 @@ const records = [
     'We need insulation resistance and winding tests for two site transformers. Please advise on the preparation required and your team’s availability.',
 }));
 await build(config);
+const folder = config.build.outDir + '/assets/';
+const entry = (await readdir(folder)).find((name) => /^index-.*\.js$/.test(name));
+const source = await readFile(folder + entry, 'utf8');
+for (
+  const text of [PROJECTS_LIST[0].projectName, EQUIPMENT_LIST[0].name, CAREER_OPENINGS[0].keyResponsibilities[0]]
+) {
+  assert.ok(!source.includes(text), 'A managed build included sample listings');
+}
 const server = await preview({ ...config, preview: { host: '127.0.0.1', port: 4399, strictPort: true } });
 let browser;
 try {
@@ -112,12 +120,45 @@ try {
     if (req.headers().apikey !== process.env.VITE_SUPABASE_PUBLISHABLE_KEY) errors.push('Missing project key');
     if (path === '/auth/v1/token') {
       return reply({
-        access_token: 'staff-test-session',
+        access_token: 'password-session',
         refresh_token: 'test-refresh',
         expires_in: 3600,
         token_type: 'bearer',
-        user: { id: 'test-user', email: body.email },
+        user: {
+          id: 'test-user',
+          email: body.email,
+          factors: enrolled ? [{ id: 'test-factor', factor_type: 'totp', status: 'verified' }] : [],
+        },
       });
+    }
+    if (path.startsWith('/auth/v1/factors')) {
+      assert.equal(req.headers().authorization, 'Bearer password-session');
+      if (path === '/auth/v1/factors') {
+        return reply({
+          id: 'test-factor',
+          type: 'totp',
+          totp: {
+            secret: 'TEST-KEY',
+            qr_code: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>',
+          },
+        });
+      }
+      if (path === '/auth/v1/factors/test-factor' && req.method() === 'DELETE') {
+        return reply({ id: 'test-factor' });
+      }
+      if (path.endsWith('/challenge')) return reply({ id: 'test-challenge' });
+      if (path.endsWith('/verify')) {
+        assert.equal(body.challenge_id, 'test-challenge');
+        if (body.code !== '123456') return reply({ message: 'invalid code' }, 422);
+        enrolled = true;
+        return reply({
+          access_token: 'staff-test-session',
+          refresh_token: 'test-refresh',
+          expires_in: 3600,
+          token_type: 'bearer',
+          user: { id: 'test-user' },
+        });
+      }
     }
     if (path === '/auth/v1/logout') {
       signedOut++;
@@ -129,7 +170,10 @@ try {
     }
     if (req.headers().authorization !== 'Bearer staff-test-session') errors.push('Missing staff session');
     if (expired) return reply({}, 401);
-    if (table === 'staff_access') return reply(access);
+    if (table === 'staff_access') {
+      accessChecks++;
+      return reply(access);
+    }
     if (table === 'staff_inbox') {
       const rows = records.map((r) => ({
         ...r,
@@ -169,10 +213,19 @@ try {
     page.getByLabel(name, { exact: true }).or(page.getByRole('combobox', { name, exact: true })).or(
       page.getByRole('textbox', { name, exact: true }),
     );
-  async function signIn() {
+  async function password() {
     await field('Email address').fill('staff@example.org');
     await field('Password').fill('test-only');
     await btn('Sign in').click();
+  }
+  async function confirmCode(code = '123456') {
+    await field('Verification code').fill(code);
+    await btn('Verify code').click();
+  }
+  async function signIn() {
+    await password();
+    await page.getByRole('heading', { name: 'Verify your sign-in' }).waitFor();
+    await confirmCode();
   }
   async function checkLayout(name) {
     await page.evaluate(() => document.fonts.ready);
@@ -203,7 +256,17 @@ try {
   await page.goto('/admin');
   await field('Password').waitFor();
   await checkLayout('sign-in');
-  await signIn();
+  await password();
+  await page.getByAltText('Authenticator setup QR code').waitFor();
+  await btn('Back to sign in').click();
+  await password();
+  await page.getByText('Enter a setup key manually').click();
+  await page.getByText('TEST-KEY').waitFor();
+  await confirmCode('000000');
+  await page.getByText(/Verification failed/).waitFor();
+  assert.equal(accessChecks, 0);
+  assert.equal(await page.locator('.staff-shell').count(), 0);
+  await confirmCode();
   await page.getByText('This account has no staff access.').waitFor();
   assert.equal(await page.locator('.staff-shell').count(), 0);
   access = { sales: true, hr: true, editor: true };
@@ -382,7 +445,7 @@ try {
   await page.getByAltText('Commissioning engineer on site').evaluate((img) => img.decode());
   assert.deepEqual(errors, []);
   console.log(
-    'Staff login, permissions, expiry, inbox, catalog changes, media, publication, accessibility and layouts passed',
+    'Staff enrollment, MFA, permissions, expiry, inbox, catalog changes, media, publication, accessibility and layouts passed',
   );
 } finally {
   await browser?.close();

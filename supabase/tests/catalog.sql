@@ -6,6 +6,7 @@ insert into auth.users(id) values(current_setting('test.editor_id')::uuid),(curr
 insert into private.site_editors values(current_setting('test.editor_id')::uuid);
 select set_config('request.jwt.claim.sub', current_setting('test.editor_id'), true);
 set local role authenticated;
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
 do $$
 begin
   if not private.is_site_editor() then raise exception 'Expected editor'; end if;

@@ -65,7 +65,12 @@ export async function checkAccess(token: string) {
 export async function logout() {
   await auth?.signOut({ scope: 'local' }).catch(() => {});
 }
-export async function login(email: string, password: string): Promise<Staff> {
+export type Verification = {
+  email: string;
+  factors: { id: string; label: string }[];
+  setup?: { qr: string; secret: string };
+};
+export async function login(email: string, password: string): Promise<Verification> {
   if (!auth) throw new ApiError('Staff access is disabled.');
   const { data, error } = await auth.signInWithPassword({ email, password });
   if (error || !data.session) {
@@ -75,14 +80,38 @@ export async function login(email: string, password: string): Promise<Staff> {
         : 'Sign-in failed. Check your email and password.',
     );
   }
-  const token = data.session.access_token;
   try {
-    const access = await checkAccess(token);
-    return { email, token, access, expires: (data.session.expires_at || 0) * 1000 };
+    const verified = (data.user.factors || []).filter((f) => f.status === 'verified');
+    const factors = verified.filter((f) => f.factor_type === 'totp').map((f, i) => ({
+      id: f.id,
+      label: f.friendly_name || 'Authenticator ' + (i + 1),
+    }));
+    if (factors.length) return { email, factors };
+    if (verified.length) throw new ApiError('Contact your administrator to configure an authenticator app.');
+    const enrollment = await auth.mfa.enroll({ factorType: 'totp', issuer: 'Isolative Electricals' });
+    if (enrollment.error) throw new ApiError('Authenticator setup is unavailable. Contact your administrator.');
+    const { id, totp } = enrollment.data;
+    return { email, factors: [{ id, label: 'Authenticator' }], setup: { qr: totp.qr_code, secret: totp.secret } };
   } catch (e) {
     await logout();
     throw e;
   }
+}
+export async function cancelVerification(pending: Verification) {
+  if (pending.setup) await auth?.mfa.unenroll({ factorId: pending.factors[0].id }).catch(() => {});
+  await logout();
+}
+export async function verify(factorId: string, code: string) {
+  if (!auth || !/^\d{6}$/.test(code)) throw new ApiError('Enter the six digits from your authenticator app.');
+  const { data, error } = await auth.mfa.challengeAndVerify({ factorId, code });
+  if (error || !data?.access_token || !data.expires_in) {
+    throw new ApiError(
+      error?.status === 429
+        ? 'Too many attempts. Try again later.'
+        : 'Verification failed. Try a fresh code or sign in again.',
+    );
+  }
+  return { token: data.access_token, expires: Date.now() + data.expires_in * 1000 };
 }
 export async function save(
   token: string,

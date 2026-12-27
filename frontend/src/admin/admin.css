@@ -144,3 +144,7 @@
 .media-library button:hover,.media-library [aria-pressed=true] {border-color:#245382;box-shadow:0 0 0 1px #245382}
 .media-library img {height:95px;width:100%;object-fit:contain}
 @media(max-width:760px){.staff-tabs button {font-size:14px;padding:6px 10px}}
+.staff-setup img {display:block;margin:14px auto}
+.staff-setup summary {cursor:pointer;color:#174878;padding-block:12px}
+.staff-setup code {display:block;background:#eef3f9;padding:12px}
+.staff-entry input[name=code] {letter-spacing:.28em}

@@ -96,6 +96,7 @@ begin
 end $$;
 
 set local role authenticated;
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
 select set_config('request.jwt.claim.sub',current_setting('test.editor'),true);
 do $$
 begin

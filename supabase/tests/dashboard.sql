@@ -20,6 +20,7 @@ begin
      has_table_privilege('public.company_profile','INSERT,UPDATE,DELETE') then raise exception 'Visitor privileges'; end if;
 end $$;
 set local role authenticated;
+select set_config('request.jwt.claims','{"aal":"aal2"}',true);
 select set_config('request.jwt.claim.sub',current_setting('test.editor_id'),true);
 do $$
 declare version integer;

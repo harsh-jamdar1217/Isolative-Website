@@ -3,3 +3,10 @@ project_id = "isolative-website"
 # Visitors have no Auth session. The handler verifies Turnstile or the private worker key.
 [functions.submit]
 verify_jwt = false
+
+[auth]
+enable_signup = false
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

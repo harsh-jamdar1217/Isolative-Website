@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
@@ -7,18 +7,51 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd());
   const url = env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') || '';
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || '';
-  if ((url || key) && (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) ||
-      !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key))) {
-    throw new Error('Provide an HTTPS Supabase project URL and an sb_publishable_ key together, or leave both empty.');
+  if (
+    (url || key) && (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) ||
+      !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key))
+  ) {
+    throw new Error(
+      'Provide an HTTPS Supabase project URL and an sb_publishable_ key together, or leave both empty.',
+    );
   }
   if (env.VITE_TURNSTILE_SITE_KEY?.trim() && !url) throw new Error('Online forms require the hosted catalog.');
-  if(env.VITE_MANAGED_CONTENT==='true' && (!url||env.VITE_STAFF_PORTAL!=='true'))throw new Error('Managed content needs a hosted catalog and staff portal.');
+  if (env.VITE_MANAGED_CONTENT === 'true' && (!url || env.VITE_STAFF_PORTAL !== 'true')) {
+    throw new Error('Managed content needs a hosted catalog and staff portal.');
+  }
+  if (env.VITE_STAFF_PORTAL === 'true' && !url) throw new Error('Staff access requires the hosted catalog.');
+  for (const flag of ['VITE_STAFF_PORTAL', 'VITE_MANAGED_CONTENT']) {
+    if (env[flag] && !['true', 'false'].includes(env[flag])) throw new Error(flag + ' must be true or false.');
+  }
+  const seed = JSON.parse(readFileSync('src/data/site.json', 'utf8'));
+  const icons = [...new Set(seed.SERVICES_LIST.map((item: { iconName: string }) => item.iconName))].sort();
+  // Cloud builds should never ship sample entries in their JavaScript.
+  const collections = ['SERVICES_LIST', 'CAREER_OPENINGS'];
+  if (env.VITE_MANAGED_CONTENT === 'true') {
+    collections.push('PROJECTS_LIST', 'CLIENTS_LIST', 'EQUIPMENT_LIST', 'INDUSTRIES_LIST');
+  }
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), {
+      name: 'omit-bundled-catalog',
+      enforce: 'pre',
+      transform(code, id) {
+        if (!url || !id.endsWith('/src/data/site.json')) return;
+        const data = JSON.parse(code);
+        for (const key of collections) data[key] = [];
+        return { code: JSON.stringify(data), map: null };
+      },
+    }],
     define: {
-      __SERVICE_IMAGES__: JSON.stringify(['images','aistudio'].flatMap(folder =>
-        readdirSync('public/assets/'+folder).filter(name=>/^[\w.-]+\.webp$/i.test(name)).map(name=>'/assets/'+folder+'/'+name))),
-      __CATALOG__: JSON.stringify(url ? { url, key } : null) },
+      __SERVICE_ICONS__: JSON.stringify(icons),
+      __SERVICE_IMAGES__: JSON.stringify(
+        ['images', 'aistudio'].flatMap((folder) =>
+          readdirSync('public/assets/' + folder).filter((name) => /^[\w.-]+\.webp$/i.test(name)).map((name) =>
+            '/assets/' + folder + '/' + name
+          )
+        ),
+      ),
+      __CATALOG__: JSON.stringify(url ? { url, key } : null),
+    },
     server: { host: '127.0.0.1', port: 3000 },
     preview: { host: '127.0.0.1', port: 3000 },
   };

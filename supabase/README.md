@@ -1,6 +1,6 @@
 # Hosted Supabase setup
 
-The isolative-electricals project already has the catalog import and the first four migrations. The [staff dashboard](dashboard.md) migration is pending and has only been tested in isolation. See [Submission workflows](workflows.md) for references, staff roles, the email queue and rollback checks. Skip the fresh-project steps for that project. All initial records were loaded as drafts. The public site defaults to the bundled sample catalog, including sample openings. Do not use that mode for a public launch without reviewing the content.
+The isolative-electricals project already has the catalog import and the first four migrations. The [staff dashboard](dashboard.md), [media](media.md) and MFA migrations are pending and have only been tested in isolation. See [Submission workflows](workflows.md) for references, staff roles, the email queue and rollback checks. Skip the fresh-project steps for that project. All initial records were loaded as drafts. The public site defaults to the bundled sample catalog, including sample openings. Do not use that mode for a public launch without reviewing the content.
 
 ## Connect a frontend preview
 
@@ -36,7 +36,7 @@ node supabase/catalog-import.mjs
 
 The generated supabase/catalog-import.sql is ignored by Git. New records default to unpublished. Repeating the import skips existing IDs and preserves edits. Review the six starting vacancies with HR before enabling them. The bundled preview continues to show the original listings until changed separately.
 
-5. Grant access using the editor's verified UUID from Auth. Replace the placeholder before executing. Remove the row to revoke editing rights without deleting the account.
+5. Complete the [MFA setup](dashboard.md#authenticator-setup) before granting privileges. Grant access using the editor's verified UUID from Auth. Replace the placeholder before executing. Remove the row to revoke editing rights without deleting the account.
 
 ```sql
 insert into private.site_editors (user_id)

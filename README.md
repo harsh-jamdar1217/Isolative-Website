@@ -48,7 +48,9 @@ The browser checks exercise the production build without sending mail. They cove
 
 ## Hosting
 
-Use `frontend` as the build directory, `npm ci && npm run build` as the build command and `dist` as output. Serve at the domain root over HTTPS. Enable directory index files for deep links and return `404.html` with status 404 on unknown paths. Apply the security headers in `public/_headers` through your host if it does not read that file automatically.
+Follow the [release checklist](docs/release.md) for security settings, verification and rollback. Builds without a site origin mark all routes noindex. The staff dashboard now requires authenticator verification and the pending [MFA migration](supabase/migrations/20261227040643_require_staff_mfa.sql).
+
+Use `frontend` as the build directory, `npm ci && npm run build:release` as the build command and `dist` as output. Serve at the domain root over HTTPS. Enable directory index files for deep links and return `404.html` with status 404 on unknown paths. Apply the security headers in `public/_headers` through your host if it does not read that file automatically.
 
 Before launch confirm the contact addresses, claims, project and client permissions, and active vacancies with the company. Check the correct drafts open in a real mail client and verify inbox delivery. Review privacy wording against the selected host.
 
@@ -60,7 +62,7 @@ The separate `full-stack-reference` branch preserves the previous React, Spring 
 
 [Staff dashboard guide](supabase/dashboard.md) · [Sign in](docs/design/staff-login.jpg) · [Sales inbox](docs/design/staff-inbox.jpg) · [Mobile record](docs/design/staff-mobile.jpg) · [Service editor](docs/design/staff-service.jpg)
 
-The `/admin` route includes sales and HR inboxes, service and job editing, and company details. The screenshots use sample records. Staff access requires a separate database migration and authorized accounts. The integration remains disabled in the default build.
+The `/admin` route includes sales and HR inboxes, service and job editing, and company details. The screenshots use sample records. Staff access requires the dashboard and MFA migrations and authorized accounts. The integration remains disabled in the default build.
 
 ## Website library
 
