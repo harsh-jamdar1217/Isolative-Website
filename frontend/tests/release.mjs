@@ -54,6 +54,7 @@ const size = gzipSync(js).length;
 assert.ok(size <= 160 * 1024, 'Initial JavaScript exceeds 160 KiB gzip');
 assert.ok(!js.includes('sb_secret_'));
 const assets = await readdir('dist/assets');
+assert.ok(!assets.some(name => name.startsWith('rehearsal-')), 'Test adapter found in release assets');
 assert.ok(!assets.some((name) => name.endsWith('.map')));
 for (const [, path] of home.matchAll(/rel="preload"[^>]+href="(\/assets\/[^"]+)"/g)) await access('dist' + path);
 console.log(urls.length + ' indexable URLs verified. Initial JS ' + (size / 1024).toFixed(1) + ' KiB gzip.');

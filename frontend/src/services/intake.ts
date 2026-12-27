@@ -1,6 +1,7 @@
+import {rehearsing} from '../data/staging';
 declare const __CATALOG__: {url:string; key:string} | null;
 export const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() || '';
-export const online = Boolean(__CATALOG__ && siteKey);
+export const online = rehearsing || Boolean(__CATALOG__ && siteKey);
 
 type Challenge = {
   render(element: HTMLElement, options: Record<string,unknown>): string;

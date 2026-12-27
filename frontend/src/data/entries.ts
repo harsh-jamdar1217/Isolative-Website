@@ -1,6 +1,7 @@
+import {samples} from './staging';
 import type { ClientItem, EquipmentItem, IndustryItem, ProjectCategoryKey, ProjectItem } from './companyData';
 declare const __CATALOG__: { url: string; key: string } | null;
-export const managed = Boolean(__CATALOG__ && import.meta.env.VITE_MANAGED_CONTENT === 'true');
+export const managed = Boolean(!samples && __CATALOG__ && import.meta.env.VITE_MANAGED_CONTENT === 'true');
 export const bucket = 'ie-public-media';
 const publicPath = (__CATALOG__?.url || '') + '/storage/v1/object/public/' + bucket + '/';
 export function imageSource(path: string) {

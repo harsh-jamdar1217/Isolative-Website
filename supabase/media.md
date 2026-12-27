@@ -1,6 +1,6 @@
 # Website library and public images
 
-This feature is disabled by default. The migration and frontend are for review in GitHub. No live bucket, user or publication is required to run the isolated tests.
+This feature is disabled by default. The hosted project has the media migration, public bucket and 96 draft entries. No live bucket, user or publication is required to run the isolated tests.
 
 [Website library](../docs/design/staff-library.jpg) · [Mobile library](../docs/design/staff-library-mobile.jpg) · [Equipment editor](../docs/design/staff-equipment.jpg)
 
@@ -24,7 +24,7 @@ An editor can select another image or delete an entry after confirmation. These 
 
 ## Future staging setup
 
-1. Prepare the [hosted catalog](README.md) and [staff dashboard](dashboard.md) on an approved staging project with Storage enabled. Check for overlapping Storage policies and an existing bucket named `ie-public-media` before applying the [migration](migrations/20261227035102_media_and_content.sql) once. Only members of `private.site_editors` should be able to create or list objects. Public file URLs are accessible without a session.
+1. Prepare the [hosted catalog](README.md) and [staff dashboard](dashboard.md) on an approved staging project with Storage enabled. Check for overlapping Storage policies and an existing bucket named `ie-public-media` before applying the [migration](migrations/20261227042117_media_and_content.sql) once. Only members of `private.site_editors` should be able to create or list objects. Public file URLs are accessible without a session.
 2. From the repository root run `node supabase/content-import.mjs` to generate the ignored `supabase/content-import.sql`. The command makes no network requests. Review the SQL before running it on staging. It adds 43 projects, 16 equipment entries, 29 clients and 8 industries as drafts on an empty table. Repeating it skips existing IDs but recreates deleted seed records as drafts. Banners start with the existing website design.
 3. Run the [media permission checks](tests/media.sql) on staging as one transaction. Separately verify real Storage with an approved sample image and test accounts. Verify upload and listing as an editor, rejection for sales and HR without editor rights, rejection of unsupported types and oversized files, and denial of overwrite and deletion. Check the public URL signed out.
 4. For the staging frontend, configure the project URL and publishable key from the catalog guide. Set both `VITE_STAFF_PORTAL=true` and `VITE_MANAGED_CONTENT=true`. Build and apply the generated `dist/_headers` on the host. The image policy allows local blob previews and public objects in the configured project bucket. Do not expose secret keys or database credentials.

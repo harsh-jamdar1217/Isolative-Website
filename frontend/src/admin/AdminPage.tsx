@@ -1,3 +1,4 @@
+import { rehearsing } from '../data/staging';
 import { managed } from '../data/entries';
 import { Website } from './Website';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
@@ -287,6 +288,7 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
           {page.role === 'editor' ? 'Website content' : page.role === 'sales' ? 'Sales inbox' : 'Recruitment'}
         </div>
         <h1>{page.name}</h1>
+        {rehearsing && <p className='staff-note'>Staff changes save to Supabase. Uploads are public. Test forms stay in the browser and do not appear in these inboxes.</p>}
         {page.key === 'enquiry' || page.key === 'quote' || page.key === 'application'
           ? <InboxView token={staff.token} kind={page.key} />
           : page.key === 'website'

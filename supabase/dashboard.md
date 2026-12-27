@@ -1,6 +1,6 @@
 # Staff portal
 
-The dashboard lives at `/admin`. The default build shows a disabled sign-in form. The dashboard migration, UI and tests are in GitHub only. The screenshots use synthetic staff and visitor records.
+The dashboard lives at `/admin`. The default build shows a disabled sign-in form. The dashboard and MFA migrations are applied to the hosted project. Sign-in still requires a provisioned staff account. The screenshots use synthetic staff and visitor records.
 
 [Sign in](../docs/design/staff-login.jpg) · [Sales inbox](../docs/design/staff-inbox.jpg) · [Mobile record](../docs/design/staff-mobile.jpg) · [Service editor](../docs/design/staff-service.jpg)
 
@@ -26,11 +26,11 @@ The portal tracks quotations through the sales workflow. Staff still prepare and
 
 ## Integration requirements for a future staging rollout
 
-Use an approved staging project with the four previous migrations and the [dashboard migration](migrations/20261227033529_staff_dashboard.sql). Keep the private schema outside the exposed API schemas. Run the [dashboard rollback test](tests/dashboard.sql) as one transaction on a staging catalog with an empty inbox. It simulates separate Auth identities, verifies membership restrictions, reads and writes, and rolls back.
+Use an approved staging project with the four previous migrations and the [dashboard migration](migrations/20261227042110_staff_dashboard.sql). Keep the private schema outside the exposed API schemas. Run the [dashboard rollback test](tests/dashboard.sql) as one transaction on a staging catalog with an empty inbox. It simulates separate Auth identities, verifies membership restrictions, reads and writes, and rolls back.
 
 ### Authenticator setup
 
-Apply the [MFA migration](migrations/20261227040643_require_staff_mfa.sql) after the earlier migrations, including [media](media.md) if using the full library. It requires the signed token’s `aal2` assurance level for editor and inbox membership. Published data remains public. Run the [MFA test](tests/mfa.sql) and repeat the catalog, workflow, dashboard and media tests on isolated staging. The tests simulate claims in transactions. Confirm actual token behavior on staging as well.
+Apply the [MFA migration](migrations/20261227042123_require_staff_mfa.sql) after the earlier migrations, including [media](media.md) if using the full library. It requires the signed token’s `aal2` assurance level for editor and inbox membership. Published data remains public. Run the [MFA test](tests/mfa.sql) and repeat the catalog, workflow, dashboard and media tests on isolated staging. The tests simulate claims in transactions. Confirm actual token behavior on staging as well.
 
 Disable public signup and enable TOTP enrollment and verification in Supabase Auth. The checked-in config does not change hosted settings. Use an administrator-provisioned account with a verified address and a unique password. There is no public invitation or password recovery flow.
 

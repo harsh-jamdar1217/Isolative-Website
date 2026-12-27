@@ -1,3 +1,5 @@
+import {rehearsing} from '../data/staging';
+import type {PreviewMail} from '../services/rehearsal';
 import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react';
 import {ArrowUpRight, CheckCircle2, Mail} from 'lucide-react';
 import {loadChallenge, online, siteKey, submit} from '../services/intake';
@@ -12,10 +14,11 @@ type Props = {
 };
 
 export function SubmissionForm({children,catalogId,topic,recipient,application=false,draftUrl}:Props) {
+  const [mails,showMails]=useState<PreviewMail[]>([]);
   const [busy,setBusy] = useState(false);
   const [receipt,setReceipt] = useState('');
   const [error,setError] = useState('');
-  const [token,setToken] = useState('');
+  const [token,setToken] = useState(rehearsing?'test':'');
   const [cycle,reset] = useState(0);
   const [unavailable,setUnavailable] = useState(false);
   const [kind,setKind] = useState(application ? 'application' : topic ? 'quote' : 'enquiry');
@@ -27,7 +30,7 @@ export function SubmissionForm({children,catalogId,topic,recipient,application=f
 
   useEffect(()=>{
     if (receipt) success.current?.focus();
-    if (!online || receipt) return;
+    if (rehearsing || !online || receipt) return;
     let disposed = false;
     let remove: (()=>void) | undefined;
     loadChallenge().then(api=>{
@@ -44,7 +47,7 @@ export function SubmissionForm({children,catalogId,topic,recipient,application=f
   },[cycle,receipt]);
 
   function restart() {
-    setToken('');setUnavailable(false);reset(c=>c+1);
+    setToken(rehearsing?'test':'');showMails([]);setUnavailable(false);reset(c=>c+1);
   }
   async function send(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,6 +63,18 @@ export function SubmissionForm({children,catalogId,topic,recipient,application=f
     const key = JSON.stringify(data);
     if (retry.current.data !== key) retry.current = {data:key,id:crypto.randomUUID()};
     setBusy(true);setError('');
+    if(import.meta.env.DEV && rehearsing){
+      try {
+        const {rehearse}=await import('../services/rehearsal');
+        const result=await rehearse({...data,requestId:retry.current.id,token},topic);
+        showMails(result.messages);
+        setReceipt(result.reference);
+        retry.current={data:'',id:''};
+      } catch {
+        setError('Unable to preview this request. Check the details and retry.');
+      } finally { setBusy(false); }
+      return;
+    }
     const result = await submit({...data,requestId:retry.current.id,token});
     setBusy(false);
     if (result.reference) {
@@ -75,10 +90,13 @@ export function SubmissionForm({children,catalogId,topic,recipient,application=f
 
   if (receipt) return <div className="ie-receipt" role="status" tabIndex={-1} ref={success}>
     <CheckCircle2 aria-hidden="true" size={32}/>
+    {rehearsing?<><h4>Test {label} complete</h4><p>No email was sent. This test is not saved to the staff inbox.</p>
+      {mails.map((mail,i)=><details key={i} open={i===0}><summary>{i===0?'Visitor email preview':'Staff email preview'}</summary>
+        <p>{mail.subject}</p><p style={{whiteSpace:'pre-wrap'}}>{mail.text}</p></details>)}</>:<>
     <h4>We received your {label}</h4>
     <p>Keep this reference for any follow-up.</p>
-    <strong>{receipt}</strong>
-    {application && <p><a href={'mailto:'+recipient+'?subject='+encodeURIComponent('CV for '+receipt)}>Email your CV to {recipient}</a> with this reference in the subject line.</p>}
+    </>}<strong>{receipt}</strong>
+    {application && !rehearsing && <p><a href={'mailto:'+recipient+'?subject='+encodeURIComponent('CV for '+receipt)}>Email your CV to {recipient}</a> with this reference in the subject line.</p>}
     <button type="button" onClick={()=>{setReceipt('');restart();}}>Start another {label}</button>
   </div>;
 
@@ -97,6 +115,8 @@ export function SubmissionForm({children,catalogId,topic,recipient,application=f
           {k==='quote'?'Request a quote':'General enquiry'}
         </button>)}
       </div>}
+      {rehearsing&&<div className="staging-help"><p>Use sample details only. Preview both emails without contacting anyone.</p>
+        <button type="button" onClick={()=>setDetails({fullName:'Sample Visitor',email:'sample@example.org',phone:'',message:'Sample submission for testing only.'})}>Fill sample details</button></div>}
       <div>{children}</div>
       <label>Full name<input type="text" autoComplete="name" minLength={2} maxLength={120} required={online} {...field('fullName')}/></label>
       <div className="ie-pair">
@@ -108,7 +128,7 @@ export function SubmissionForm({children,catalogId,topic,recipient,application=f
           placeholder={application?'Tell us about your qualifications and recent work.':'Include the site location, equipment ratings and preferred dates.'}/>
       </label>
       {online ? <>
-        {application && <p>After submitting, email your CV with the application reference.</p>}
+        {application && !rehearsing && <p>After submitting, email your CV with the application reference.</p>}
         <label className="ie-consent"><input type="checkbox" required/>
           <span>I agree to the use of my details to process this {label}. <a href="/privacy-policy" target="_blank" rel="noopener">Privacy policy</a></span>
         </label>
@@ -118,7 +138,7 @@ export function SubmissionForm({children,catalogId,topic,recipient,application=f
         <button className="action action-orange" type="submit" disabled={!token||busy}>
           {busy?'Submitting…':application?'Submit application':kind==='quote'?'Send quote request':'Send enquiry'}<ArrowUpRight size={18}/>
         </button>
-        <p>Prefer email? <a href={'mailto:'+recipient}>{recipient}</a></p>
+        {!rehearsing&&<p>Prefer email? <a href={'mailto:'+recipient}>{recipient}</a></p>}
       </> : <>
         <p>{application?'Attach your CV in your email app. ':''}Review and send the draft in your email app. Opening it doesn’t submit your {label}.</p>
         <a className="action action-orange" href={draft.toString().replaceAll('+','%20')}>

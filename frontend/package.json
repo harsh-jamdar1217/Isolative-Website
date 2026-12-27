@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "staging": "vite --mode staging --port 3000 --strictPort",
+    "test:staging": "node tests/staging.mjs",
     "build": "tsc && vite build && node scripts/pages.mjs",
     "build:release": "tsc && vite build && node scripts/pages.mjs --release && node tests/release.mjs",
     "test:staff": "node tests/admin.mjs",

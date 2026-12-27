@@ -1,17 +1,20 @@
 # Hosted Supabase setup
 
-The isolative-electricals project already has the catalog import and the first four migrations. The [staff dashboard](dashboard.md), [media](media.md) and MFA migrations are pending and have only been tested in isolation. See [Submission workflows](workflows.md) for references, staff roles, the email queue and rollback checks. Skip the fresh-project steps for that project. All initial records were loaded as drafts. The public site defaults to the bundled sample catalog, including sample openings. Do not use that mode for a public launch without reviewing the content.
+The isolative-electricals project has all seven migrations, including the [staff dashboard](dashboard.md), [media](media.md) and MFA. The last three filenames match the versions assigned by the hosted migration service. If you applied earlier filenames elsewhere, compare migration histories before syncing. Do not replay equivalent migrations. See [Submission workflows](workflows.md) for references, staff roles, the email queue and rollback checks. Skip the fresh-project steps for that project. All initial records were loaded as drafts. The public site defaults to the bundled sample catalog, including sample openings. Do not use that mode for a public launch without reviewing the content.
 
 ## Connect a frontend preview
 
-Create frontend/.env.staging.local with the following values, replacing the placeholder with the public key from Supabase Dashboard → Project Settings → API Keys. Never use the service role, a secret key or a database password here.
+Create frontend/.env.staging.local with these settings, replacing the placeholder with the public key from Supabase Dashboard → Project Settings → API Keys. Never use the service role, a secret key or a database password here.
 
 ```dotenv
 VITE_SUPABASE_URL=https://pkbbacqmwngaswpcbsjm.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_REPLACE_ME
+VITE_STAFF_PORTAL=true
+VITE_MANAGED_CONTENT=true
+VITE_TEST_FORMS=true
 ```
 
-From frontend run `npm run dev -- --mode staging`. The ordinary `npm run dev` still uses bundled data unless both variables are present in the active environment. The build rejects partial credentials. Production builds generate a connect-src directive for the configured project in dist/_headers. Apply that policy on hosts without _headers support.
+From frontend run `npm run staging`. Use **View published data** for the hosted catalog. Test forms stay in the tab in either view. Staff sign-in, editing and image uploads use Supabase. For a cloud preview without the test harness, explicitly set `VITE_TEST_FORMS=false`. The ordinary `npm run dev` still uses bundled data unless both variables are present in the active environment. The build rejects partial credentials. Production builds generate a connect-src directive for the configured project in dist/_headers. Apply that policy on hosts without _headers support.
 
 Cloud mode reads only published rows. It loads services for footer links and quotations and loads vacancies on Careers. It refreshes on tab return, reconnection or page reload. An empty response stays empty. Failures offer a retry. Approve individual records by setting published to true in the Table Editor after company review. Set it to false to withdraw a listing. Cloud and bundled catalogs do not synchronize. The first six published services populate the footer. Service photos use shipped assets by default. The optional [website library](media.md) also supports uploaded images.
 

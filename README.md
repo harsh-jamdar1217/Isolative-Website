@@ -22,6 +22,12 @@ npm run dev
 
 Open http://127.0.0.1:3000/. The frontend folder works independently.
 
+## Private test session
+
+From `frontend` run `npm run staging`. Open http://127.0.0.1:3000/ and use **Fill sample details** on Contact or Careers. Submit fictional details to preview the visitor and staff emails. Each reference starts with IE-TEST. The test adapter runs in the browser, with no Turnstile, Resend, inbox writes or actual delivery. Reloading discards the previews. The production build excludes the test adapter.
+
+For the hosted database and staff portal, see [staging configuration](supabase/README.md#connect-a-frontend-preview). The public view starts with the bundled examples. **View published data** switches this tab to the hosted catalog, where unpublished records remain hidden. Staff edits and uploads use the actual project. In a second terminal run `npm run test:staging` after installing Chromium to check all three forms and the configured sign-in page.
+
 ## Visitor journeys
 
 - Search Services by test name or equipment and narrow the results by category. The URL preserves both filters. Open a service title for its scope, related tests and a shareable link such as `/services/transformer-tan-delta`.
@@ -48,7 +54,7 @@ The browser checks exercise the production build without sending mail. They cove
 
 ## Hosting
 
-Follow the [release checklist](docs/release.md) for security settings, verification and rollback. Builds without a site origin mark all routes noindex. The staff dashboard now requires authenticator verification and the pending [MFA migration](supabase/migrations/20261227040643_require_staff_mfa.sql).
+Follow the [release checklist](docs/release.md) for security settings, verification and rollback. Builds without a site origin mark all routes noindex. The staff dashboard now requires authenticator verification and the [MFA migration](supabase/migrations/20261227042123_require_staff_mfa.sql).
 
 Use `frontend` as the build directory, `npm ci && npm run build:release` as the build command and `dist` as output. Serve at the domain root over HTTPS. Enable directory index files for deep links and return `404.html` with status 404 on unknown paths. Apply the security headers in `public/_headers` through your host if it does not read that file automatically.
 
@@ -68,11 +74,11 @@ The `/admin` route includes sales and HR inboxes, service and job editing, and c
 
 [Editing and setup guide](supabase/media.md) · [Website library](docs/design/staff-library.jpg) · [Mobile library](docs/design/staff-library-mobile.jpg) · [Equipment editor](docs/design/staff-equipment.jpg)
 
-Site editors can manage projects, equipment, client logos, industries and seven page banners in the optional website library. Service images can use the same uploads. The default build keeps the bundled content. The new database migration and public media bucket are pending. Only approved marketing images belong in public storage, including files used on draft entries.
+Site editors can manage projects, equipment, client logos, industries and seven page banners in the optional website library. Service images can use the same uploads. The default build keeps the bundled content. The hosted Supabase project has the media migration and public bucket. Only approved marketing images belong in public storage, including files used on draft entries.
 
 ## Hosted submission workflows
 
-[Database contracts and staff access](supabase/workflows.md) cover enquiry, quote and application references, sales and HR inboxes, history and email retries. The public pages still open mail drafts. The [form and email integration](supabase/intake.md) is kept in this repository for testing. The hosted function, email delivery and staff dashboard are inactive.
+[Database contracts and staff access](supabase/workflows.md) cover enquiry, quote and application references, sales and HR inboxes, history and email retries. The public pages still open mail drafts. The [form and email integration](supabase/intake.md) is kept in this repository for testing. The hosted submit function and email delivery are inactive. Staff access is available in configured staging sessions.
 
 ## Hosted catalog
 

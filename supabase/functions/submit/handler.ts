@@ -149,7 +149,7 @@ export function createHandler(env: Settings, defer: (task: Promise<unknown>) => 
     return accepted;
   }
 
-  return async function handle(req: Request) {
+  return async function handle(req: Pick<Request, 'url' | 'headers' | 'method' | 'body'>) {
     const headers = new Headers({ 'Cache-Control': 'no-store', 'Vary': 'Origin' });
     const json = (status: number, body: object) => Response.json(body, { status, headers });
     const origin = req.headers.get('origin');

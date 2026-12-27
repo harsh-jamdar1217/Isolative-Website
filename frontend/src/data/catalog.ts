@@ -1,9 +1,10 @@
+import {samples} from './staging';
 import {imageSource} from './entries';
 import { useSyncExternalStore } from 'react';
 import type { CareerOpening, ServiceItem, ServiceCategoryKey } from './companyData';
 
 declare const __CATALOG__: {url: string; key: string} | null;
-export const cloud = __CATALOG__ !== null;
+export const cloud = __CATALOG__ !== null && !samples;
 
 type Row = Record<string, unknown>;
 function field(row: Row, name: string) {

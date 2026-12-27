@@ -1,3 +1,4 @@
+import {samples} from './staging';
 import {decodeEntries,managed,publishedEntries} from './entries';
 import { useSyncExternalStore } from 'react';
 import seed from './site.json';
@@ -71,7 +72,7 @@ async function refreshProfile() {
   finally {pending=false;}
 }
 function subscribe(notify:()=>void) {
-  if (!__CATALOG__ || import.meta.env.VITE_STAFF_PORTAL !== 'true' || /^\/admin\/?$/.test(location.pathname))
+  if (samples || !__CATALOG__ || import.meta.env.VITE_STAFF_PORTAL !== 'true' || /^\/admin\/?$/.test(location.pathname))
     return ()=>{};
   listeners.add(notify);
   if(listeners.size===1){

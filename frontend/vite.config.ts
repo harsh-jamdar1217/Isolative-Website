@@ -1,9 +1,10 @@
+import { resolve } from 'node:path';
 import { readdirSync, readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd());
   const url = env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') || '';
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || '';
@@ -20,8 +21,12 @@ export default defineConfig(({ mode }) => {
     throw new Error('Managed content needs a hosted catalog and staff portal.');
   }
   if (env.VITE_STAFF_PORTAL === 'true' && !url) throw new Error('Staff access requires the hosted catalog.');
-  for (const flag of ['VITE_STAFF_PORTAL', 'VITE_MANAGED_CONTENT']) {
+  for (const flag of ['VITE_STAFF_PORTAL', 'VITE_MANAGED_CONTENT', 'VITE_TEST_FORMS']) {
     if (env[flag] && !['true', 'false'].includes(env[flag])) throw new Error(flag + ' must be true or false.');
+  }
+  const rehearsal = command === 'serve' && mode === 'staging' && env.VITE_TEST_FORMS !== 'false';
+  if (rehearsal && env.VITE_TURNSTILE_SITE_KEY) {
+    throw new Error('Remove the live Turnstile key before testing forms.');
   }
   const seed = JSON.parse(readFileSync('src/data/site.json', 'utf8'));
   const icons = [...new Set(seed.SERVICES_LIST.map((item: { iconName: string }) => item.iconName))].sort();
@@ -35,13 +40,14 @@ export default defineConfig(({ mode }) => {
       name: 'omit-bundled-catalog',
       enforce: 'pre',
       transform(code, id) {
-        if (!url || !id.endsWith('/src/data/site.json')) return;
+        if (rehearsal || !url || !id.endsWith('/src/data/site.json')) return;
         const data = JSON.parse(code);
         for (const key of collections) data[key] = [];
         return { code: JSON.stringify(data), map: null };
       },
     }],
     define: {
+      __TEST_FORMS__: rehearsal,
       __SERVICE_ICONS__: JSON.stringify(icons),
       __SERVICE_IMAGES__: JSON.stringify(
         ['images', 'aistudio'].flatMap((folder) =>
@@ -52,7 +58,11 @@ export default defineConfig(({ mode }) => {
       ),
       __CATALOG__: JSON.stringify(url ? { url, key } : null),
     },
-    server: { host: '127.0.0.1', port: 3000 },
+    server: {
+      host: '127.0.0.1',
+      port: 3000,
+      ...(rehearsal ? { fs: { allow: [process.cwd(), resolve('../supabase/functions/submit/handler.ts')] } } : {}),
+    },
     preview: { host: '127.0.0.1', port: 3000 },
   };
 });
