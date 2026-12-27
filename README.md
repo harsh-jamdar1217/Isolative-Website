@@ -25,8 +25,8 @@ Open http://127.0.0.1:3000/. The frontend folder works independently.
 ## Visitor journeys
 
 - Search Services by test name or equipment and narrow the results by category. The URL preserves both filters. Open a service title for its scope, related tests and a shareable link such as `/services/transformer-tan-delta`.
-- Browse services, equipment, projects and industries. The quotation link carries the chosen item to Contact. Select **Open email draft**, complete the message and send it in your email app.
-- On Careers, choose a job, review its responsibilities, then select **Apply by email**. Attach the CV and send it in your email app.
+- Browse services, equipment, projects and industries. The quotation link carries the chosen item to Contact. Add your contact details and project scope, then select **Open email draft**. Review and send it in your email app.
+- On Careers, choose a job, review its responsibilities and add your experience, then select **Apply by email**. Attach the CV and send it in your email app.
 - The recipient is visible for visitors without a configured email client. Phone and WhatsApp links are also available on Contact.
 
 Opening a draft sends nothing. The site issues no reference numbers or automatic replies and has no admin login. Edit the catalog, company details, vacancies, page text and metadata in `frontend/src/data/site.json`. Store public images in `frontend/public/assets`. Rebuild to publish updates.
@@ -58,7 +58,7 @@ The separate `full-stack-reference` branch preserves the previous React, Spring 
 
 ## Hosted submission workflows
 
-[Database contracts and staff access](supabase/workflows.md) cover enquiry, quote and application references, sales and HR inboxes, history and email retries. The public pages still open mail drafts. The server intake endpoint, mail worker and staff dashboard are pending.
+[Database contracts and staff access](supabase/workflows.md) cover enquiry, quote and application references, sales and HR inboxes, history and email retries. The public pages still open mail drafts. The [form and email integration](supabase/intake.md) is kept in this repository for testing. The hosted function, email delivery and staff dashboard are inactive.
 
 ## Hosted catalog
 

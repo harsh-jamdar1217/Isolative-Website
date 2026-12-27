@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
       !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key))) {
     throw new Error('Provide an HTTPS Supabase project URL and an sb_publishable_ key together, or leave both empty.');
   }
+  if (env.VITE_TURNSTILE_SITE_KEY?.trim() && !url) throw new Error('Online forms require the hosted catalog.');
   return {
     plugins: [react(), tailwindcss()],
     define: { __CATALOG__: JSON.stringify(url ? { url, key } : null) },

@@ -245,3 +245,29 @@ main .catalog-tabs button:hover { border-color:#234075 }
   .service-layout {grid-template-columns:1fr; gap:28px}
   .service-search {width:100%}
 }
+
+/* Visitor enquiries and recruitment */
+.ie-intake fieldset {display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
+.ie-intake label {display:block;font-size:14px;font-weight:650;color:var(--ink)}
+.ie-intake input:not([type=checkbox]),.ie-intake textarea,.ie-intake select {
+  display:block;border-radius:6px;padding:11px 12px;margin-top:6px;font-size:16px;line-height:1.45;font-weight:400;
+  width:100%;max-width:100%;background:white;color:var(--ink);border:1px solid #b4c0cf;min-height:46px;
+}
+.ie-intake textarea {resize:vertical}
+.ie-intake textarea::placeholder {color:#5a6878}
+.ie-intake :is(input,textarea,select):focus {outline:2px solid #105f98;outline-offset:2px}
+.ie-intake p,.ie-intake .ie-consent,.ie-receipt p {font-size:14px;color:#45566a;line-height:1.6;font-weight:400;overflow-wrap:anywhere}
+.ie-intake .ie-consent {display:flex;gap:10px;align-items:flex-start}
+.ie-consent input {width:18px;height:18px;margin-top:3px;flex:none;accent-color:var(--burnt)}
+.ie-intake p a,.ie-intake p button,.ie-intake .ie-consent a,.ie-receipt :is(a,button) {color:#174a79;text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.ie-intake .ie-error {color:#992616}
+.ie-kind,.ie-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ie-kind {gap:4px;background:#eff3f8;padding:4px;border-radius:8px}
+.ie-kind button {font-size:14px;font-weight:650;color:var(--ink);min-height:44px;padding:6px;border-radius:5px}
+.ie-kind button[aria-pressed=true] {background:var(--ink);color:white}
+.ie-intake .action:disabled {background:#52667c;cursor:wait}
+.ie-receipt {display:grid;gap:14px;text-align:left;padding:24px;background:#edf7f4;border-radius:8px;color:#126048;overflow-wrap:anywhere}
+.ie-receipt h4 {font-weight:750;font-size:22px;color:var(--ink)}
+.ie-receipt strong {font-family:monospace;color:var(--ink);font-size:17px}
+.ie-receipt button {text-align:left}
+@media (max-width:600px) {.ie-pair {grid-template-columns:minmax(0,1fr)}}

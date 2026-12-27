@@ -25,7 +25,7 @@ do $$
 begin
   if has_schema_privilege('private','usage') or exists(
     select from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in
-     ('record_submission','claim_submission_mail','finish_submission_mail','inbox_page','inbox_history','advance_submission')
+     ('record_submission','delivery_context','claim_submission_mail','finish_submission_mail','inbox_page','inbox_history','advance_submission')
      and has_function_privilege(p.oid,'execute'))
     then raise exception 'Visitor has inbox privileges'; end if;
 end $$;
@@ -85,6 +85,10 @@ update public.job_openings set position = 'Renamed',published=false where id='sr
 set local role service_role;
 do $$
 begin
+  begin
+    perform public.record_submission(gen_random_uuid(),'enquiry','Test User','QA@example.org','Please call',null,null,'General');
+    raise exception 'Address limit missing';
+  exception when sqlstate 'PT429' then null; end;
   if public.record_submission(current_setting('test.request')::uuid,'quote','Test User','qa@example.org',
      'Please quote','+91 98765 43210','transformer-tan-delta') <> current_setting('test.quote')
      or (select count(*) from private.submissions) <> 3 or (select count(*) from private.mail_outbox) <> 6
@@ -101,7 +105,7 @@ begin
     or has_table_privilege('private.mail_outbox','select,insert,update,delete')
     or has_column_privilege('private.submissions','email','update')
     or exists(select from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in
-       ('record_submission','claim_submission_mail','finish_submission_mail') and has_function_privilege(p.oid,'execute'))
+       ('record_submission','delivery_context','claim_submission_mail','finish_submission_mail') and has_function_privilege(p.oid,'execute'))
     then raise exception 'Editor has inbox or worker access'; end if;
 end $$;
 select set_config('request.jwt.claim.sub',current_setting('test.sales'),true);
@@ -162,6 +166,10 @@ begin
     if n > 6 or (m.audience='visitor') <> (m.visitor_email is not null) or m.attempt <> 1
        or public.finish_submission_mail(m.delivery_id,gen_random_uuid(),true)
        then raise exception 'Bad claim or lease'; end if;
+    if exists(select from public.delivery_context(m.delivery_id,gen_random_uuid()))
+       or not exists(select from public.delivery_context(m.delivery_id,m.lease) d
+          where (d.email is not null) = (m.audience='team') and (d.message is not null) = (m.audience='team'))
+       then raise exception 'Bad delivery context'; end if;
     if not public.finish_submission_mail(m.delivery_id,m.lease,n>1)
       then raise exception 'Completion failed'; end if;
     if public.finish_submission_mail(m.delivery_id,m.lease,true) then raise exception 'Lease reused'; end if;
@@ -174,6 +182,18 @@ begin
     then raise exception 'Retry missing'; end if;
   if (select count(*) from private.mail_outbox where failed_at is not null) <> 1
     then raise exception 'Retry limit missing'; end if;
+end $$;
+reset role;
+set local role service_role;
+do $$
+begin
+  for i in 4..30 loop
+    perform public.record_submission(gen_random_uuid(),'enquiry','Test User','qa'||i||'@example.org','Please call',null,null,'General');
+  end loop;
+  begin
+    perform public.record_submission(gen_random_uuid(),'enquiry','Test User','other@example.org','Please call',null,null,'General');
+    raise exception 'Site limit missing';
+  exception when sqlstate 'PT429' then null; end;
 end $$;
 reset role;
 select 'workflow checks passed' as result;

@@ -1,3 +1,4 @@
+import { SubmissionForm } from './SubmissionForm';
 import { CatalogStatus } from './CatalogStatus';
 import { openings, useCatalog } from '../data/catalog';
 import { useSite } from '../data/site';
@@ -162,19 +163,14 @@ export const CareersSection: React.FC = () => {
             </div>
 
 
+            <SubmissionForm application catalogId={activeVacancy.id} topic={activeVacancy.position}
+              recipient={recipient} draftUrl={'mailto:' + recipient + '?subject=' + encodeURIComponent('Application for ' + activeVacancy.position)}>
             <label htmlFor="position" className="block text-sm font-bold text-[#234075]">Position</label>
             <select id="position" className="mt-2 w-full rounded-lg border border-slate-300 p-3 text-sm"
               value={activeVacancy.id} onChange={e => setActiveVacancy(CAREER_OPENINGS.find(role => role.id === e.target.value) || null)}>
               {CAREER_OPENINGS.map(role => <option key={role.id} value={role.id}>{role.position}</option>)}
             </select>
-            <p className="my-4 text-sm leading-6 text-slate-700">
-              Attach your CV, include your contact number and send the email to{' '}
-              <strong className="break-all">{recipient}</strong>. Opening a draft does not submit an application.
-            </p>
-            <a className="inline-flex rounded-lg bg-[#C2410C] px-6 py-3 font-bold text-white hover:bg-[#9A3412]"
-              href={'mailto:' + recipient + '?subject=' + encodeURIComponent('Application for ' + activeVacancy.position)}>
-              Apply by email
-            </a>
+            </SubmissionForm>
           </div>
         </Modal>
       )}

@@ -1,5 +1,7 @@
 import { CatalogStatus } from './CatalogStatus';
 import { cloud, services, useCatalog } from '../data/catalog';
+import { SubmissionForm } from './SubmissionForm';
+import { online } from '../services/intake';
 import { useSite } from '../data/site';
 import { useSearchParams } from 'react-router-dom';
 import React, { useState } from 'react';
@@ -189,11 +191,13 @@ export const ContactSection: React.FC = () => {
             <div className="mb-7 pb-5 border-b border-slate-100">
               <p className="text-xs font-mono-tabular text-[#A5370C] mb-1">{copy.REQUEST_FOR_QUOTATION_TECHNICAL_CONSULTATION}</p>
 
-              <h3 className="text-2xl font-bold text-[#0F172A]">Request a quotation by email</h3>
+              <h3 className="text-2xl font-bold text-[#0F172A]">{online ? 'How can we help?' : 'Request a quotation by email'}</h3>
               <p className="text-sm text-slate-600 mt-2">Choose a service or leave it open for a general enquiry.</p>
             </div>
-            <div>
-                  <CatalogStatus status={status} label="services" retry={services.refresh} />
+            <CatalogStatus status={status} label="services" retry={services.refresh} />
+            {status !== 'loading' && <SubmissionForm key={requested}
+              catalogId={SERVICES_LIST.find(item=>item.title===serviceRequired)?.id}
+              topic={serviceRequired} recipient={SITE_CONFIG.contact.emailPrimary} draftUrl={emailLink}>
                   <label
                     htmlFor="enquiry-service"
                     className="block text-xs font-semibold text-slate-700 mb-1.5"
@@ -215,23 +219,7 @@ export const ContactSection: React.FC = () => {
                     <option value={multipleServices}>{copy.Multiple_Complete_Substation_Testing_amp}</option>
                     <option value={otherService}>{copy.Other_Electrical_Engineering_Requirement}</option>
                   </select>
-                </div>
-
-            <div className="my-6 rounded-xl bg-slate-50 p-5 text-slate-700">
-              <h4 className="font-semibold text-[#234075]">What to include</h4>
-              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
-                <li>Site location and equipment voltage rating</li>
-                <li>Testing scope and preferred dates</li>
-                <li>Your company and callback number</li>
-              </ul>
-            </div>
-            <a href={emailLink} className="inline-flex items-center gap-2 rounded-lg bg-[#C2410C] px-6 py-3 font-bold text-white hover:bg-[#9A3412]">
-              <Mail size={18} aria-hidden="true" /> Open email draft
-            </a>
-            <p className="mt-4 text-sm leading-6 text-slate-600">
-              Review and send the draft in your email app. If it doesn’t open, write to{' '}
-              <strong className="break-all">{SITE_CONFIG.contact.emailPrimary}</strong>.
-            </p>
+            </SubmissionForm>}
           </div>
         </div>
 

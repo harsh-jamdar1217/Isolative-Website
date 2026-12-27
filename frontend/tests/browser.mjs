@@ -61,6 +61,7 @@ try {
   await page.waitForSelector('#services article');
   assert.equal(await page.locator('#services article').count(), SERVICES_LIST.filter(row => row.category === 'transformer').length);
   await page.locator('#services .catalog-tabs button').first().click();
+  await page.locator('#services article').nth(SERVICES_LIST.length-1).waitFor();
   assert.equal(await page.locator('#services article').count(), SERVICES_LIST.length);
   await page.locator('.quote-link').click();
   await page.waitForSelector('#enquiry-service');
@@ -94,14 +95,22 @@ try {
   await page.goto('/contact?service=unknown%0D%0ABcc%3Atest%40example.org');
   assert.equal(await selector.inputValue(), '');
   assert.equal(new URL(await quote.getAttribute('href')).searchParams.get('subject'), 'Electrical service enquiry');
+  await page.getByLabel('Full name').fill('QA Visitor');
+  await page.getByLabel('Project details').fill('Voltage & installation + timing');
+  const draft = new URL(await quote.getAttribute('href'));
+  assert.ok(draft.searchParams.get('body').includes('Voltage & installation + timing'));
+  assert.ok(draft.searchParams.get('body').includes('QA Visitor'));
+  assert.equal(draft.searchParams.has('bcc'), false);
   await page.goto('/careers');
   await page.locator('#careers button').first().click();
+  await page.getByLabel('Relevant experience').fill('Three years of field testing');
   for (const role of CAREER_OPENINGS) {
     await page.locator('#position').selectOption(role.id);
     const link = new URL(await page.getByRole('link', {name:'Apply by email'}).getAttribute('href'));
     assert.equal(link.protocol, 'mailto:');
     assert.equal(link.pathname, SITE_CONFIG.contact.emailHr || SITE_CONFIG.contact.emailPrimary);
     assert.equal(link.searchParams.get('subject'), 'Application for ' + role.position);
+    assert.equal(link.searchParams.get('body'), 'Three years of field testing');
   }
   await page.goto('/services');
   const search = page.getByRole('searchbox', {name:'Search services'});

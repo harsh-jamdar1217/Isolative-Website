@@ -1,6 +1,6 @@
 # Submission workflows
 
-The hosted database can record submissions, manage two staff inboxes and queue acknowledgement and staff emails. The website still opens email drafts. No public intake endpoint, mail worker or dashboard is enabled yet. Do not collect real personal data until privacy terms, retention, access and delivery have been approved.
+The hosted database can record submissions, manage two staff inboxes and queue acknowledgement and staff emails. The website still opens email drafts. No public intake endpoint, mail worker or dashboard is enabled yet. The [integration notes](intake.md) describe the code and its configuration. Do not collect real personal data until privacy terms, retention, access and delivery have been approved.
 
 ## Intake contract
 
@@ -44,7 +44,7 @@ Use the staff member's authenticated session for the following functions. Row-le
 
 ## Pending delivery
 
-Each successful intake creates one visitor and one team delivery in the same transaction. A server worker calls `claim_submission_mail()` for one five-minute lease. An empty result means no item is ready. Route team notifications using server-controlled addresses for sales or HR. Use separate receipt templates for quotes, enquiries and job applications. Include the position and reference in application receipts. Escape all text before HTML rendering and keep free-form visitor content out of email headers.
+Each successful intake creates one visitor and one team delivery in the same transaction. For a valid lease, `delivery_context(p_delivery_id, p_lease)` returns listing text and, for team alerts only, visitor contact details and the message. A server worker calls `claim_submission_mail()` for one five-minute lease. An empty result means no item is ready. Route team notifications using server-controlled addresses for sales or HR. Use separate receipt templates for quotes, enquiries and job applications. Include the position and reference in application receipts. Escape all text before HTML rendering and keep free-form visitor content out of email headers.
 
 Call `finish_submission_mail(p_delivery_id, p_lease, p_sent)` with the provider result. False as a return value means the lease is stale or already completed. Failed attempts wait 1, 2, 4 and 8 minutes. After five attempts, inspect failed_at in private.mail_outbox. A later claim also retires expired final attempts. Use delivery_id as the provider idempotency key because a crash after sending can cause a retry. Provider acceptance does not guarantee inbox delivery.
 

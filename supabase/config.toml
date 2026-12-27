@@ -1,0 +1,5 @@
+project_id = "isolative-website"
+
+# Visitors have no Auth session. The handler verifies Turnstile or the private worker key.
+[functions.submit]
+verify_jwt = false

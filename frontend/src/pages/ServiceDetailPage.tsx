@@ -54,7 +54,7 @@ export function ServiceDetailPage() {
       </article>
       <aside aria-label="Request a quotation">
         <h2>Discuss your site</h2>
-        <p>Include the site location, equipment ratings and preferred testing dates in your email.</p>
+        <p>Include the site location, equipment ratings and preferred testing dates in your request.</p>
         <Link className="action action-orange" to={'/contact?service='+encodeURIComponent(item.title)}>
           Request a quote <ArrowUpRight size={18}/>
         </Link>

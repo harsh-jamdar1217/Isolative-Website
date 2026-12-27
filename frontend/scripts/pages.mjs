@@ -75,6 +75,8 @@ for (const family of ['public-sans', 'plus-jakarta-sans', 'jetbrains-mono']) {
 
 if (catalogOrigin) {
   const headers = await readFile('dist/_headers', 'utf8');
+  const challenge = env.VITE_TURNSTILE_SITE_KEY?.trim()
+    ? " script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com;" : '';
   await writeFile('dist/_headers', headers.replace("default-src 'self';",
-    "default-src 'self'; connect-src 'self' " + catalogOrigin + ";"));
+    "default-src 'self'; connect-src 'self' " + catalogOrigin + ";" + challenge));
 }
