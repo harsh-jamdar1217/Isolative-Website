@@ -32,9 +32,10 @@ for (const {id, title, shortDescription} of catalog) {
 function escapeHtml(value) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
+pages['/admin'] = {title:'Staff portal',description:'Staff sign-in for Isolative Electricals.'};
 const urls = [];
 for (const [path, {title: name, description: summary}] of Object.entries(pages)) {
-  const hidden = path === '/404';
+  const hidden = path === '/404' || path === '/admin';
   const description = escapeHtml(summary);
   const title = escapeHtml(name) + ' | Isolative Electricals';
   const canonical = origin + path;

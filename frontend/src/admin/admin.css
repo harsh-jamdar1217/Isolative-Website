@@ -1,0 +1,119 @@
+.staff { min-height:100dvh; color:var(--ink); background:#f2f5f9; font-size:15px; overflow-wrap:anywhere }
+.staff :is(h1,h2,h3,strong) { font-weight:750; line-height:1.3 }
+.staff h1 { font-size:clamp(30px,3vw,40px); letter-spacing:-.045em; margin:8px 0 26px }
+.staff h2 { font-size:23px; letter-spacing:-.025em }
+.staff h3 { font-size:16px; display:flex; gap:8px; align-items:center }
+.staff p,.staff small { color:#485d76; line-height:1.6 }
+.staff button,.staff a,.staff-label { display:inline-flex; align-items:center; gap:9px; font-weight:650; min-height:44px; justify-content:center; border-radius:6px }
+.staff a {color:#174878}
+.staff a:hover {text-decoration:underline}
+.staff button:disabled,.staff fieldset:disabled {opacity:.58;cursor:default}
+.staff button.staff-primary {background:#be400a;color:white;padding:11px 20px}
+.staff button.staff-primary:enabled:hover {background:#9c3209}
+.staff input:not([type=checkbox]),.staff textarea,.staff select {
+  display:block; padding:11px 13px; border:1px solid #bdcad9; background:white; color:var(--ink);
+  border-radius:6px; width:100%; min-height:46px; font-weight:400; min-width:0; font-size:16px
+}
+.staff :is(input,textarea):focus,.staff select:focus {outline:2px solid #1f649b;outline-offset:1px}
+.staff input::placeholder {color:#5d6c80}
+.staff label {display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:650;min-width:0}
+.staff-label {color:#ad3808;font-size:12px;min-height:0;letter-spacing:.12em;text-transform:uppercase}
+.staff-note,.staff [role=alert] {padding:15px 18px;margin-block:18px;background:#e1effe;color:#18446f;border-radius:6px}
+.staff [role=alert] {background:#fff0ea;color:#942801}
+.staff-logo {width:202px;height:auto}
+.staff-login {display:grid;grid-template-columns:1fr 1fr;background:white}
+.staff-picture {background:linear-gradient(15deg,#071c37a6,transparent 70%),url('/assets/images/field-engineer.webp') 92% center/cover}
+.staff-entry {max-width:500px;width:100%;padding:clamp(24px,4vw,52px) 28px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;justify-self:center;gap:44px}
+.staff-entry form {width:100%}
+.staff-entry h1 {margin-bottom:8px}
+.staff-entry fieldset {display:grid;gap:22px;margin-top:30px}
+.staff-entry .staff-primary {min-height:52px}
+.staff-password {display:block;position:relative}
+.staff-password input {padding-right:46px!important}
+.staff-password button {position:absolute;right:0;top:0;width:46px;color:#475a73}
+.staff-password svg {width:19px}
+.staff-shell {display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto 1fr}
+.staff-shell header {display:flex;align-items:center;gap:28px;grid-column:1/-1;background:white;padding:14px 3vw;border-bottom:1px solid var(--rule)}
+.staff-shell header span {padding-left:26px;border-left:1px solid var(--rule);font-weight:650}
+.staff-shell header a {margin-left:auto}
+.staff-shell nav {display:flex;flex-direction:column;gap:6px;background:#091e38;color:white;padding:36px 16px 22px}
+.staff-shell nav button {flex:none;padding:14px 16px;justify-content:flex-start;gap:14px;font-weight:550;color:#d6e0ee}
+.staff-shell nav button:hover {background:#102f53}
+.staff-shell nav [aria-current] {box-shadow:inset 3px 0 var(--hot);background:#193854;color:white}
+.staff-shell nav [aria-current] svg {color:#ff935a}
+.staff-shell nav small {margin-top:auto;padding:20px 16px 0;color:#cad7e6}
+.staff-shell main {padding:clamp(24px,4vw,60px);max-width:1450px;width:100%;min-width:0;margin-inline:auto}
+.staff-tools,.staff-tools form {display:flex;gap:12px;align-items:center}
+.staff-tools {margin:0 0 22px;flex-wrap:wrap}
+.staff-tools form,.staff-tools>input[type=search] {position:relative;flex:1 1 260px;max-width:520px}
+.staff-tools form input[type=search] {padding-right:44px}
+.staff-tools form button {position:absolute;right:1px;width:44px}
+.staff-tools select {width:auto;text-transform:capitalize}
+.staff-tools>button {background:white;border:1px solid var(--rule);padding:10px 16px}
+.staff-tools>button:last-child {margin-left:auto}
+.staff-box {background:white;border:1px solid var(--rule);border-radius:10px;overflow:hidden;min-width:0}
+.staff-empty {padding:60px 24px;color:#465c76;text-align:center}
+.staff-hint {align-self:stretch;display:grid;place-content:center}
+.staff-grid {display:grid;grid-template-columns:minmax(310px,1fr) minmax(350px,1.16fr);gap:20px;align-items:start}
+.staff-list>button {display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;justify-items:start;gap:9px 18px;width:100%;font-weight:400;line-height:1.45;padding:20px 24px;border-radius:0;border-bottom:1px solid #e4eaf1}
+.staff-list>button:hover {background:#f7f9fd}
+.staff-list>button[aria-pressed=true] {background:#eef5fc;box-shadow:inset 4px 0 #245382}
+.staff-list>button strong,.staff-list>button span:not(.staff-badge) {min-width:0;grid-column:1}
+.staff-list>button span:not(.staff-badge) {grid-column:1/-1;color:#42566e}
+.staff-list>button small {font-size:13px}
+.staff-list>button svg {justify-self:end}
+.staff-badge {display:inline-flex;align-items:center;gap:6px;background:#edf1f7;color:#354961;border-radius:20px;font-size:12px;text-transform:capitalize;padding:4px 10px;font-weight:650;justify-self:end}
+.staff-badge:before {content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.staff-badge.new {color:#9b3806;background:#fff0e6}
+.staff-badge:is(.won,.hired,.published) {background:#def5eb;color:#076043}
+.staff-paging {display:flex;justify-content:space-between;align-items:center;color:#41546b;font-size:13px;padding:6px 8px}
+.staff-paging button {width:44px}
+.staff-detail,.staff-editor {padding:clamp(20px,2.5vw,36px)}
+.staff-detail code {display:block;font-size:13px;color:#8c360f;margin-bottom:10px}
+.staff-detail a {display:flex;width:fit-content;justify-content:start;line-height:1.3;gap:8px}
+.staff-detail a svg {flex:none}
+.staff-detail hr {margin:17px 0;border-color:#dce4ed}
+.staff-copy {margin-top:12px;white-space:pre-wrap}
+.staff-detail li {display:flex;flex-wrap:wrap;column-gap:12px;justify-content:space-between;text-transform:capitalize;margin-top:10px}
+.staff-move {display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-top:24px}
+.staff-move label {flex:auto}
+.staff-move select {text-transform:capitalize}
+.staff-back {color:#29537f;margin-bottom:10px}
+.staff-detail .staff-back {display:none}
+.staff-editor p {margin-top:10px}
+.staff-editor fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:26px}
+.staff-editor img {border-radius:8px;max-height:145px;object-fit:cover}
+.staff-editor label.staff-check {flex-direction:row;align-items:center;gap:10px}
+.staff-check input {width:18px;height:18px;accent-color:#184976}
+.staff-editor input[readonly] {background:#eef2f8}
+.staff-wide {grid-column:1/-1}
+.staff-danger {color:#aa2419;padding:0 18px}
+@media (max-width:1120px) {
+  .staff-shell {grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
+  .staff-shell nav {flex-direction:row;flex-wrap:wrap;padding:12px 4vw;gap:4px}
+  .staff-shell nav button {padding:8px 12px;font-size:14px;gap:8px}
+  .staff-shell nav small {display:none}
+}
+@media(max-width:760px) {
+  .staff-picture,.staff-shell header span,.staff-hint,.staff-grid.detail-open .staff-list {display:none}
+  .staff-login,.staff-grid {grid-template-columns:minmax(0,1fr)}
+  .staff-entry {gap:36px}
+  .staff-shell header {gap:12px}
+  .staff-shell header :is(button,a) {font-size:13px;gap:4px}
+  .staff-shell header .staff-logo {width:clamp(115px,30vw,165px)}
+  .staff-shell main {padding:28px 16px}
+  .staff-shell nav {display:grid;grid-template-columns:1fr 1fr;padding:10px}
+  .staff-shell nav button {padding:6px;font-size:13px}
+  .staff-editor fieldset {grid-template-columns:minmax(0,1fr)}
+  .staff-detail .staff-back {display:inline-flex}
+  .staff-tools form,.staff-tools>input[type=search] {flex-basis:100%}
+  .staff-tools {gap:8px}
+  .staff-tools>button {padding-inline:9px;font-size:14px}
+  .staff-list>button {padding:17px;gap:8px}
+}
+@media(max-width:380px){.staff-shell header svg:not(.staff-logo),.staff-shell nav svg {display:none}}
+
+@media(min-width:1121px){
+  .staff-shell {background:linear-gradient(90deg,#091e38 240px,#f2f5f9 240px)}
+  .staff-shell nav {position:sticky;top:0;max-height:100dvh;align-self:start;min-height:min(550px,90dvh);overflow:auto}
+}

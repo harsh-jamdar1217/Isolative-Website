@@ -1,0 +1,100 @@
+import { AuthClient } from '@supabase/auth-js';
+
+declare const __CATALOG__: { url: string; key: string } | null;
+export type Access = { editor: boolean; sales: boolean; hr: boolean };
+export type Staff = { email: string; token: string; expires: number; access: Access };
+export const enabled = Boolean(__CATALOG__ && import.meta.env.VITE_STAFF_PORTAL === 'true');
+const auth = enabled && __CATALOG__
+  ? new AuthClient({
+    url: __CATALOG__.url + '/auth/v1',
+    headers: { apikey: __CATALOG__.key },
+    storageKey: 'ie-staff',
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+    fetch: (url, init) =>
+      fetch(url, { ...init, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000) }),
+  })
+  : null;
+
+export class ApiError extends Error {}
+export function message(e: unknown) {
+  return e instanceof ApiError ? e.message : 'Unable to connect. Check your connection and try again.';
+}
+export async function request<T>(token: string, path: string, method = 'GET', body?: unknown): Promise<T> {
+  if (!__CATALOG__ || !token) throw new ApiError('Sign in to continue.');
+  const res = await fetch(__CATALOG__.url + '/rest/v1/' + path, {
+    method,
+    headers: {
+      apikey: __CATALOG__.key,
+      Authorization: 'Bearer ' + token,
+      'Content-Type': 'application/json',
+      ...(!path.startsWith('rpc/') && method !== 'GET' ? { Prefer: 'return=representation' } : {}),
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+    cache: 'no-store',
+    credentials: 'omit',
+    redirect: 'error',
+  });
+  if (res.status === 401) {
+    window.dispatchEvent(new Event('staff-expired'));
+    throw new ApiError('Your session has expired.');
+  }
+  if (!res.ok) {
+    const code = (await res.json().catch(() => ({}))).code;
+    if (code === 'P0002') {
+      throw new ApiError('This record has changed or is no longer available. Refresh the list.');
+    }
+    if (code === '23505') throw new ApiError('That ID already exists. Refresh the list or choose a different ID.');
+    if (res.status === 403) throw new ApiError('You do not have permission to do that.');
+    if (res.status === 404) throw new ApiError('Dashboard setup is incomplete. Contact your administrator.');
+    throw new ApiError('The request failed. Check your details and try again.');
+  }
+  const data = await res.text();
+  return JSON.parse(data || 'null');
+}
+export async function checkAccess(token: string) {
+  const access = await request<Access>(token, 'rpc/staff_access', 'POST', {});
+  if (
+    !access || ![access.editor, access.sales, access.hr].every((x) => typeof x === 'boolean') ||
+    !(access.editor || access.sales || access.hr)
+  ) throw new ApiError('This account has no staff access.');
+  return access;
+}
+export async function logout() {
+  await auth?.signOut({ scope: 'local' }).catch(() => {});
+}
+export async function login(email: string, password: string): Promise<Staff> {
+  if (!auth) throw new ApiError('Staff access is disabled.');
+  const { data, error } = await auth.signInWithPassword({ email, password });
+  if (error || !data.session) {
+    throw new ApiError(
+      error?.status === 429
+        ? 'Too many attempts. Try again later.'
+        : 'Sign-in failed. Check your email and password.',
+    );
+  }
+  const token = data.session.access_token;
+  try {
+    const access = await checkAccess(token);
+    return { email, token, access, expires: (data.session.expires_at || 0) * 1000 };
+  } catch (e) {
+    await logout();
+    throw e;
+  }
+}
+export async function save(token: string, table: string, id: string, revision: number | undefined, body?: object) {
+  const query = revision === undefined
+    ? ''
+    : '?' + new URLSearchParams({ id: 'eq.' + id, revision: 'eq.' + revision });
+  const rows = await request<unknown[]>(
+    token,
+    table + query,
+    revision === undefined ? 'POST' : body ? 'PATCH' : 'DELETE',
+    body,
+  );
+  if (rows?.length !== 1) {
+    throw new ApiError('This item changed or access was removed. Refresh before editing again.');
+  }
+}

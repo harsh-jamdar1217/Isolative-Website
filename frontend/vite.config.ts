@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
@@ -13,7 +14,9 @@ export default defineConfig(({ mode }) => {
   if (env.VITE_TURNSTILE_SITE_KEY?.trim() && !url) throw new Error('Online forms require the hosted catalog.');
   return {
     plugins: [react(), tailwindcss()],
-    define: { __CATALOG__: JSON.stringify(url ? { url, key } : null) },
+    define: {
+      __SERVICE_IMAGES__: JSON.stringify(readdirSync('public/assets/images').filter(name=>/^[\w-]+\.webp$/i.test(name)).map(name=>'/assets/images/'+name)),
+      __CATALOG__: JSON.stringify(url ? { url, key } : null) },
     server: { host: '127.0.0.1', port: 3000 },
     preview: { host: '127.0.0.1', port: 3000 },
   };

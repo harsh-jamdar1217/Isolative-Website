@@ -1,6 +1,6 @@
 # Hosted Supabase setup
 
-The isolative-electricals project already has the catalog import and all four migrations. See [Submission workflows](workflows.md) for references, staff roles, the email queue and rollback checks. Skip the fresh-project steps for that project. All initial records were loaded as drafts. The public site defaults to the bundled sample catalog, including sample openings. Do not use that mode for a public launch without reviewing the content.
+The isolative-electricals project already has the catalog import and the first four migrations. The [staff dashboard](dashboard.md) migration is pending and has only been tested in isolation. See [Submission workflows](workflows.md) for references, staff roles, the email queue and rollback checks. Skip the fresh-project steps for that project. All initial records were loaded as drafts. The public site defaults to the bundled sample catalog, including sample openings. Do not use that mode for a public launch without reviewing the content.
 
 ## Connect a frontend preview
 
@@ -27,7 +27,7 @@ Cloud mode reads only published rows. It loads services for footer links and quo
 
 1. Use a company-controlled hosted Supabase project. Review available regions, backup options, data retention and costs before adding personal data. No local MySQL, Postgres server or Docker installation is required.
 2. Disable public Auth signup. Invite the initial editor through Auth. Require staff MFA before production. Keep server credentials and database passwords outside Git and Vite. When the frontend integration is enabled, only the project URL and publishable key belong in browser settings. Update the static host's connect-src policy for that exact project origin then.
-3. On a fresh project apply the [catalog](migrations/20261226202906_catalog.sql), [submission workflows](migrations/20261226210255_submission_workflows.sql) [catalog read policies](migrations/20261226210431_catalog_read_policies.sql) and [intake limits](migrations/20261226210847_intake_limits.sql) migrations once in order, each as one transaction. Use one migration workflow throughout. The original catalog file was renamed from 20261226000100 to match the hosted migration version. If you already applied that file on a separate project, check its migration history before syncing. Do not rerun the catalog creation script.
+3. On a fresh project apply the [catalog](migrations/20261226202906_catalog.sql), [submission workflows](migrations/20261226210255_submission_workflows.sql), [catalog read policies](migrations/20261226210431_catalog_read_policies.sql) and [intake limits](migrations/20261226210847_intake_limits.sql) migrations once in order, each as one transaction. Use one migration workflow throughout. The original catalog file was renamed from 20261226000100 to match the hosted migration version. If you already applied that file on a separate project, check its migration history before syncing. Do not rerun the catalog creation script.
 4. Run the following from the repository root with Node.js 24. It only generates SQL. Review the generated file and run its contents in the hosted SQL Editor.
 
 ```sh

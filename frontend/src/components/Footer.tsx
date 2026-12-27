@@ -155,7 +155,7 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Copyright Bar */}
         <div className="mt-14 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} {copy.Isolative_Electricals_Private_Limited_All}</p>
+          <p>© {new Date().getFullYear()} {SITE_CONFIG.companyName}. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-4 text-slate-300">
             <span>{copy.Professional_nbspnbsp_Reliable_nbspnbsp_Technical}</span>
             <Link to="/privacy-policy" className="underline">{copy.Privacy_policy}</Link>

@@ -150,8 +150,10 @@ try {
   console.log('Verified all service pages, search, direct loads and quote links');
   await page.goto('/admin');
   await page.waitForSelector('main h1');
-  assert.equal(await page.title(), routes['/404'].title + ' | Isolative Electricals');
-  console.log('Verified quote and career drafts and disabled admin route');
+  assert.equal(await page.title(), 'Staff portal | Isolative Electricals');
+  assert.ok(await page.getByRole('button',{name:'Sign in'}).isDisabled());
+  assert.equal(await page.locator('meta[name=robots]').getAttribute('content'),'noindex, nofollow');
+  console.log('Verified quote and career drafts and disabled staff login');
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();

@@ -29,7 +29,7 @@ Open http://127.0.0.1:3000/. The frontend folder works independently.
 - On Careers, choose a job, review its responsibilities and add your experience, then select **Apply by email**. Attach the CV and send it in your email app.
 - The recipient is visible for visitors without a configured email client. Phone and WhatsApp links are also available on Contact.
 
-Opening a draft sends nothing. The site issues no reference numbers or automatic replies and has no admin login. Edit the catalog, company details, vacancies, page text and metadata in `frontend/src/data/site.json`. Store public images in `frontend/public/assets`. Rebuild to publish updates.
+Opening a draft sends nothing. The default preview issues no reference numbers or automatic replies. Staff sign-in is disabled by default. Edit the catalog, company details, vacancies, page text and metadata in `frontend/src/data/site.json`. Store public images in `frontend/public/assets`. Rebuild to publish updates.
 
 ## Verify and build
 
@@ -55,6 +55,12 @@ Before launch confirm the contact addresses, claims, project and client permissi
 ## Development history
 
 The separate `full-stack-reference` branch preserves the previous React, Spring Boot and MySQL implementation from source snapshot `e2c8a38`. It is reference material for later design decisions. Deploy only `main`. No database contents, private environment files or upstream Git history were imported.
+
+## Staff dashboard
+
+[Staff dashboard guide](supabase/dashboard.md) · [Sign in](docs/design/staff-login.jpg) · [Sales inbox](docs/design/staff-inbox.jpg) · [Mobile record](docs/design/staff-mobile.jpg) · [Service editor](docs/design/staff-service.jpg)
+
+The `/admin` route includes sales and HR inboxes, service and job editing, and company details. The screenshots use sample records. Staff access requires a separate database migration and authorized accounts. The integration remains disabled in the default build.
 
 ## Hosted submission workflows
 

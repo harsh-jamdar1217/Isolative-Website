@@ -4,11 +4,11 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useSite } from '../data/site';
 
 export function Hero() {
-  const { PAGE_TEXT: {Hero: copy}, PAGE_IMAGES: images } = useSite();
+  const { PAGE_TEXT: {Hero: copy}, PAGE_IMAGES: images, introduction } = useSite();
   const [index, select] = useState(0);
   const slides = [
     { image: images.fieldEngineer, eyebrow: 'High voltage engineering', line: 'Electrical Testing', end: 'Commissioning',
-      text: 'Testing and diagnostics for transformers, switchgear and protection systems across India.', path: '/services', link: copy.Explore_Services },
+      text: introduction, path: '/services', link: copy.Explore_Services },
     { image: images.heroSubstationImg, eyebrow: 'Substation services', line: 'Protection Testing', end: 'Diagnostics',
       text: 'From relay injection to trip circuit checks, we verify how protection systems respond before energisation.', path: '/equipment', link: 'Our Equipment' },
     { image: images.solarField, eyebrow: 'Renewable energy', line: 'Solar Plants', end: 'Grid Integration',

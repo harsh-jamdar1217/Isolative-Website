@@ -14,6 +14,7 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { HomePage } from './pages/HomePage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
+const AdminPage = lazy(() => import('./admin/AdminPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
 const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage').then(m => ({ default: m.ServiceDetailPage })));
 const ServicesPage = lazy(() => import('./pages/ServicesPage').then(m => ({ default: m.ServicesPage })));
@@ -24,6 +25,9 @@ const CareersPage = lazy(() => import('./pages/CareersPage').then(m => ({ defaul
 const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
 
 export default function App() {
+  if (/^\/admin\/?$/.test(window.location.pathname)) {
+    return <ErrorBoundary><Suspense fallback={<p role="status">Loading staff portal…</p>}><AdminPage/></Suspense></ErrorBoundary>;
+  }
   return (
     <ErrorBoundary>
       <BrowserRouter>
