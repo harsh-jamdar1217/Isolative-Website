@@ -1,21 +1,22 @@
 import { rehearsing } from '../data/staging';
-import { managed } from '../data/entries';
+import { Overview } from './Overview';
+import { visibleSections, type Destination } from './sections';
 import { Website } from './Website';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
-  BriefcaseBusiness,
-  Building2,
+  ChevronRight,
   Eye,
   EyeOff,
-  FileText,
-  Images,
-  Inbox,
-  LockKeyhole,
+  FlaskConical,
+  LayoutDashboard,
+  KeyRound,
+  Mail,
   LogOut,
-  Users,
-  Workflow,
+  Menu,
+  ShieldCheck,
+  X,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import {
@@ -33,15 +34,15 @@ import { InboxView } from './Inbox';
 import { Content } from './Content';
 import './admin.css';
 
-const sections = [
-  { key: 'enquiry', name: 'Enquiries', role: 'sales', icon: Inbox },
-  { key: 'quote', name: 'Quotations', role: 'sales', icon: FileText },
-  { key: 'application', name: 'Applications', role: 'hr', icon: Users },
-  { key: 'services', name: 'Services', role: 'editor', icon: Workflow },
-  { key: 'job_openings', name: 'Job openings', role: 'editor', icon: BriefcaseBusiness },
-  { key: 'website', name: 'Website library', role: 'editor', icon: Images },
-  { key: 'company_profile', name: 'Company details', role: 'editor', icon: Building2 },
-] as const;
+function SignInProgress({ verification = false }: { verification?: boolean }) {
+  return (
+    <div className="staff-progress">
+      <div className="staff-label"><ShieldCheck size={17} /> Staff portal</div>
+      <small>Step {verification ? 2 : 1} of 2</small>
+      <div aria-hidden="true"><span /><span className={verification ? 'verified-step' : ''} /></div>
+    </div>
+  );
+}
 
 function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }) {
   const [busy, setBusy] = useState(false);
@@ -114,9 +115,7 @@ function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }
         {pending
           ? (
             <form onSubmit={submit} key='verify'>
-              <span className='staff-label'>
-                <LockKeyhole size={15} />Staff portal
-              </span>
+              <SignInProgress verification />
               <h1>{pending.setup ? 'Set up verification' : 'Verify your sign-in'}</h1>
               {pending.setup
                 ? (
@@ -168,18 +167,26 @@ function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }
           )
           : (
             <form onSubmit={submit} key='password'>
-              <span className='staff-label'>
-                <LockKeyhole size={15} /> Staff portal
-              </span>
+              <SignInProgress />
               <h1>Sign in</h1>
-              <p>Use the email address assigned to your staff account.</p>
-              {!enabled && <p role='status' className='staff-note'>Staff sign-in is disabled in this preview.</p>}
+              <p>Use your staff email and password, then verify with your authenticator app.</p>
+              {!enabled && <p role='status' className='staff-note'>
+                Staff sign-in is disabled in this preview.
+                {import.meta.env.DEV && import.meta.env.MODE === 'staging' &&
+                  ' Check the staff portal and Supabase settings in frontend/.env.staging.local, then restart Vite.'}
+              </p>}
               <fieldset disabled={!enabled || busy}>
                 <label>
-                  Email address<input name='email' type='email' required autoComplete='username' />
+                  Email address
+                  <span className="staff-credential">
+                    <Mail size={18} />
+                    <input name="email" type="email" required autoComplete="username" />
+                  </span>
                 </label>
                 <label>
-                  Password<span className='staff-password'>
+                  Password
+                  <span className="staff-credential staff-password">
+                    <KeyRound size={18} />
                     <input
                       name='password'
                       required
@@ -195,6 +202,9 @@ function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }
                     </button>
                   </span>
                 </label>
+                {enabled && import.meta.env.DEV && import.meta.env.MODE === 'staging' &&
+                  location.hostname === '127.0.0.1' &&
+                  <a className="staff-recover" href="/staff-reset.html">Forgot password?</a>}
                 {(error || notice) && <p role='alert'>{error || notice}</p>}
                 <button className='staff-primary' type='submit'>
                   {busy ? 'Signing in…' : 'Sign in'}
@@ -212,8 +222,42 @@ function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }
 }
 
 function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => void }) {
-  const available = sections.filter((item) => staff.access[item.role] && (managed || item.key !== 'website'));
-  const [page, select] = useState(available[0]);
+  const { work, website } = visibleSections(staff.access);
+  const [destination, select] = useState<Destination>({ key: 'overview' });
+  const { key } = destination;
+  const menu = useRef<HTMLDialogElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const page = [...work, ...website].find(item => item.key === key);
+  function open(next: Destination) {
+    menu.current?.close();
+    select(next);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    main.current?.focus({ preventScroll: true });
+  }
+  const navigation = (
+    <nav aria-label="Dashboard">
+      <button aria-current={key === 'overview' ? 'page' : undefined} onClick={() => open({ key: 'overview' })}>
+        <LayoutDashboard size={19} />Overview
+      </button>
+      {[{ name: 'Inboxes', items: work }, { name: 'Website', items: website }].map(({ name, items }) =>
+        items.length > 0 && (
+          <div key={name} className="staff-group">
+            <span>{name}</span>
+            {items.map(item => (
+              <button key={item.key} aria-current={item.key === key ? 'page' : undefined}
+                onClick={() => open({ key: item.key })}>
+                <item.icon size={19} />{item.name}
+              </button>
+            ))}
+          </div>
+        )
+      )}
+      <div className="staff-account">
+        <span aria-hidden="true">{staff.email.slice(0, 2).toUpperCase()}</span>
+        <div><strong>{staff.email}</strong><small><ShieldCheck size={14} /> MFA verified</small></div>
+      </div>
+    </nav>
+  );
   useEffect(() => {
     let active = true;
     let last = Date.now();
@@ -231,7 +275,7 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
       if (document.hidden || !check()) return;
       try {
         const access = await checkAccess(staff.token);
-        if (active && sections.some((s) => access[s.role] !== staff.access[s.role])) {
+        if (active && (access.hr !== staff.access.hr || access.sales !== staff.access.sales || access.editor !== staff.access.editor)) {
           end('Permissions changed. Sign in again.');
         }
       } catch {
@@ -257,44 +301,42 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
   }, [staff, end]);
   return (
     <div className='staff staff-shell'>
-      <header>
-        <BrandLogo className='staff-logo' />
-        <span>Staff portal</span>
-        <a href='/' target='_blank' rel='noopener'>
-          View website <ArrowUpRight size={16} />
-        </a>
-        <button onClick={() => end()}>
-          <LogOut size={17} /> Sign out
-        </button>
-      </header>
-      <nav aria-label='Dashboard'>
-        {available.map((item) => (
-          <button
-            key={item.key}
-            aria-current={item === page ? 'page' : undefined}
-            onClick={() => select(item)}
-          >
-            <item.icon size={19} />
-            {item.name}
-          </button>
-        ))}
-        <small>
-          Signed in as<br />
-          {staff.email}
-        </small>
-      </nav>
-      <main key={page.key}>
-        <div className='staff-label'>
-          {page.role === 'editor' ? 'Website content' : page.role === 'sales' ? 'Sales inbox' : 'Recruitment'}
-        </div>
-        <h1>{page.name}</h1>
-        {rehearsing && <p className='staff-note'>Staff changes save to Supabase. Uploads are public. Test forms stay in the browser and do not appear in these inboxes.</p>}
-        {page.key === 'enquiry' || page.key === 'quote' || page.key === 'application'
-          ? <InboxView token={staff.token} kind={page.key} />
-          : page.key === 'website'
-          ? <Website token={staff.token} />
-          : <Content token={staff.token} table={page.key} />}
-      </main>
+      <aside className="staff-rail">
+        <BrandLogo className="staff-logo" />
+        {navigation}
+      </aside>
+      <div className="staff-body">
+        <header>
+          <button className="staff-menu" aria-haspopup="dialog" aria-label="Open navigation"
+            onClick={() => menu.current?.showModal()}><Menu size={22} /></button>
+          <div className="staff-crumb">Staff portal <ChevronRight size={15} /><strong>{page?.name ?? 'Overview'}</strong></div>
+          <BrandLogo className="staff-compact-logo" />
+          <a href="/" target="_blank" rel="noopener" aria-label="View website">
+            <span>View website</span> <ArrowUpRight size={17} />
+          </a>
+          <button onClick={() => end()} aria-label="Sign out"><LogOut size={17} /><span>Sign out</span></button>
+        </header>
+        <dialog className="staff-drawer" aria-label="Staff navigation" ref={menu}>
+          <button aria-label="Close navigation" onClick={() => menu.current?.close()}><X size={20} /></button>
+          {navigation}
+        </dialog>
+        <main ref={main} tabIndex={-1}>
+          {page && <h1>{page.name}</h1>}
+          {rehearsing && (
+            <div className="staff-staging">
+              <FlaskConical size={17} />
+              <span><strong>Test mode</strong> · Sample forms stay in your browser. Staff edits save to Supabase and uploads are public.</span>
+            </div>
+          )}
+          <div key={key + (destination.reference ?? '') + (destination.newOnly ? '-new' : '')}>
+            {key === 'overview' ? <Overview staff={staff} open={open} />
+              : key === 'enquiry' || key === 'quote' || key === 'application'
+              ? <InboxView token={staff.token} kind={key} newOnly={destination.newOnly} reference={destination.reference} />
+              : key === 'website' ? <Website token={staff.token} />
+              : <Content token={staff.token} table={key} />}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

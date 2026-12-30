@@ -41,6 +41,7 @@ tables.site_entries = [
 ];
 const uploads = new Map();
 let offline = false, enrolled = false, accessChecks = 0;
+let noRequests = false, failedInbox = false;
 const records = [
   'Transformer diagnostics',
   'Substation commissioning',
@@ -175,12 +176,18 @@ try {
       return reply(access);
     }
     if (table === 'staff_inbox') {
-      const rows = records.map((r) => ({
+      if (!access[body.p_kind === 'application' ? 'hr' : 'sales']) errors.push('Unauthorised inbox request');
+      if (noRequests) return reply([]);
+      if (failedInbox && body.p_kind === 'quote') return reply({}, 503);
+      const rows = records.map((r, i) => ({
         ...r,
         kind: body.p_kind,
+        reference: 'IE-' + ({ quote: 'Q', enquiry: 'ENQ', application: 'APP' })[body.p_kind] + '-TEST00' + i,
+        subject: body.p_kind === 'application' ? ['Site engineer', 'Testing engineer', 'Technician', 'Project lead'][i] :
+          body.p_kind === 'quote' && i === 0 ? 'Testing and commissioning' : r.subject,
         status: body.p_kind === 'application' ? 'new' : r.status,
       })).filter((r) => !body.p_status || body.p_status === r.status);
-      return reply(rows.filter((r) => r.subject.toLowerCase().includes(body.p_search.toLowerCase())));
+      return reply(rows.filter((r) => (r.subject + ' ' + r.reference).toLowerCase().includes(body.p_search.toLowerCase())));
     }
     if (table === 'inbox_history') return reply([{ status: 'new', occurred_at: records[0].created_at }]);
     if (table === 'advance_submission') {
@@ -194,7 +201,11 @@ try {
       errors.push(path);
       return route.abort();
     }
-    if (req.method() === 'GET') return reply(rows);
+    if (req.method() === 'GET') {
+      if (!access.editor) errors.push('Unauthorised editor request');
+      if (url.searchParams.get('select') === 'published') return reply(rows.map(({ published }) => ({ published })));
+      return reply(rows);
+    }
     if (req.method() === 'POST') {
       rows.push({ ...body, revision: 1 });
       return reply([rows.at(-1)], 201);
@@ -230,6 +241,8 @@ try {
   async function checkLayout(name) {
     await page.evaluate(() => document.fonts.ready);
     if (process.env.STAFF_SHOTS) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.mouse.move(0, 0);
       await page.screenshot({ fullPage: true, path: process.env.STAFF_SHOTS + '/' + name + '.jpg', quality: 88 });
     }
     for (const width of [320, 390, 768, 1024, 1440]) {
@@ -255,9 +268,12 @@ try {
   }
   await page.goto('/admin');
   await field('Password').waitFor();
+  await page.getByText('Step 1 of 2').waitFor();
+  assert.equal(await page.getByText('Forgot password?').count(), 0);
   await checkLayout('sign-in');
   await password();
   await page.getByAltText('Authenticator setup QR code').waitFor();
+  await page.getByText('Step 2 of 2').waitFor();
   await btn('Back to sign in').click();
   await password();
   await page.getByText('Enter a setup key manually').click();
@@ -271,6 +287,33 @@ try {
   assert.equal(await page.locator('.staff-shell').count(), 0);
   access = { sales: true, hr: true, editor: true };
   await signIn();
+  await page.getByText('Workspace overview').waitFor();
+  const summary = page.locator('.summary-counts');
+  await summary.getByRole('button', { name: /Enquiries.*1/ }).waitFor();
+  await page.getByText('IE-ENQ-TEST000').waitFor();
+  await checkLayout('overview');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await btn('Open navigation').click();
+  await btn('Close navigation').waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(await btn('Open navigation').evaluate(el => el === document.activeElement));
+  await btn('Open navigation').click();
+  await btn('Services').click();
+  await field('Publication status').selectOption('published');
+  await page.getByText('No matching listings.').waitFor();
+  await field('Publication status').selectOption('draft');
+  await page.getByText(SERVICES_LIST[0].title, { exact: true }).waitFor();
+  await btn('Open navigation').click();
+  await btn('Overview').click();
+  await page.setViewportSize({ width: 1440, height: 930 });
+  await page.getByText('IE-ENQ-TEST000').click();
+  await page.locator('.staff-detail h2').waitFor();
+  assert.equal(await field('Search inbox').inputValue(), 'IE-ENQ-TEST000');
+  await btn('Overview').click();
+  await summary.getByRole('button', { name: /Enquiries.*1/ }).click();
+  assert.equal(await field('Filter by status').inputValue(), 'new');
+  await btn('Clear filters').click();
+  await page.getByText('Priya Shah').waitFor();
   await page.getByText('Asha Patil').first().click();
   await page.locator('.staff-detail li').waitFor();
   await checkLayout('inbox');
@@ -408,6 +451,18 @@ try {
   await field('Published on the website').check();
   await btn('Save entry').click();
   await page.getByText('Changes saved.').waitFor();
+  await btn('Overview').click();
+  await page.getByText('IE-Q-TEST000').waitFor({ state: 'hidden' });
+  await page.getByText('IE-APP-TEST000').waitFor();
+  failedInbox = true;
+  await btn('Refresh').click();
+  await page.getByText(/Some inboxes/).waitFor();
+  failedInbox = false;
+  noRequests = true;
+  await btn('Refresh').click();
+  await page.getByText('No new requests').waitFor();
+  await checkLayout('empty-overview');
+  noRequests = false;
   await btn('Sign out').click();
   await field('Password').waitFor();
   assert.ok(signedOut >= 1);
@@ -417,6 +472,20 @@ try {
   assert.equal(await btn('Enquiries').count(), 0);
   assert.equal(await btn('Services').count(), 0);
   assert.equal(await btn('Website library').count(), 0);
+  await page.getByText('IE-APP-TEST000').waitFor();
+  assert.equal(await summary.locator('button').count(), 1);
+  const originalLength = records.length;
+  for (let i = originalLength; i < 26; i++) records.push({ ...records[0], reference: 'IE-APP-BATCH' + i });
+  await btn('Refresh').click();
+  await summary.getByText('25+', { exact: true }).waitFor();
+  records.length = originalLength;
+  await btn('Sign out').click();
+  access = { sales: false, hr: false, editor: true };
+  await signIn();
+  await page.getByText('Publication status').waitFor();
+  assert.equal(await summary.count(), 0);
+  await btn('Services').click();
+  await field('Publication status').waitFor();
   expired = true;
   await btn('Refresh').click();
   await page.getByText(/session ended/).waitFor();

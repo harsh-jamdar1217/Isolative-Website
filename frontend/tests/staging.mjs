@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // Exercise an already running staging preview. Never send a form to a provider.
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
-  const page = await browser.newPage({ baseURL: 'http://127.0.0.1:3000', viewport: { width: 390, height: 844 } });
+  const page = await browser.newPage({ baseURL: 'http://127.0.0.1:' + (process.env.STAGING_PORT || '3000'), viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(45000);
   const errors = [];
   page.on('pageerror', (err) => {
@@ -48,6 +48,10 @@ try {
   await run('APP');
   await page.goto('/admin');
   assert.ok(await button('Sign in').isEnabled());
+  await page.getByRole('link', { name: 'Forgot password?' }).click();
+  await button('Send reset email').waitFor();
+  await page.getByRole('link', { name: 'Back to staff sign-in' }).click();
+  await button('Sign in').waitFor();
   assert.deepEqual(errors, []);
   console.log('Staff login enabled');
 } finally {

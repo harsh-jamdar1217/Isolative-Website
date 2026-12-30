@@ -2,7 +2,17 @@
 
 The dashboard lives at `/admin`. The default build shows a disabled sign-in form. The dashboard and MFA migrations are applied to the hosted project. Sign-in still requires a provisioned staff account. The screenshots use synthetic staff and visitor records.
 
-[Sign in](../docs/design/staff-login.jpg) · [Sales inbox](../docs/design/staff-inbox.jpg) · [Mobile record](../docs/design/staff-mobile.jpg) · [Service editor](../docs/design/staff-service.jpg)
+[Overview](../docs/design/staff-overview.jpg) · [Mobile overview](../docs/design/staff-overview-mobile.jpg) · [Sign in](../docs/design/staff-login.jpg) · [Sales inbox](../docs/design/staff-inbox.jpg) · [Mobile record](../docs/design/staff-mobile.jpg) · [Service editor](../docs/design/staff-service.jpg)
+
+## Start on Overview
+
+After verification, Overview shows the inboxes and content collections assigned to your account. On smaller screens, open the menu at the top left to switch sections.
+
+- Each inbox count includes records with status **New**. A count of **25+** means the inbox has another page. Select a count to open the filtered inbox, or select a recent subject to open that record. **Clear filters** restores the full list.
+- **Website content** shows draft and published counts. Open Services or Job openings to filter by publication status. Website library counts include every section. Inside the library the publication filter applies to the current section.
+- **Refresh** checks the current data again. Unavailable counts mean a request failed. Staff can still open each section separately.
+
+In local staging on 127.0.0.1, **Forgot password?** opens the recovery page. Add the exact local URL (for example `http://127.0.0.1:3001/staff-reset.html`) to the Supabase Auth redirect allowlist and open the email in the same browser profile. The production build excludes this page.
 
 ## Who can do what
 
@@ -32,7 +42,7 @@ Use an approved staging project with the four previous migrations and the [dashb
 
 Apply the [MFA migration](migrations/20261227042123_require_staff_mfa.sql) after the earlier migrations, including [media](media.md) if using the full library. It requires the signed token’s `aal2` assurance level for editor and inbox membership. Published data remains public. Run the [MFA test](tests/mfa.sql) and repeat the catalog, workflow, dashboard and media tests on isolated staging. The tests simulate claims in transactions. Confirm actual token behavior on staging as well.
 
-Disable public signup and enable TOTP enrollment and verification in Supabase Auth. The checked-in config does not change hosted settings. Use an administrator-provisioned account with a verified address and a unique password. There is no public invitation or password recovery flow.
+Disable public signup and enable TOTP enrollment and verification in Supabase Auth. The checked-in config does not change hosted settings. Use an administrator-provisioned account with a verified address and a unique password. There is no public invitation or production password recovery flow.
 
 1. Provision the account without staff membership. Have the staff member sign in at `/admin`, scan the QR code with an authenticator app and enter a six-digit code. Use the manual key only on the staff member’s device. Never share the QR code or key. The setup screen expires in five minutes.
 2. After successful enrollment a user without permissions sees “This account has no staff access.” Confirm the identity and verified factor with the administrator before granting [editor](README.md) or [team membership](workflows.md).

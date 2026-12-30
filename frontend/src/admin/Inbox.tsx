@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Clock3, Mail, Phone, RefreshCw, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock3, Inbox, Mail, Phone, RefreshCw, Search } from 'lucide-react';
+import type { InboxKind } from './sections';
 import { message, request } from './api';
 
 type Entry = {
@@ -85,7 +86,10 @@ function RecordDetails(
       <button className='staff-back' onClick={close}>
         <ArrowLeft size={16} /> Back to list
       </button>
-      <code>{entry.reference}</code>
+      <div className="staff-detail-line">
+        <code>{entry.reference}</code>
+        <span className={'staff-badge ' + entry.status}>{entry.status}</span>
+      </div>
       <h2>{entry.full_name}</h2>
       <a href={'mailto:' + entry.email + '?subject=' + encodeURIComponent(entry.reference)}>
         <Mail size={16} />
@@ -129,14 +133,16 @@ function RecordDetails(
   );
 }
 
-export function InboxView({ token, kind }: { token: string; kind: 'application' | 'quote' | 'enquiry' }) {
+export function InboxView({ token, kind, newOnly, reference = '' }: {
+  token: string; kind: InboxKind; newOnly?: boolean; reference?: string;
+}) {
   const flow = kind === 'application' ? hr : sales;
-  const [status, filter] = useState('');
-  const [search, setSearch] = useState('');
-  const [term, find] = useState('');
+  const [status, filter] = useState(newOnly ? 'new' : '');
+  const [search, setSearch] = useState(reference);
+  const [term, find] = useState(reference);
   const [cursors, setCursors] = useState<Pick<Entry, 'reference' | 'created_at'>[]>([]);
   const [rows, setRows] = useState<Entry[]>();
-  const [selected, select] = useState('');
+  const [selected, select] = useState(reference);
   const [error, fail] = useState('');
   const [notice, announce] = useState('');
   const [version, refresh] = useState(0);
@@ -147,6 +153,12 @@ export function InboxView({ token, kind }: { token: string; kind: 'application' 
     select('');
     announce('');
     refresh((n) => n + 1);
+  }
+  function clearFilters() {
+    setSearch('');
+    find('');
+    filter('');
+    reset();
   }
   useEffect(() => {
     let active = true;
@@ -207,6 +219,7 @@ export function InboxView({ token, kind }: { token: string; kind: 'application' 
           <option value=''>All statuses</option>
           {Object.keys(flow).map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
+        {(term || status) && <button onClick={clearFilters}>Clear filters</button>}
         <button onClick={reset}>
           <RefreshCw size={16} />Refresh
         </button>
@@ -217,7 +230,13 @@ export function InboxView({ token, kind }: { token: string; kind: 'application' 
         : !rows
         ? <p role='status'>Loading records…</p>
         : !rows.length
-        ? <p className='staff-box staff-empty'>No matching records.</p>
+        ? (
+          <div className="staff-box staff-empty">
+            <Inbox size={32} />
+            <h2>{term || status ? 'No matching records' : 'Your inbox is empty'}</h2>
+            <p>{term || status ? 'Clear the filters to see all records.' : 'New submissions will appear here.'}</p>
+          </div>
+        )
         : (
           <div className={'staff-grid ' + (current ? 'detail-open' : '')}>
             <div className='staff-box staff-list'>
@@ -234,6 +253,7 @@ export function InboxView({ token, kind }: { token: string; kind: 'application' 
                   <span className={'staff-badge ' + r.status}>{r.status}</span>
                   <span>{r.subject}</span>
                   <small>{date(r.created_at)}</small>
+                  <small>{r.reference}</small>
                 </button>
               ))}
               <div className='staff-paging'>

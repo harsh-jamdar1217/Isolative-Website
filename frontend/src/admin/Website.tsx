@@ -1,3 +1,4 @@
+import { usePublicationFilter } from './PublicationFilter';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ArrowLeft, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { type Entry, imageSource, type Kind } from '../data/entries';
@@ -242,6 +243,7 @@ function Collection({ kind, token }: { kind: Kind; token: string }) {
   const [query, search] = useState('');
   const [editing, edit] = useState<Entry>();
   const [version, reload] = useState(0);
+  const publication = usePublicationFilter(rows);
   const [plural, single] = names[kind];
   useEffect(() => {
     let active = true;
@@ -284,18 +286,19 @@ function Collection({ kind, token }: { kind: Kind; token: string }) {
           open();
           if (note) {
             search('');
+            publication.clear();
             refresh(note);
           }
         }}
       />
     );
   }
-  const filtered = rows?.filter((row) =>
+  const filtered = rows?.filter(publication.matches).filter((row) =>
     (row.title + ' ' + row.id).toLowerCase().includes(query.trim().toLowerCase())
   );
   return (
     <>
-      <div className='staff-tools'>
+      <div className='staff-tools collection-tools'>
         <input
           type='search'
           aria-label={'Search ' + plural}
@@ -303,6 +306,7 @@ function Collection({ kind, token }: { kind: Kind; token: string }) {
           value={query}
           onChange={(e) => search(e.target.value)}
         />
+        {publication.control}
         <button onClick={() => refresh()}>
           <RefreshCw size={16} />Refresh
         </button>
@@ -329,7 +333,7 @@ function Collection({ kind, token }: { kind: Kind; token: string }) {
         : !filtered
         ? <p role='status'>Loading…</p>
         : !filtered.length
-        ? <p className='staff-box staff-empty'>{query ? 'No matches.' : 'No entries yet.'}</p>
+        ? <p className='staff-box staff-empty'>{query || rows?.length ? 'No matches.' : 'No entries yet.'}</p>
         : (
           <div className='staff-cards'>
             {filtered.map((row) => (

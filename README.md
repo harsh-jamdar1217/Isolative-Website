@@ -28,6 +28,18 @@ From `frontend` run `npm run staging`. Open http://127.0.0.1:3000/ and use **Fil
 
 For the hosted database and staff portal, see [staging configuration](supabase/README.md#connect-a-frontend-preview). The public view starts with the bundled examples. **View published data** switches this tab to the hosted catalog, where unpublished records remain hidden. Staff edits and uploads use the actual project. In a second terminal run `npm run test:staging` after installing Chromium to check all three forms and the configured sign-in page.
 
+### Staff workspace
+
+[Desktop overview](docs/design/staff-overview.jpg) · [Phone overview](docs/design/staff-overview-mobile.jpg) · [Inbox](docs/design/staff-inbox.jpg) · [Setup and permissions](supabase/dashboard.md)
+
+Keep the hosted staging settings in the ignored `frontend/.env.staging.local` file so reopening the terminal preserves the configuration. From `frontend` on Windows, run the following to keep port 3001 for the local password recovery redirect.
+
+```powershell
+.\node_modules\.bin\vite.cmd --mode staging --port 3001 --strictPort --open /admin
+```
+
+After sign-in, **Overview** shows new submissions and publishing counts for your assigned sections. The screenshots use synthetic data. When testing on port 3001, set `$env:STAGING_PORT='3001'` in a second PowerShell window before running `npm run test:staging`.
+
 ## Visitor journeys
 
 - Search Services by test name or equipment and narrow the results by category. The URL preserves both filters. Open a service title for its scope, related tests and a shareable link such as `/services/transformer-tan-delta`.

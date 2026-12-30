@@ -1,3 +1,4 @@
+import { usePublicationFilter } from './PublicationFilter';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { defaults, originalProfile } from '../data/site';
@@ -280,6 +281,7 @@ function Editor({ token, table, row, finish }: { row: Row; finish: (result?: str
 export function Content({ token, table }: Props) {
   const company = table === 'company_profile';
   const [rows, setRows] = useState<Row[]>();
+  const publication = usePublicationFilter(rows);
   const [selected, edit] = useState<Row>();
   const [term, search] = useState('');
   const [error, fail] = useState('');
@@ -303,9 +305,13 @@ export function Content({ token, table }: Props) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     edit(undefined);
     announce(result || '');
-    if (result) reload((n) => n + 1);
+    if (result) {
+      search('');
+      publication.clear();
+      reload((n) => n + 1);
+    }
   }
-  const filtered = rows?.filter((r) => (name(r) + ' ' + r.id).toLowerCase().includes(term.trim().toLowerCase()));
+  const filtered = rows?.filter(publication.matches).filter((r) => (name(r) + ' ' + r.id).toLowerCase().includes(term.trim().toLowerCase()));
   return (
     <>
       {notice && <p className='staff-note' role='status'>{notice}</p>}
@@ -328,7 +334,7 @@ export function Content({ token, table }: Props) {
         )
         : (
           <>
-            <div className='staff-tools'>
+            <div className='staff-tools collection-tools'>
               <input
                 type='search'
                 value={term}
@@ -336,6 +342,7 @@ export function Content({ token, table }: Props) {
                 placeholder='Search by title or ID'
                 aria-label='Search listings'
               />
+              {publication.control}
               <button onClick={() => reload((n) => n + 1)}>
                 <RefreshCw size={16} /> Refresh
               </button>
