@@ -1,15 +1,19 @@
 # Isolative Electricals publication review
 
-The initial hosted review found 128 drafts and no published listings. These counts are a snapshot. Use the staff overview for current draft counts and run `npm run check:launch` from `frontend` to inspect the public staging catalog. The command uses the staging project's publishable key, makes read-only requests and never signs in or sends email.
+The initial hosted review found 128 drafts and no published listings. The category upgrade grouped the 26 existing service drafts and added 11 new ones. All 37 services were still private after the import. These counts are a snapshot. Use the staff overview for current draft counts and run `npm run check:launch` from `frontend` to inspect the public staging catalog. The command uses the staging project's publishable key, makes read-only requests and never signs in or sends email.
 
 | Section | Drafts | What to check |
 | --- | ---: | --- |
-| Services | 26 | Confirm equipment scope, ratings and exclusions with an engineer. |
+| Services | 37 | Confirm equipment scope, ratings and exclusions with an engineer. |
 | Equipment | 16 | Confirm model, ownership or availability, photo rights and actual instrument ratings. |
 | Projects | 43 | Verify location, scope, voltage, client permission and whether the work can be named. |
 | Industries | 8 | Match each entry to work the company offers. |
 | Clients | 29 | Get approval to display each name and logo. |
 | Job openings | 6 | Publish only roles currently accepting applications. Zero openings is valid. |
+
+## Staging service review
+
+The eight groups after the upgrade were power transformers (6), switchgear (19), protection relays (3), motors (1), generators (1), cables (1), transformer oil (1) and solar (5). The original service descriptions and scopes were preserved. Compare them with the company profile before publishing. In particular, check **Current Ratio Test** under current transformers and **Voltage Ratio Test** under potential transformers. The [staff category filters](../supabase/dashboard.md#reviewing-categories) search drafts and published records.
 
 ## Company details
 
