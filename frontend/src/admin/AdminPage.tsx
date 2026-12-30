@@ -311,7 +311,7 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
             onClick={() => menu.current?.showModal()}><Menu size={22} /></button>
           <div className="staff-crumb">Staff portal <ChevronRight size={15} /><strong>{page?.name ?? 'Overview'}</strong></div>
           <BrandLogo className="staff-compact-logo" />
-          <a href="/" target="_blank" rel="noopener" aria-label="View website">
+          <a href={rehearsing ? "/?catalog=published" : "/"} target="_blank" rel="noopener" aria-label="View website">
             <span>View website</span> <ArrowUpRight size={17} />
           </a>
           <button onClick={() => end()} aria-label="Sign out"><LogOut size={17} /><span>Sign out</span></button>

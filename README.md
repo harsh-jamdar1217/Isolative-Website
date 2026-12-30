@@ -8,7 +8,7 @@ The public site on `main` runs as a static React application. Node.js is needed 
 
 ![Isolative Electricals homepage with a field engineer, transformer and links to services and projects](docs/design/desktop.jpg)
 
-These screenshots use the bundled catalog. The main field engineer image is an AI-generated illustration. Before public launch, confirm the displayed voltage class, project volumes, testing standards and client permissions with the company.
+These screenshots use the bundled catalog. The main field engineer image is an AI-generated illustration. Homepage counts reflect the entries in the selected catalog. Confirm equipment ratings, project details and permission to display client names and logos before launch.
 
 ## Run locally
 
@@ -26,7 +26,7 @@ Open http://127.0.0.1:3000/. The frontend folder works independently.
 
 From `frontend` run `npm run staging`. Open http://127.0.0.1:3000/ and use **Fill sample details** on Contact or Careers. Submit fictional details to preview the visitor and staff emails. Each reference starts with IE-TEST. The test adapter runs in the browser, with no Turnstile, Resend, inbox writes or actual delivery. Reloading discards the previews. The production build excludes the test adapter.
 
-For the hosted database and staff portal, see [staging configuration](supabase/README.md#connect-a-frontend-preview). The public view starts with the bundled examples. **View published data** switches this tab to the hosted catalog, where unpublished records remain hidden. Staff edits and uploads use the actual project. In a second terminal run `npm run test:staging` after installing Chromium to check all three forms and the configured sign-in page.
+For the hosted database and staff portal, see [staging configuration](supabase/README.md#connect-a-frontend-preview). The public view starts with the bundled examples. **View published data** switches this tab to the hosted catalog, where unpublished records remain hidden. **View website** in the staff workspace opens the published catalog in a new tab. Staff edits and uploads use the actual project. In a second terminal run `npm run test:staging` after installing Chromium to check all three forms and the configured sign-in page.
 
 ### Staff workspace
 
@@ -39,6 +39,8 @@ Keep the hosted staging settings in the ignored `frontend/.env.staging.local` fi
 ```
 
 After sign-in, **Overview** shows new submissions and publishing counts for your assigned sections. The screenshots use synthetic data. When testing on port 3001, set `$env:STAGING_PORT='3001'` in a second PowerShell window before running `npm run test:staging`.
+
+For a read-only check of the hosted staging catalog, run `npm run check:launch`. Review the [catalog and company details](docs/catalog-review.md) before approving publication.
 
 ## Visitor journeys
 
@@ -68,7 +70,7 @@ The browser checks exercise the production build without sending mail. They cove
 
 Follow the [release checklist](docs/release.md) for security settings, verification and rollback. Builds without a site origin mark all routes noindex. The staff dashboard now requires authenticator verification and the [MFA migration](supabase/migrations/20261227042123_require_staff_mfa.sql).
 
-Use `frontend` as the build directory, `npm ci && npm run build:release` as the build command and `dist` as output. Serve at the domain root over HTTPS. Enable directory index files for deep links and return `404.html` with status 404 on unknown paths. Apply the security headers in `public/_headers` through your host if it does not read that file automatically.
+Use `frontend` as the build directory, `npm ci && npm run build:hosted` as the managed build command and `dist` as output. Use `npm run build:release` for an intentionally static release with approved bundled content. Serve at the domain root over HTTPS. Enable directory index files for deep links and return `404.html` with status 404 on unknown paths. Apply the security headers in `public/_headers` through your host if it does not read that file automatically.
 
 Before launch confirm the contact addresses, claims, project and client permissions, and active vacancies with the company. Check the correct drafts open in a real mail client and verify inbox delivery. Review privacy wording against the selected host.
 

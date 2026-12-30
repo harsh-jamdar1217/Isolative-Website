@@ -57,15 +57,14 @@
 .arrows button { display:grid; place-items:center; border-radius:50%; border:1px solid #fff9; width:46px; height:46px; background:#07142744; transition:background .2s,color .2s }
 .arrows button:hover { background:white; color:var(--ink) }
 .credentials { background:white; color:var(--ink); border-bottom:1px solid var(--rule) }
-.metrics { display:grid; grid-template-columns:repeat(4,1fr); padding:clamp(30px,2.65vw,48px) 0 }
+.metrics { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; padding:clamp(30px,2.65vw,48px) 0 }
 .metric { --indent:clamp(58px,5vw,82px); display:flex; flex-direction:column-reverse; gap:5px; padding-left:var(--indent); position:relative; width:fit-content; margin:auto }
 .metric:not(:first-child):before { content:""; height:96%; width:1px; left:calc(50% - min(11vw,164px)); position:absolute; background:var(--rule) }
 .metric dt > svg { position:absolute; top:50%; left:0; transform:translateY(-50%); width:calc(var(--indent) - 17px); color:#15345a }
-.signal,.metric svg .lucide-shield-check path:last-child { stroke:#eb5916; stroke-width:2.5 }
+.signal { stroke:#eb5916; stroke-width:2.5 }
 .metric dt { color:#495b6c; font-size:clamp(13px,1vw,16px) }
 .metric dd { font:800 clamp(26px,2.25vw,36px)/1.12 'Plus Jakarta Sans',sans-serif; letter-spacing:-.035em }
-.metric dd span { color:var(--burnt) }
-.metric:first-child dd span { font-size:.8em; color:inherit }
+.metrics:not([data-count="4"]) .metric:before {display:none}
 
 /* Company and service overview */
 .home-block,.contact-band { padding-block:clamp(60px,6vw,104px); color:var(--ink); background:white }
@@ -167,7 +166,7 @@ main section > .max-w-7xl,footer > .max-w-7xl { max-width:calc(min(100% - 2 * va
   .arrows button {width:44px;height:44px}
   .steps button {width:30px}
   .steps {font-size:12px;gap:3px}
-  .metrics {grid-template-columns:1fr 1fr; padding:24px 0; gap:27px 0}
+  .metrics {grid-auto-flow:row;grid-template-columns:1fr 1fr; padding:24px 0; gap:27px 0}
   .metric {text-align:left;--indent:40px;gap:4px;width:100%}
   .metric dt {font-size:clamp(10px,2.8vw,13px)}
   .metric dt > svg {display:block;width:32px}
@@ -176,6 +175,7 @@ main section > .max-w-7xl,footer > .max-w-7xl { max-width:calc(min(100% - 2 * va
   .metric:nth-child(even) dt > svg {left:4vw}
   .metric:nth-child(even):before {left:0}
   .metric:nth-child(odd):before {display:none}
+  .metric:last-child:nth-child(odd) {grid-column:1/-1;width:fit-content}
   .cap-grid {grid-template-columns:1fr; gap:20px}
   .cap-link h3 {font-size:19px;padding:19px}
   .home-block,.contact-band {padding-block:48px}

@@ -8,12 +8,13 @@ type Props = {
   children: ReactNode;
   catalogId?: string;
   topic: string;
+  requestQuote?: boolean;
   recipient: string;
   application?: boolean;
   draftUrl: string;
 };
 
-export function SubmissionForm({children,catalogId,topic,recipient,application=false,draftUrl}:Props) {
+export function SubmissionForm({children,catalogId,topic,recipient,requestQuote=false,application=false,draftUrl}:Props) {
   const [mails,showMails]=useState<PreviewMail[]>([]);
   const [busy,setBusy] = useState(false);
   const [receipt,setReceipt] = useState('');
@@ -21,7 +22,8 @@ export function SubmissionForm({children,catalogId,topic,recipient,application=f
   const [token,setToken] = useState(rehearsing?'test':'');
   const [cycle,reset] = useState(0);
   const [unavailable,setUnavailable] = useState(false);
-  const [kind,setKind] = useState(application ? 'application' : topic ? 'quote' : 'enquiry');
+  const [choice,setKind] = useState<'enquiry' | 'quote'>();
+  const kind = application ? 'application' : choice ?? (topic || requestQuote ? 'quote' : 'enquiry');
   const [details,setDetails] = useState({fullName:'',email:'',phone:'',message:''});
   const retry = useRef({data:'',id:''});
   const challenge = useRef<HTMLDivElement>(null);
@@ -111,7 +113,7 @@ export function SubmissionForm({children,catalogId,topic,recipient,application=f
   return <form className="ie-intake" onSubmit={send} aria-busy={busy}>
     <fieldset disabled={busy}>
       {!application && online && <div className="ie-kind" role="group" aria-label="Request type">
-        {['enquiry','quote'].map(k=><button key={k} type="button" aria-pressed={kind===k} onClick={()=>setKind(k)}>
+        {(['enquiry','quote'] as const).map(k=><button key={k} type="button" aria-pressed={kind===k} onClick={()=>setKind(k)}>
           {k==='quote'?'Request a quote':'General enquiry'}
         </button>)}
       </div>}
@@ -141,7 +143,7 @@ export function SubmissionForm({children,catalogId,topic,recipient,application=f
         {!rehearsing&&<p>Prefer email? <a href={'mailto:'+recipient}>{recipient}</a></p>}
       </> : <>
         <p>{application?'Attach your CV in your email app. ':''}Review and send the draft in your email app. Opening it doesn’t submit your {label}.</p>
-        <a className="action action-orange" href={draft.toString().replaceAll('+','%20')}>
+        <a className="action action-orange" href={draft.protocol + draft.pathname + draft.search.replaceAll('+','%20')}>
           <Mail size={18} aria-hidden="true"/>{application?'Apply by email':'Open email draft'}
         </a>
         <p>Or write directly to <a href={'mailto:'+recipient}>{recipient}</a>.</p>

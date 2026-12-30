@@ -185,7 +185,7 @@ export const AboutPage: React.FC = () => {
           <p className="text-slate-600 max-w-2xl mx-auto mb-8 text-base">{copy.Whether_planning_a_precommissioning_testing}</p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
-              to="/contact"
+              to="/contact?request=quote"
               className="px-6 py-3 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors shadow-xs"
             >{copy.Request_a_Technical_Quote}</Link>
             <Link

@@ -1,3 +1,4 @@
+import { projectQuote } from '../data/requests';
 import { EntryStatus } from '../components/EntryStatus';
 import { useSite } from '../data/site';
 import React from 'react';
@@ -13,7 +14,7 @@ export const ProjectsPage: React.FC = () => {
 
 
   const handleEnquireProject = (scopeTitle?: string) => {
-    const service = scopeTitle || 'Substation Testing & Commissioning';
+    const service = scopeTitle || projectQuote;
     navigate(`/contact?service=${encodeURIComponent(service)}`);
   };
 
@@ -39,7 +40,7 @@ export const ProjectsPage: React.FC = () => {
           <div className="pt-2 flex flex-wrap justify-center gap-4">
             <button
               type="button"
-              onClick={() => handleEnquireProject('Substation Testing & Commissioning')}
+              onClick={() => handleEnquireProject()}
               className="px-6 py-3 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer shadow-xs inline-flex items-center gap-2"
             >
               <span>{copy.Enquire_For_Your_Project}</span>

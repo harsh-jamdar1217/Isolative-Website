@@ -209,7 +209,7 @@ export const IndustriesPage: React.FC = () => {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#09645E] uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-teal-200 uppercase tracking-wider">
                 <Zap className="w-4 h-4 text-[#A5370C]" />
                 <span>{copy.Statutory_Testing_Commissioning_Experts}</span>
               </div>
@@ -218,11 +218,11 @@ export const IndustriesPage: React.FC = () => {
 
               <div className="pt-2 flex flex-wrap gap-4 text-xs sm:text-sm text-slate-300">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#09645E]" />
+                  <CheckCircle2 className="w-4 h-4 text-teal-200" />
                   <span>{copy.Prompt_OnSite_Mobilization_Across_India}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#09645E]" />
+                  <CheckCircle2 className="w-4 h-4 text-teal-200" />
                   <span>{copy.CEIG_Inspection_Assistance_amp_NABL}</span>
                 </div>
               </div>
@@ -230,7 +230,7 @@ export const IndustriesPage: React.FC = () => {
 
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3.5 justify-center">
               <Link
-                to="/contact"
+                to="/contact?request=quote"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors shadow-xs"
               >
                 <span>{copy.Request_Technical_Proposal}</span>

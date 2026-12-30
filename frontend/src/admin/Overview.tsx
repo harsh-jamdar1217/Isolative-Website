@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, CalendarDays, ChevronRight, Inbox, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, Building2, CalendarDays, ChevronRight, Inbox, RefreshCw } from 'lucide-react';
 import { message, request, type Staff } from './api';
 import { visibleSections, type Destination } from './sections';
 
@@ -26,6 +26,7 @@ export function Overview({ staff, open }: { staff: Staff; open: (destination: De
   const { work, content } = visibleSections(staff.access);
   const [queues, setQueues] = useState<Record<string, State<Summary[]>>>({});
   const [counts, setCounts] = useState<Record<string, State<Totals>>>({});
+  const [profile, setProfile] = useState<State<boolean>>();
   const [version, refresh] = useState(0);
   const { access, token } = staff;
   useEffect(() => {
@@ -33,6 +34,14 @@ export function Overview({ staff, open }: { staff: Staff; open: (destination: De
     const sections = visibleSections(access);
     setQueues({});
     setCounts({});
+    setProfile(undefined);
+    if (access.editor) {
+      request<{ id: string }[]>(token, 'company_profile?select=id&id=eq.main&limit=1').then(rows => {
+        if (active) setProfile({ data: rows.length > 0 });
+      }).catch(e => {
+        if (active) setProfile({ error: message(e) });
+      });
+    }
     for (const { key } of sections.work) {
       // The inbox RPC returns at most 26 rows. Never present that as a total.
       request<Summary[]>(token, 'rpc/staff_inbox?select=reference,subject,created_at', 'POST', {
@@ -55,7 +64,7 @@ export function Overview({ staff, open }: { staff: Staff; open: (destination: De
 
   const waiting = work.some(item => !queues[item.key]);
   const failed = work.some(item => queues[item.key]?.error);
-  const busy = waiting || content.some(item => !counts[item.key]);
+  const busy = waiting || (access.editor && !profile) || content.some(item => !counts[item.key]);
   const recent = work.flatMap(item =>
     (queues[item.key]?.data ?? []).map(row => ({ ...row, item }))
   ).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 5);
@@ -117,6 +126,15 @@ export function Overview({ staff, open }: { staff: Staff; open: (destination: De
         {content.length > 0 && (
           <section className="staff-box">
             <h2>{work.length ? 'Website content' : 'Publication status'}</h2>
+            <button className="summary-row" onClick={() => open({ key: 'company_profile' })}>
+              <span className="summary-icon"><Building2 size={18} /></span>
+              <span>
+                <strong>Company details</strong>
+                <small>{!profile ? 'Loading…' : profile.error ? 'Status unavailable' :
+                  profile.data ? 'Profile saved' : 'Review and save the default details'}</small>
+              </span>
+              <ChevronRight size={16} />
+            </button>
             {content.map(item => <CollectionRow key={item.key} item={item} state={counts[item.key]} open={open} />)}
           </section>
         )}

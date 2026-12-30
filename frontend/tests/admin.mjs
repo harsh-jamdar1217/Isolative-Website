@@ -291,6 +291,7 @@ try {
   const summary = page.locator('.summary-counts');
   await summary.getByRole('button', { name: /Enquiries.*1/ }).waitFor();
   await page.getByText('IE-ENQ-TEST000').waitFor();
+  await page.getByText('Review and save the default details').waitFor();
   await checkLayout('overview');
   await page.setViewportSize({ width: 390, height: 844 });
   await btn('Open navigation').click();
@@ -343,6 +344,11 @@ try {
   await field('Service image').selectOption({ index: 1 });
   await field('Image description').fill('Field engineer');
   await field('Published on the website').check();
+  await field('Image description').fill('Coming soon');
+  await btn('Save changes').click();
+  await page.getByText('Replace “Coming soon” before publishing.').waitFor();
+  assert.equal(tables.services[0].published, false);
+  await field('Image description').fill('Field engineer');
   await checkLayout('service-editor');
   await btn('Save changes').click();
   await page.getByText('Listing published.').waitFor();
@@ -410,6 +416,11 @@ try {
   await btn('Projects').click();
   await page.getByText(PROJECTS_LIST[0].projectName, { exact: true }).click();
   await field('Project name').fill('Published test project');
+  await field('Scope of work').fill('Details will be updated soon.');
+  await field('Published on the website').check();
+  await btn('Save entry').click();
+  await page.getByText('Replace “will be updated soon” before publishing.').waitFor();
+  await field('Scope of work').fill('Insulation testing');
   await btn('Browse uploads').click();
   await btn('Choose uploaded image 1').click();
   await field('Image description').fill('Commissioning engineer on site');
@@ -453,6 +464,7 @@ try {
   await page.getByText('Changes saved.').waitFor();
   await btn('Overview').click();
   await page.getByText('IE-Q-TEST000').waitFor({ state: 'hidden' });
+  await page.getByText('Profile saved').waitFor();
   await page.getByText('IE-APP-TEST000').waitFor();
   failedInbox = true;
   await btn('Refresh').click();
@@ -472,6 +484,7 @@ try {
   assert.equal(await btn('Enquiries').count(), 0);
   assert.equal(await btn('Services').count(), 0);
   assert.equal(await btn('Website library').count(), 0);
+  assert.equal(await page.getByText('Profile saved').count(), 0);
   await page.getByText('IE-APP-TEST000').waitFor();
   assert.equal(await summary.locator('button').count(), 1);
   const originalLength = records.length;
@@ -495,6 +508,8 @@ try {
     img.scrollIntoView();
     return img.decode();
   });
+  await page.locator('.metric dd').nth(3).waitFor();
+  assert.deepEqual(await page.locator('.metric dd').allTextContents(), ['1', '1', '1', '1']);
   await page.goto('/services/' + SERVICES_LIST[0].id);
   await page.getByAltText('Field engineer', { exact: true }).first().evaluate((img) => img.decode());
   await page.goto('/equipment');

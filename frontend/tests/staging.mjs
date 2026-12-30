@@ -17,7 +17,7 @@ try {
     if (url.hostname === '127.0.0.1') return route.continue();
     if (
       url.hostname.endsWith('.supabase.co') && url.pathname.startsWith('/rest/v1/') && request.method() === 'GET'
-    ) return route.continue();
+    ) return route.fulfill({ json: [], headers: {'access-control-allow-origin': '*'} });
     errors.push(url.origin);
     return route.abort();
   });
@@ -39,13 +39,36 @@ try {
   }
   await page.goto('/contact');
   await page.getByText('Test session', { exact: true }).waitFor();
+  const selector = page.locator('#enquiry-service');
+  await selector.selectOption({index:1});
+  await button('Send quote request').waitFor();
+  await button('General enquiry').click();
+  await selector.selectOption({index:2});
+  await button('Send enquiry').waitFor();
+  await selector.selectOption('');
   await run('ENQ');
+  await page.goto('/projects');
+  await button('Enquire For Your Project').click();
+  assert.equal(await selector.inputValue(), 'Substation Testing & Commissioning');
+  await run('Q');
+  await page.goto('/');
+  await page.locator('.quote-link').click();
+  await button('Send quote request').waitFor();
   await page.goto('/services/transformer-tan-delta');
   await page.locator('.service-layout .action').click();
   await run('Q');
   await page.goto('/careers');
   await page.locator('#careers article button').first().click();
   await run('APP');
+  await page.goto('/?catalog=published&keep=1#start');
+  await page.getByText(/Published catalog/).waitFor();
+  assert.equal(new URL(page.url()).search, '?keep=1');
+  assert.equal(new URL(page.url()).hash, '#start');
+  await page.goto('/services');
+  await page.getByText(/No services are currently listed/).waitFor();
+  await button('View samples').click();
+  await page.getByText(/Sample catalog/).waitFor();
+  await page.locator('#services article').first().waitFor();
   await page.goto('/admin');
   assert.ok(await button('Sign in').isEnabled());
   await page.getByRole('link', { name: 'Forgot password?' }).click();

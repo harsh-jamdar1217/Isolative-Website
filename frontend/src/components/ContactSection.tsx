@@ -1,3 +1,4 @@
+import { projectQuote } from '../data/requests';
 import { CatalogStatus } from './CatalogStatus';
 import { cloud, services, useCatalog } from '../data/catalog';
 import { SubmissionForm } from './SubmissionForm';
@@ -16,8 +17,10 @@ export const ContactSection: React.FC = () => {
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [params] = useSearchParams();
+  const requestQuote = params.get('request') === 'quote';
   const requested = params.get('service') || params.get('industry') || '';
   const catalogMatch = requested.length <= 200 && (
+    requested === projectQuote ||
     EQUIPMENT_LIST.some(item => item.name === requested) ||
     INDUSTRIES_LIST.some(item => item.name === requested) ||
     PROJECTS_LIST.some(item => 'Project Testing: ' + item.projectName === requested) ||
@@ -28,9 +31,11 @@ export const ContactSection: React.FC = () => {
   const options = [...SERVICES_LIST.map(row => row.title), catalogMatch, multipleServices, otherService, ''];
   const serviceRequired = selection?.query === requested && options.includes(selection.value)
     ? selection.value : matchedService;
-  const subject = serviceRequired ? 'Quotation request - ' + serviceRequired : 'Electrical service enquiry';
-  const draft = 'Hello,\r\n\r\nPlease provide a quotation for ' + (serviceRequired || 'the following work') +
-    '.\r\n\r\nSite location: \r\nEquipment and voltage rating: \r\nPreferred dates: \r\nContact number: ';
+  const subject = serviceRequired ? 'Quotation request - ' + serviceRequired : requestQuote ? 'Quotation request' : 'Electrical service enquiry';
+  const draft = 'Hello,\r\n\r\n' + (serviceRequired || requestQuote
+    ? 'Please provide a quotation for ' + (serviceRequired || 'the following work') + '.'
+    : 'I have a question about your electrical services.') +
+    '\r\n\r\nSite location: \r\nEquipment and voltage rating: \r\nPreferred dates: \r\nContact number: ';
   const emailLink = 'mailto:' + SITE_CONFIG.contact.emailPrimary + '?subject=' +
     encodeURIComponent(subject) + '&body=' + encodeURIComponent(draft);
 
@@ -195,9 +200,9 @@ export const ContactSection: React.FC = () => {
               <p className="text-sm text-slate-600 mt-2">Choose a service or leave it open for a general enquiry.</p>
             </div>
             <CatalogStatus status={status} label="services" retry={services.refresh} />
-            {status !== 'loading' && <SubmissionForm key={requested}
+            {status !== 'loading' && <SubmissionForm key={JSON.stringify([requested, requestQuote])}
               catalogId={SERVICES_LIST.find(item=>item.title===serviceRequired)?.id}
-              topic={serviceRequired} recipient={SITE_CONFIG.contact.emailPrimary} draftUrl={emailLink}>
+              topic={serviceRequired} requestQuote={requestQuote} recipient={SITE_CONFIG.contact.emailPrimary} draftUrl={emailLink}>
                   <label
                     htmlFor="enquiry-service"
                     className="block text-xs font-semibold text-slate-700 mb-1.5"

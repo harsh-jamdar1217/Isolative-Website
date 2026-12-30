@@ -1,3 +1,4 @@
+import { publicationError } from '../data/publication.js';
 import { usePublicationFilter } from './PublicationFilter';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ArrowLeft, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
@@ -112,7 +113,7 @@ function EntryForm({ row, token, finish }: { row: Entry; token: string; finish: 
         ? Number(v)
         : v;
     }
-    void commit({
+    const entry = {
       kind,
       id: get('id'),
       title: get('title'),
@@ -121,7 +122,10 @@ function EntryForm({ row, token, finish }: { row: Entry; token: string; finish: 
       image_path: image,
       image_alt: image ? get('image_alt') : '',
       data,
-    });
+    };
+    const issue = entry.published && publicationError(entry);
+    if (issue) return fail(issue);
+    void commit(entry);
   }
   return (
     <form className='staff-box staff-editor' onSubmit={submit}>

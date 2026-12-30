@@ -42,7 +42,7 @@ export function Header() {
       <nav className="primary-nav" aria-label={copy.Primary_Navigation}>
         {NAV_ITEMS.map(({path, label}) => <NavLink to={path} end={path !== '/services'} key={path}>{label}</NavLink>)}
       </nav>
-      <Link to="/contact" className="action action-orange quote-link">{copy.Get_a_Quote}<ArrowUpRight size={18}/></Link>
+      <Link to="/contact?request=quote" className="action action-orange quote-link">{copy.Get_a_Quote}<ArrowUpRight size={18}/></Link>
       <button ref={toggle} id="menu-toggle" type="button" aria-expanded={open} aria-controls="mobile-navigation"
         aria-label={open ? copy.closeNavigation : copy.openNavigation} onClick={() => setOpen(!open)}>
         {open ? <X/> : <Menu/>}

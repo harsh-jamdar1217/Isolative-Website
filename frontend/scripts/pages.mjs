@@ -1,3 +1,4 @@
+import { checkPublication, readPublicCatalog } from './catalog.mjs';
 import { pageSchema } from '../src/data/metadata.js';
 import { readFile, writeFile, mkdir, copyFile, readdir } from 'node:fs/promises';
 import { loadEnv } from 'vite';
@@ -16,18 +17,15 @@ const headingFont=assets.find(name=>name.startsWith('plus-jakarta-sans-latin-wgh
 // Only generate share metadata from the same public catalog the visitor sees.
 let catalog = SERVICES_LIST;
 const catalogOrigin = env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '');
+const release = process.argv.includes('--release');
+let company = SITE_CONFIG.companyName;
 if (catalogOrigin) {
-  if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(catalogOrigin)) throw new Error('Invalid Supabase origin');
-  const endpoint = new URL('/rest/v1/services', catalogOrigin);
-  endpoint.search = 'select=id,title,short_description,published&published=eq.true&order=display_order.asc,id.asc';
-  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
-  if (!key?.startsWith('sb_publishable_')) throw new Error('A Supabase publishable key is required');
-  const response = await fetch(endpoint, {
-    headers: {apikey: key}, redirect: 'error', signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) throw new Error('Unable to read the public service catalog (' + response.status + ')');
-  const rows = await response.json();
-  catalog = rows.filter(row => row.published === true).map(row => ({...row, shortDescription: row.short_description}));
+  const result = await readPublicCatalog(env, { inspect: release });
+  if (release) checkPublication(result);
+  company = result.profile?.company ?? company;
+  catalog = result.catalog;
+} else if (release) {
+  console.warn('Static release uses bundled content. Confirm approval of all records before deployment.');
 }
 for (const {id, title, shortDescription} of catalog) {
   if (!/^[a-z0-9-]{1,100}$/.test(id)) throw new Error('Invalid service slug');
@@ -52,7 +50,7 @@ for (const [path, {title: name, description: summary}] of Object.entries(pages))
     .replaceAll('content="/share.jpg"', 'content="' + origin + '/share.jpg"');
   if (hidden || !origin) html = html.replace('index, follow', 'noindex, nofollow');
   else urls.push(canonical);
-  const schema=hidden||!origin?'':JSON.stringify(pageSchema(origin,path,name,summary,SITE_CONFIG.companyName)).replaceAll('<','\\u003c');
+  const schema=hidden||!origin?'':JSON.stringify(pageSchema(origin,path,name,summary,company)).replaceAll('<','\\u003c');
   html=html.replace(/<script type="application\/ld\+json" id="page-schema">.*?<\/script>/,
     ()=>path==='/admin'?'':'<script type="application/ld+json" id="page-schema">'+(schema||'{}')+'</script>');
   if(headingFont)html=html.replace('</head>', '<link rel="preload" as="font" href="/assets/'+headingFont+'" type="font/woff2" crossorigin /></head>');

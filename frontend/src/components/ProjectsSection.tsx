@@ -254,7 +254,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   {sortedProjects.length} {sortedProjects.length === 1 ? 'Project' : 'Projects'}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">{copy.Showing} {sortedProjects.length} {copy.verified}{' '}
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">{copy.Showing} {sortedProjects.length}{' '}
                 {activeTab === 'all' ? 'electrical' : currentCategoryIntro.tabLabel.toLowerCase()}{' '}{copy.assignments}</p>
             </div>
 
@@ -534,19 +534,16 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   </span>
                 </div>
 
-                {/* Client / Associated Contractor */}
-                <div className="sm:col-span-2 pt-2 border-t border-slate-200/70">
+                {(selectedProject.client || selectedProject.associatedCompany) && <div className="sm:col-span-2 pt-2 border-t border-slate-200/70">
                   <span className="text-slate-500 block text-[11px] font-medium">{copy.Client_Associated_Contractor}</span>
                   <span className="text-sm font-semibold text-[#0F172A]">
                     {selectedProject.client ? (
                       <span>{copy.Client} {selectedProject.client}</span>
-                    ) : selectedProject.associatedCompany ? (
-                      <span>{copy.Associated_Firm} {selectedProject.associatedCompany}</span>
                     ) : (
-                      <span className="text-slate-600 font-normal">{copy.Details_will_be_updated_soon}</span>
+                      <span>{copy.Associated_Firm} {selectedProject.associatedCompany}</span>
                     )}
                   </span>
-                </div>
+                </div>}
               </div>
 
               {/* Scope of Work */}

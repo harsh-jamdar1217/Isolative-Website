@@ -1,3 +1,4 @@
+import { publicationError } from '../data/publication.js';
 import { usePublicationFilter } from './PublicationFilter';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
@@ -145,6 +146,10 @@ function Editor({ token, table, row, finish }: { row: Row; finish: (result?: str
         }
       }
     }
+    if (company || body.published) {
+      const issue = publicationError(body);
+      if (issue) return fail(issue);
+    }
     void commit(body);
   }
   return (
@@ -161,6 +166,7 @@ function Editor({ token, table, row, finish }: { row: Row; finish: (result?: str
           ? (service ? 'New service' : 'New job opening')
           : name(row)}
       </h2>
+      {company && creating && <p className="staff-note">These are the default details. Confirm the phone numbers, WhatsApp, email addresses and links before saving.</p>}
       {company && <p>Changes appear on the public site. Mail delivery settings are managed separately.</p>}
       <fieldset disabled={busy || confirm}>
         {!company && (
