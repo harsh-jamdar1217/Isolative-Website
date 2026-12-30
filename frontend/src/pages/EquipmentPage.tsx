@@ -1,3 +1,4 @@
+import { CatalogDirectory, useDirectory } from '../components/CatalogDirectory';
 import { EntryStatus } from '../components/EntryStatus';
 import { useSite } from '../data/site';
 import { Modal } from '../components/Modal';
@@ -11,7 +12,6 @@ import {
   X,
   FileCheck2,
   Wrench,
-  Search,
   ArrowRight,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
@@ -21,29 +21,20 @@ import { EquipmentItem } from '../data/companyData';
 export const EquipmentPage: React.FC = () => {
   const { EQUIPMENT_LIST, categories, PAGE_TEXT: { EquipmentPage: copy }, PAGE_IMAGES: { equipmentHeroSubstation } } = useSite();
   const navigate = useNavigate();
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const directory = useDirectory(categories.map(category => {
+    const items = EQUIPMENT_LIST.filter(item => item.group === category.id);
+    return { ...category, count: items.length, image: items[0]?.imageUrl };
+  }));
   const [selection, setActiveModalItem] = useState<EquipmentItem | null>(null);
   const activeModalItem = EQUIPMENT_LIST.find(row => row.id === selection?.id);
 
 
-  // Filter categories
-
-
-  const filteredEquipment = EQUIPMENT_LIST.filter((item) => {
-    // Search query match
-    const matchesSearch =
-      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (item.fullForm && item.fullForm.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      item.manufacturer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.shortPurpose.toLowerCase().includes(searchQuery.toLowerCase());
-
-    if (!matchesSearch) return false;
-
-    if (selectedCategory === 'all') return true;
-    return item.group === selectedCategory;
-  });
+  const query = directory.query.trim().toLowerCase();
+  const filteredEquipment = EQUIPMENT_LIST.filter(item =>
+    (!directory.current || item.group === directory.current.id) &&
+    [item.name, item.fullForm, item.manufacturer, item.category, item.shortPurpose, ...item.supportedTests]
+      .some(text => text?.toLowerCase().includes(query))
+  );
 
   const handleEnquire = (equipmentName: string) => {
     setActiveModalItem(null);
@@ -61,58 +52,10 @@ export const EquipmentPage: React.FC = () => {
         backgroundImage={equipmentHeroSubstation}
       />
 
-      {/* 2. Calibration & Technical Assurance Strip */}
-      {/* 3. Main Equipment Catalog Section */}
-      {EQUIPMENT_LIST.length?<section className="catalog-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section Heading & Category Filter Controls */}
-          <div className="catalog-head">
-            <div>
-              <h2>Equipment directory</h2>
-            </div>
-            {/* Quick Search Input */}
-            <div className="w-full md:w-72 relative">
-              <Search className="w-4 h-4 text-slate-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                aria-label={copy.Search_equipment_or_brand} placeholder={copy.Search_equipment_or_brand}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-16 py-3 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#EA5B25] focus:ring-1 focus:ring-[#EA5B25] transition-all"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600 text-xs"
-                >{copy.Clear}</button>
-              )}
-            </div>
-          </div>
-
-          {/* Category Filter Pills (Functional Buttons) */}
-          <div className="catalog-tabs mb-8">
-            {categories.map((cat) => {
-              const isActive = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id} aria-pressed={isActive}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-[#234075] text-white shadow-xs font-semibold'
-                      : 'bg-white text-slate-600 hover:text-[#234075] hover:bg-slate-100 border border-slate-200'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Responsive Equipment Cards Grid (3 Columns on Desktop, 2 on Tablet, 1 on Mobile) */}
-          {filteredEquipment.length > 0 ? (
+      {EQUIPMENT_LIST.length ? <section className="catalog-section">
+        <div className="wrap">
+          <CatalogDirectory directory={directory} kind="equipment" count={filteredEquipment.length}
+            placeholder={copy.Search_equipment_or_brand}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {filteredEquipment.map((equipment) => (
                 <article
@@ -213,19 +156,7 @@ export const EquipmentPage: React.FC = () => {
                 </article>
               ))}
             </div>
-          ) : (
-            <div className="bg-white rounded-xl p-12 text-center border border-slate-200">
-              <p className="text-slate-600 text-sm">{copy.No_equipment_matched_your_search}{searchQuery}{copy.rdquo}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedCategory('all');
-                }}
-                className="mt-3 text-xs font-semibold text-[#A5370C] hover:underline"
-              >{copy.Reset_Filters}</button>
-            </div>
-          )}
+          </CatalogDirectory>
         </div>
       </section>:<EntryStatus section="equipment"/>}
 

@@ -21,7 +21,7 @@ function list(row: Row, name: string): string[] {
 
 function service(row: Row): ServiceItem {
   const category = field(row, 'category') as ServiceCategoryKey;
-  if (!['transformer', 'protection', 'switchgear', 'advanced', 'solar'].includes(category))
+  if (!['transformer', 'protection', 'switchgear', 'motors', 'generators', 'cables', 'oil', 'advanced', 'solar'].includes(category))
     throw new Error('Invalid category');
   const image = field(row, 'image_url');
   return {

@@ -1886,7 +1886,7 @@
       "number": "01",
       "title": "Transformer Tan Delta / Dissipation Factor Testing",
       "category": "transformer",
-      "categoryLabel": "Transformer Testing",
+      "categoryLabel": "Power transformers",
       "iconName": "Waveform",
       "shortDescription": "Evaluates dielectric aging, moisture ingress, and bushing insulation health to prevent catastrophic power transformer breakdown.",
       "importance": "Identifies insulation contamination and degradation before dielectric failure occurs.",
@@ -1905,14 +1905,14 @@
       "number": "02",
       "title": "Transformer Winding Resistance Measurement",
       "category": "transformer",
-      "categoryLabel": "Transformer Testing",
+      "categoryLabel": "Power transformers",
       "iconName": "WindingResistance",
       "shortDescription": "Measures DC resistance across all windings and tap positions to detect loose connections, broken strands, and tap changer defects.",
       "importance": "Detects internal winding damage, loose joints, and OLTC contact wear.",
       "detailedOverview": "High-precision four-wire DC resistance measurement across all phases and tap changer positions to detect winding asymmetry and contact degradation.",
       "keyActivities": [
         "Precision micro-ohm resistance measurement per phase",
-        "On-Load Tap Changer (OLTC) dynamic transition checks",
+        "Dynamic winding resistance measurement / OLTC scan test",
         "Temperature-corrected resistance calculations",
         "Verification of winding balance and delta/star symmetry"
       ],
@@ -1924,14 +1924,14 @@
       "number": "03",
       "title": "Transformer Insulation Resistance (IR) and PI Testing",
       "category": "transformer",
-      "categoryLabel": "Transformer Testing",
+      "categoryLabel": "Power transformers",
       "iconName": "Insulation",
       "shortDescription": "Assesses bulk insulation dryness and dielectric condition under high DC voltage before energizing power and distribution transformers.",
       "importance": "Confirms insulation dryness and safety prior to applying system voltage.",
       "detailedOverview": "High-voltage DC insulation resistance testing at 5 kV and 10 kV levels, calculating Polarization Index (PI) and Dielectric Absorption Ratio (DAR) over timed intervals.",
       "keyActivities": [
         "High-voltage DC Insulation Resistance (IR) measurement",
-        "Polarization Index (PI) and DAR calculation (10 min / 1 min)",
+        "Polarisation index (PI) and dielectric absorption ratio (DAR)",
         "HV to LV, HV to Earth, and LV to Earth isolation checks",
         "Pre-energization safety and moisture screening"
       ],
@@ -1943,7 +1943,7 @@
       "number": "04",
       "title": "Transformer Turns Ratio (TTR) Testing",
       "category": "transformer",
-      "categoryLabel": "Transformer Testing",
+      "categoryLabel": "Power transformers",
       "iconName": "TurnsRatio",
       "shortDescription": "Verifies the exact turns ratio and phase displacement across every tap position to confirm proper voltage conversion and winding geometry.",
       "importance": "Verifies turns ratio accuracy, tap changer stepping, and vector group alignment.",
@@ -1961,17 +1961,24 @@
       "id": "transformer-oil-testing",
       "number": "05",
       "title": "Transformer Oil Electrical & Diagnostic Testing",
-      "category": "transformer",
-      "categoryLabel": "Transformer Testing",
+      "category": "oil",
+      "categoryLabel": "Transformer oil",
       "iconName": "OilTesting",
-      "shortDescription": "Evaluates dielectric breakdown voltage (BDV), moisture content, and chemical properties of transformer insulating oil to ensure cooling and insulation health.",
+      "shortDescription": "Assess oil condition using gas analysis, breakdown voltage and moisture measurements.",
       "importance": "Ensures insulating fluid maintains required dielectric strength and thermal cooling.",
       "detailedOverview": "Comprehensive diagnostic testing on transformer mineral insulating oil samples to identify moisture contamination, thermal breakdown, and dielectric degradation.",
       "keyActivities": [
-        "Dielectric Breakdown Voltage (BDV) testing to IS/IEC standards",
-        "Moisture content (PPM) and water titration assessment",
-        "Dielectric Dissipation Factor (Tan Delta) of oil",
-        "Interfacial tension and neutralization acidity value checks"
+        "Visual analysis",
+        "Dissolved gas analysis (DGA)",
+        "Dielectric breakdown voltage (BDV)",
+        "Water content",
+        "Tan delta / dielectric dissipation factor",
+        "Interfacial tension",
+        "Neutralisation value",
+        "Flash point",
+        "Sediment and sludge",
+        "Fire point",
+        "Kinematic viscosity"
       ],
       "imageUrl": "",
       "imageAlt": ""
@@ -1981,12 +1988,16 @@
       "number": "06",
       "title": "Transformer Testing and Commissioning",
       "category": "transformer",
-      "categoryLabel": "Transformer Testing",
+      "categoryLabel": "Power transformers",
       "iconName": "Transformer",
       "shortDescription": "Comprehensive pre-commissioning verification, magnetic balance, vector group, and auxiliary protection checks for safe substation transformer energization.",
       "importance": "Validates complete transformer readiness for safe synchronization with the grid.",
       "detailedOverview": "End-to-end site testing and commissioning protocols for utility and plant transformers, coordinating mechanical protection, auxiliary alarms, and electrical diagnostics.",
       "keyActivities": [
+        "Short circuit impedance test",
+        "Frequency response of stray losses (FRSL)",
+        "Neutral floating test",
+        "Magnetic balance and magnetisation current test",
         "Magnetic balance and excitation current checks",
         "Buchholz, PRV, OTI, and WTI alarm/trip contact checks",
         "Neutral grounding and earth continuity verification",
@@ -1996,87 +2007,11 @@
       "imageAlt": ""
     },
     {
-      "id": "ct-ratio-polarity",
-      "number": "07",
-      "title": "CT Ratio and Polarity Testing",
-      "category": "protection",
-      "categoryLabel": "CT, PT & Protection Relay Testing",
-      "iconName": "CurrentTransformer",
-      "shortDescription": "Verifies current transformation ratio accuracy and terminal polarity alignment to ensure protection relays and meters receive true current signals.",
-      "importance": "Prevents relay maloperation and ensures billing/metering precision.",
-      "detailedOverview": "Primary current injection and secondary measurement to confirm ratio accuracy, phase angle error, and terminal polarity (P1-P2 / S1-S2) for metering and protection cores.",
-      "keyActivities": [
-        "Primary current injection ratio testing across all cores",
-        "Flicker and electrical polarity verification",
-        "Phase displacement check for directional protection",
-        "Verification of secondary circuit grounding"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
-      "id": "ct-excitation-knee-point",
-      "number": "08",
-      "title": "CT Excitation / Knee Point Testing",
-      "category": "protection",
-      "categoryLabel": "CT, PT & Protection Relay Testing",
-      "iconName": "Waveform",
-      "shortDescription": "Measures knee-point voltage and magnetising current to assess the risk of current transformer saturation during faults.",
-      "importance": "Helps identify current transformer characteristics that may affect relay operation during faults.",
-      "detailedOverview": "Secondary excitation voltage curve plotting to calculate knee-point voltage (Vk) and excitation current (Ie) conforming to Class PS / 5P / 10P protection criteria.",
-      "keyActivities": [
-        "Excitation voltage vs current curve plotting",
-        "Knee-point voltage (Vk) calculation per IEC/IS standards",
-        "Magnetizing current verification at specified voltage",
-        "Confirmation of core adequacy for differential protection"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
-      "id": "ct-winding-resistance",
-      "number": "09",
-      "title": "CT Winding Resistance Testing",
-      "category": "protection",
-      "categoryLabel": "CT, PT & Protection Relay Testing",
-      "iconName": "WindingResistance",
-      "shortDescription": "Measures secondary winding resistance and circuit burden to confirm internal coil health, calculate thermal limits, and verify loop impedance.",
-      "importance": "Validates secondary winding integrity and total loop burden impedance.",
-      "detailedOverview": "Precision DC resistance measurement on all CT secondary taps and connected wiring loops, ensuring resistance is within design limits for high-speed protection stability.",
-      "keyActivities": [
-        "Four-wire DC resistance measurement per secondary tap",
-        "Total connected secondary loop burden evaluation",
-        "Comparison across identical phases and cores",
-        "Tightness check of all intermediate terminal connections"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
-      "id": "ct-analyzer-testing",
-      "number": "10",
-      "title": "CT Analyzer Testing",
-      "category": "protection",
-      "categoryLabel": "CT, PT & Protection Relay Testing",
-      "iconName": "CTAnalyzer",
-      "shortDescription": "Performs rapid automated assessment of current transformers including ratio error, phase displacement, excitation curves, and secondary burden calculation.",
-      "importance": "Delivers automated high-accuracy multi-core characterization in minutes.",
-      "detailedOverview": "Advanced testing using OMICRON CT Analyzer instruments, delivering complete parameter determination (ratio, phase, excitation, resistance, ALF, and burden) in a single setup.",
-      "keyActivities": [
-        "Automated ratio error and phase displacement measurement",
-        "Knee point calculation and excitation curve generation",
-        "Accuracy Limit Factor (ALF) and FS verification",
-        "Immediate export of standardized compliance reports"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
       "id": "protection-relay-testing",
       "number": "11",
       "title": "Protection Relay Testing",
       "category": "protection",
-      "categoryLabel": "CT, PT & Protection Relay Testing",
+      "categoryLabel": "Protection relays",
       "iconName": "Relay",
       "shortDescription": "Validates numerical, static, and electromechanical relays using precision secondary injection to ensure dependable fault detection, trip timing, and breaker coordination.",
       "importance": "Checks relay operating times against the protection settings for the installation.",
@@ -2085,7 +2020,10 @@
         "Current and voltage secondary injection calibration",
         "Pickup, drop-off, and operating time characteristic verification",
         "Tripping matrix and output contact functional checks",
-        "Coordination curve validation against system studies"
+        "Coordination curve validation against system studies",
+        "Feeder and line protection",
+        "Motor and generator protection",
+        "Transformer and busbar protection"
       ],
       "imageUrl": "",
       "imageAlt": ""
@@ -2095,7 +2033,7 @@
       "number": "12",
       "title": "Differential, REF, SEF & Overcurrent Relay Testing",
       "category": "protection",
-      "categoryLabel": "CT, PT & Protection Relay Testing",
+      "categoryLabel": "Protection relays",
       "iconName": "ShieldCheck",
       "shortDescription": "Verifies specialized transformer differential, restricted earth fault (REF), sensitive earth fault (SEF), and overcurrent protection schemes for selective fault isolation.",
       "importance": "Protects multi-crore transformers from internal faults while remaining stable on through-faults.",
@@ -2110,112 +2048,18 @@
       "imageAlt": ""
     },
     {
-      "id": "circuit-breaker-timing",
-      "number": "13",
-      "title": "Circuit Breaker Timing and Travel Analysis",
-      "category": "switchgear",
-      "categoryLabel": "Circuit Breaker & Switchgear Testing",
-      "iconName": "Timing",
-      "shortDescription": "Measures closing, opening, and pole discrepancy timings along with contact velocity to ensure safe, rapid arc quenching during electrical interruptions.",
-      "importance": "Confirms rapid, synchronized contact separation to quench destructive electrical arcs.",
-      "detailedOverview": "Mechanical dynamic analysis of vacuum, SF6, and air circuit breakers, measuring Close (C), Open (O), and Close-Open (CO) timing, contact bounce, and travel velocity.",
-      "keyActivities": [
-        "Close, Open, and Close-Open timing interval measurements",
-        "Three-phase pole discrepancy and simultaneity analysis",
-        "Contact velocity, stroke, and damping curve recording",
-        "Trip and close coil current signature capture"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
-      "id": "contact-resistance-measurement",
-      "number": "14",
-      "title": "Contact Resistance Measurement",
-      "category": "switchgear",
-      "categoryLabel": "Circuit Breaker & Switchgear Testing",
-      "iconName": "ContactResistance",
-      "shortDescription": "Measures micro-ohm resistance across main breaker contacts under 100A+ DC current to detect contact erosion, misalignment, or overheating hazards.",
-      "importance": "Prevents severe terminal overheating and contact burning under continuous load.",
-      "detailedOverview": "Static Contact Resistance Measurement (CRM) using 100 A DC injection across circuit breaker poles, isolator blades, and busbar joints to verify low-resistance current paths.",
-      "keyActivities": [
-        "High-current 100A DC micro-ohm resistance measurement",
-        "Verification across all breaker poles against factory limits",
-        "Isolator blade and earth switch contact resistance checks",
-        "Early detection of contact erosion, oxidation, and misalignment"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
-      "id": "hipot-testing",
-      "number": "15",
-      "title": "High-Voltage / Hi-Pot Testing",
-      "category": "switchgear",
-      "categoryLabel": "Circuit Breaker & Switchgear Testing",
-      "iconName": "HiPot",
-      "shortDescription": "Applies elevated AC or DC test voltage to switchgear panels, busbars, and cables to verify dielectric withstand strength and insulation safety margins.",
-      "importance": "Proves insulation withstand capability before energizing high-voltage circuits.",
-      "detailedOverview": "Controlled over-voltage withstand testing on medium and high-voltage apparatus, monitoring leakage current to verify vacuum bottle integrity and panel dielectric clearance.",
-      "keyActivities": [
-        "High-voltage AC/DC withstand dielectric testing",
-        "Vacuum interrupter integrity checks (VIDAR / Hi-Pot)",
-        "HT cable withstand and leakage current monitoring",
-        "Phase-to-phase and phase-to-earth dielectric verification"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
-      "id": "switchgear-insulation-resistance",
-      "number": "16",
-      "title": "Switchgear Insulation Resistance Testing",
-      "category": "switchgear",
-      "categoryLabel": "Circuit Breaker & Switchgear Testing",
-      "iconName": "Insulation",
-      "shortDescription": "Tests phase-to-phase and phase-to-earth insulation resistance across switchgear panels, bus ducts, and vacuum interrupters before connecting power sources.",
-      "importance": "Confirms switchgear panels are free from moisture, foreign objects, and insulation breakdowns.",
-      "detailedOverview": "Systematic 2.5 kV and 5 kV DC insulation resistance testing across all switchgear busbars, disconnectors, instrument transformers, and auxiliary power circuits.",
-      "keyActivities": [
-        "Busbar phase-to-phase and phase-to-ground IR testing",
-        "Breaker open contact pole insulation verification",
-        "Auxiliary control wiring and space heater IR checks",
-        "Pre-energization safety sign-off"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
-      "id": "switchgear-testing-commissioning",
-      "number": "17",
-      "title": "Switchgear Testing and Commissioning",
-      "category": "switchgear",
-      "categoryLabel": "Circuit Breaker & Switchgear Testing",
-      "iconName": "CircuitBreaker",
-      "shortDescription": "Verifies mechanical interlocks, breaker racking, auxiliary control circuits, and protection schemes for indoor and outdoor medium-voltage switchgear boards.",
-      "importance": "Validates smooth mechanical operation, electrical interlocks, and protection trip loops.",
-      "detailedOverview": "Complete site commissioning protocols for 11 kV, 22 kV, 33 kV, and 66 kV indoor/outdoor switchgear boards, testing bus transfer schemes, spring charging, and interlocks.",
-      "keyActivities": [
-        "Mechanical and electrical interlock testing (Castle key / electrical)",
-        "Breaker service, test, and disconnect racking checks",
-        "CT/PT secondary loop polarity and injection through switchgear",
-        "Primary and secondary injection commissioning protocols"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
       "id": "sfra-dfra-testing",
       "number": "18",
       "title": "SFRA / DFRA Testing",
-      "category": "advanced",
-      "categoryLabel": "Advanced Testing Services",
+      "category": "transformer",
+      "categoryLabel": "Power transformers",
       "iconName": "Frequency",
       "shortDescription": "Sweep Frequency Response Analysis detects internal mechanical winding deformation, core displacement, or clamping looseness without opening the transformer tank.",
       "importance": "Detects winding movement and core deformation caused by short-circuit faults or transportation.",
       "detailedOverview": "Non-intrusive frequency signature diagnostics using Megger FRAX 99, comparing transfer functions across sub-bands to identify winding axial shifts, radial buckling, and core faults.",
       "keyActivities": [
         "Sweep Frequency Response Analysis (SFRA) signature capture",
+        "Dynamic Frequency Response Analysis (DFRA)",
         "Comparison against factory baseline and sister phases",
         "Post-transportation and post-fault mechanical integrity checks",
         "Assessment of clamping structure and core grounding integrity"
@@ -2227,8 +2071,8 @@
       "id": "three-phase-relay-testing",
       "number": "19",
       "title": "Three-Phase Relay Testing",
-      "category": "advanced",
-      "categoryLabel": "Advanced Testing Services",
+      "category": "protection",
+      "categoryLabel": "Protection relays",
       "iconName": "Relay",
       "shortDescription": "Employs advanced OMICRON 3-phase injection test kits to evaluate complex directional, distance, power swing, and feeder protection schemes with high precision.",
       "importance": "Simulates realistic multi-phase network faults to test complex numerical protection algorithms.",
@@ -2243,49 +2087,11 @@
       "imageAlt": ""
     },
     {
-      "id": "ct-pt-tan-delta-testing",
-      "number": "20",
-      "title": "CT/PT Tan Delta Testing",
-      "category": "advanced",
-      "categoryLabel": "Advanced Testing Services",
-      "iconName": "TanDelta",
-      "shortDescription": "Professional tan delta (dissipation factor) testing for Current Transformers (CTs) and Potential Transformers (PTs) to evaluate insulation condition, measure dielectric losses, and identify potential insulation deterioration.",
-      "importance": "Evaluates instrument transformer dielectric health and detects insulation moisture ingress before breakdown.",
-      "detailedOverview": "High-precision capacitance and dissipation factor (tan delta / tan δ) diagnostic testing on Current Transformers (CTs) and Potential Transformers (PTs) up to 10 kV test voltage, measuring dielectric losses across primary and secondary insulation barriers to ensure measurement accuracy, system reliability, and substation safety.",
-      "keyActivities": [
-        "High-voltage 10 kV dielectric dissipation factor (Tan Delta / Tan δ) measurement",
-        "Primary-to-secondary and primary-to-earth capacitance profiling",
-        "Evaluation of primary insulation aging, degradation, and moisture ingress",
-        "Standard benchmarking against IEC 61869 and IEEE C57.13 parameters"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
-      "id": "dcrm-testing",
-      "number": "21",
-      "title": "DCRM Testing (Dynamic Contact Resistance Measurement)",
-      "category": "advanced",
-      "categoryLabel": "Advanced Testing Services",
-      "iconName": "DCRM",
-      "shortDescription": "Dynamic Contact Resistance Measurement (DCRM) testing for circuit breakers to assess contact resistance during breaker operation, evaluate arcing contact condition, and identify potential contact wear or deterioration.",
-      "importance": "Provides a diagnostic signature of breaker main and arcing contact wear without disassembling interrupter chambers.",
-      "detailedOverview": "Dynamic Contact Resistance Measurement (DCRM) injects continuous high DC current during breaker opening and closing operations, recording transient resistance profiles alongside contact travel to accurately evaluate arcing contact wipe, erosion, and nozzle condition.",
-      "keyActivities": [
-        "Dynamic contact resistance curve recording during breaker operation",
-        "Arcing contact length, travel motion, and erosion analysis",
-        "Assessment of contact wear and velocity characteristics in SF6 and vacuum breakers",
-        "Predictive condition diagnostics without dismantling breaker poles"
-      ],
-      "imageUrl": "",
-      "imageAlt": ""
-    },
-    {
       "id": "solar-electrical-testing",
       "number": "22",
       "title": "Solar Power Plant Electrical Testing",
       "category": "solar",
-      "categoryLabel": "Solar Power Plant Testing & Commissioning",
+      "categoryLabel": "Solar power plants",
       "iconName": "Solar",
       "shortDescription": "Comprehensive electrical testing across solar field infrastructure, including inverter duty transformers, 33 kV switchyards, pooling substations, and collection systems.",
       "importance": "Verifies overall electrical integrity of utility-scale solar generation infrastructure.",
@@ -2304,7 +2110,7 @@
       "number": "23",
       "title": "Transformer, CT, PT & Breaker Testing at Solar Projects",
       "category": "solar",
-      "categoryLabel": "Solar Power Plant Testing & Commissioning",
+      "categoryLabel": "Solar power plants",
       "iconName": "Substation",
       "shortDescription": "Field diagnostics and commissioning of inverter transformers, outdoor vacuum breakers, and metering CTs/PTs installed at utility-scale solar farms.",
       "importance": "Ensures all primary switchyard components at solar sites meet grid interconnection criteria.",
@@ -2323,7 +2129,7 @@
       "number": "24",
       "title": "Protection Relay Testing and Verification",
       "category": "solar",
-      "categoryLabel": "Solar Power Plant Testing & Commissioning",
+      "categoryLabel": "Solar power plants",
       "iconName": "ShieldCheck",
       "shortDescription": "Calibrates reverse power, grid synchronization, anti-islanding, and feeder protection relays to satisfy state utility grid connection standards.",
       "importance": "Mandatory for grid synchronization approval and safe interconnection with the grid.",
@@ -2342,7 +2148,7 @@
       "number": "25",
       "title": "Electrical Equipment Pre-Commissioning",
       "category": "solar",
-      "categoryLabel": "Solar Power Plant Testing & Commissioning",
+      "categoryLabel": "Solar power plants",
       "iconName": "Commissioning",
       "shortDescription": "Methodical pre-energization safety audits, statutory test protocols, and protection loop verification to ensure safe, flawless solar plant grid synchronization.",
       "importance": "Ensures zero-defect electrical charging and statutory electrical inspectorate clearance.",
@@ -2361,7 +2167,7 @@
       "number": "26",
       "title": "Testing & Commissioning Support for Solar Power Projects",
       "category": "solar",
-      "categoryLabel": "Solar Power Plant Testing & Commissioning",
+      "categoryLabel": "Solar power plants",
       "iconName": "Solar",
       "shortDescription": "Dedicated on-site testing engineering teams supporting solar EPC developers from initial equipment arrival through Commercial Operation Declaration (COD).",
       "importance": "Provides turnkey technical expertise and equipment to fast-track project commissioning.",
@@ -2371,6 +2177,418 @@
         "Daily testing coordination with EPC project managers and developers",
         "Real-time troubleshooting of wiring, protection, and switchgear issues",
         "Commercial Operation Declaration (COD) technical documentation support"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "motor-testing",
+      "number": "35",
+      "title": "LT & HT Motor Testing",
+      "category": "motors",
+      "categoryLabel": "LT & HT motors",
+      "iconName": "WindingResistance",
+      "shortDescription": "Assess phase windings and insulation on low- and high-voltage motors.",
+      "importance": "Phase comparisons can reveal imbalances and changes in winding condition.",
+      "detailedOverview": "Select winding and dielectric tests to suit the motor rating and maintenance history. Document readings by phase for future comparison.",
+      "keyActivities": [
+        "Insulation resistance (IR), DAR and PI",
+        "Tan delta test on windings",
+        "Winding resistance measurement",
+        "AC hi-pot test"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "generator-testing",
+      "number": "36",
+      "title": "LT & HT Generator Testing",
+      "category": "generators",
+      "categoryLabel": "LT & HT generators",
+      "iconName": "Waveform",
+      "shortDescription": "Inspect winding insulation, resistance and rectifier diode continuity.",
+      "importance": "Separate measurements help distinguish winding issues from faults in the excitation system.",
+      "detailedOverview": "The scope can cover the main stator, rotor, exciter, permanent magnet generator (PMG) and space heaters as applicable.",
+      "keyActivities": [
+        "Insulation resistance test",
+        "Winding resistance measurement",
+        "Diode continuity test"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "cable-testing",
+      "number": "37",
+      "title": "LT & HT Cable Testing",
+      "category": "cables",
+      "categoryLabel": "LT & HT cables",
+      "iconName": "HiPot",
+      "shortDescription": "Assess insulation and dielectric performance on low- and high-voltage cables.",
+      "importance": "The appropriate method depends on the cable insulation, age and operating voltage.",
+      "detailedOverview": "Review cable construction and the applicable specification before choosing the withstand or diagnostic tests.",
+      "keyActivities": [
+        "Insulation resistance test",
+        "High-voltage DC hi-pot test where applicable",
+        "Very low frequency (VLF) withstand test",
+        "Tan delta test"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "ct-ratio-polarity",
+      "number": "07",
+      "title": "Current Transformer (CT) – Current Ratio Test & Polarity",
+      "category": "switchgear",
+      "categoryLabel": "Current transformers (CT)",
+      "iconName": "CurrentTransformer",
+      "shortDescription": "Check current ratio and polarity across CT cores for metering and protection circuits.",
+      "importance": "Ratio or polarity errors can affect metering accuracy and relay operation.",
+      "detailedOverview": "Compare primary and secondary current readings with the CT nameplate. Related checks can cover the winding, insulation and excitation curve.",
+      "keyActivities": [
+        "Current Ratio Test",
+        "Polarity Test",
+        "Insulation Resistance Test",
+        "Winding Resistance Test",
+        "Knee Point Test",
+        "Tan Delta Test"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "ct-excitation-knee-point",
+      "number": "08",
+      "title": "CT Excitation / Knee Point Testing",
+      "category": "switchgear",
+      "categoryLabel": "Current transformers (CT)",
+      "iconName": "Waveform",
+      "shortDescription": "Measures knee-point voltage and magnetising current to assess the risk of current transformer saturation during faults.",
+      "importance": "Helps identify current transformer characteristics that may affect relay operation during faults.",
+      "detailedOverview": "Secondary excitation voltage curve plotting to calculate knee-point voltage (Vk) and excitation current (Ie) conforming to Class PS / 5P / 10P protection criteria.",
+      "keyActivities": [
+        "Excitation voltage vs current curve plotting",
+        "Knee-point voltage (Vk) calculation per IEC/IS standards",
+        "Magnetizing current verification at specified voltage",
+        "Confirmation of core adequacy for differential protection"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "ct-winding-resistance",
+      "number": "09",
+      "title": "CT Winding Resistance Testing",
+      "category": "switchgear",
+      "categoryLabel": "Current transformers (CT)",
+      "iconName": "WindingResistance",
+      "shortDescription": "Measures secondary winding resistance and circuit burden to confirm internal coil health, calculate thermal limits, and verify loop impedance.",
+      "importance": "Validates secondary winding integrity and total loop burden impedance.",
+      "detailedOverview": "Precision DC resistance measurement on all CT secondary taps and connected wiring loops, ensuring resistance is within design limits for high-speed protection stability.",
+      "keyActivities": [
+        "Four-wire DC resistance measurement per secondary tap",
+        "Total connected secondary loop burden evaluation",
+        "Comparison across identical phases and cores",
+        "Tightness check of all intermediate terminal connections"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "ct-analyzer-testing",
+      "number": "10",
+      "title": "CT Analyzer Testing",
+      "category": "switchgear",
+      "categoryLabel": "Current transformers (CT)",
+      "iconName": "CTAnalyzer",
+      "shortDescription": "Performs rapid automated assessment of current transformers including ratio error, phase displacement, excitation curves, and secondary burden calculation.",
+      "importance": "Delivers automated high-accuracy multi-core characterization in minutes.",
+      "detailedOverview": "Advanced testing using OMICRON CT Analyzer instruments, delivering complete parameter determination (ratio, phase, excitation, resistance, ALF, and burden) in a single setup.",
+      "keyActivities": [
+        "Automated ratio error and phase displacement measurement",
+        "Knee point calculation and excitation curve generation",
+        "Accuracy Limit Factor (ALF) and FS verification",
+        "Immediate export of standardized compliance reports"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "potential-transformer-testing",
+      "number": "27",
+      "title": "Potential Transformer (PT) – Voltage Ratio Test & Polarity",
+      "category": "switchgear",
+      "categoryLabel": "Potential transformers (PT)",
+      "iconName": "TurnsRatio",
+      "shortDescription": "Compare primary and secondary voltages and verify the polarity of the metering and protection windings.",
+      "importance": "An incorrect voltage ratio can distort meter readings and the voltage inputs to protection relays.",
+      "detailedOverview": "Check the measured voltage ratio against the PT nameplate for each specified secondary winding. The scope can also include insulation, winding resistance and dielectric loss measurements.",
+      "keyActivities": [
+        "Insulation Resistance Test",
+        "Winding Resistance Test",
+        "Polarity Test",
+        "Voltage Ratio Test",
+        "Tan Delta Test"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "circuit-breaker-timing",
+      "number": "13",
+      "title": "Circuit Breaker Timing and Travel Analysis",
+      "category": "switchgear",
+      "categoryLabel": "Circuit breakers",
+      "iconName": "Timing",
+      "shortDescription": "Measures closing, opening, and pole discrepancy timings along with contact velocity to ensure safe, rapid arc quenching during electrical interruptions.",
+      "importance": "Confirms rapid, synchronized contact separation to quench destructive electrical arcs.",
+      "detailedOverview": "Mechanical dynamic analysis of vacuum, SF6, and air circuit breakers, measuring Close (C), Open (O), and Close-Open (CO) timing, contact bounce, and travel velocity.",
+      "keyActivities": [
+        "Close, Open, and Close-Open timing interval measurements",
+        "Three-phase pole discrepancy and simultaneity analysis",
+        "Contact velocity, stroke, and damping curve recording",
+        "Trip and close coil current signature capture",
+        "Coil resistance test",
+        "Vacuum interrupter test (VIDAR)",
+        "Static and dynamic contact resistance measurements",
+        "Insulation resistance test"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "contact-resistance-measurement",
+      "number": "14",
+      "title": "Contact Resistance Measurement",
+      "category": "switchgear",
+      "categoryLabel": "Circuit breakers",
+      "iconName": "ContactResistance",
+      "shortDescription": "Measures micro-ohm resistance across main breaker contacts under 100A+ DC current to detect contact erosion, misalignment, or overheating hazards.",
+      "importance": "Prevents severe terminal overheating and contact burning under continuous load.",
+      "detailedOverview": "Static Contact Resistance Measurement (CRM) using 100 A DC injection across circuit breaker poles, isolator blades, and busbar joints to verify low-resistance current paths.",
+      "keyActivities": [
+        "High-current 100A DC micro-ohm resistance measurement",
+        "Verification across all breaker poles against factory limits",
+        "Isolator blade and earth switch contact resistance checks",
+        "Early detection of contact erosion, oxidation, and misalignment"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "dcrm-testing",
+      "number": "21",
+      "title": "DCRM Testing (Dynamic Contact Resistance Measurement)",
+      "category": "switchgear",
+      "categoryLabel": "Circuit breakers",
+      "iconName": "DCRM",
+      "shortDescription": "Dynamic Contact Resistance Measurement (DCRM) testing for circuit breakers to assess contact resistance during breaker operation, evaluate arcing contact condition, and identify potential contact wear or deterioration.",
+      "importance": "Provides a diagnostic signature of breaker main and arcing contact wear without disassembling interrupter chambers.",
+      "detailedOverview": "Dynamic Contact Resistance Measurement (DCRM) injects continuous high DC current during breaker opening and closing operations, recording transient resistance profiles alongside contact travel to accurately evaluate arcing contact wipe, erosion, and nozzle condition.",
+      "keyActivities": [
+        "Dynamic contact resistance curve recording during breaker operation",
+        "Arcing contact length, travel motion, and erosion analysis",
+        "Assessment of contact wear and velocity characteristics in SF6 and vacuum breakers",
+        "Predictive condition diagnostics without dismantling breaker poles"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "isolator-testing",
+      "number": "28",
+      "title": "Isolator Testing",
+      "category": "switchgear",
+      "categoryLabel": "Isolators",
+      "iconName": "ContactResistance",
+      "shortDescription": "Check insulation, main contacts and the earth switch interlocks.",
+      "importance": "These checks help identify high contact resistance and incorrect switching sequences.",
+      "detailedOverview": "Review the isolator and its associated earth switch as a pair. Record resistance readings and compare the interlock response with the approved switching scheme.",
+      "keyActivities": [
+        "Insulation resistance test",
+        "Contact resistance measurement",
+        "Interlock checks with the earth switch"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "lightning-arrester-testing",
+      "number": "29",
+      "title": "Lightning Arrester Testing",
+      "category": "switchgear",
+      "categoryLabel": "Lightning arresters",
+      "iconName": "Insulation",
+      "shortDescription": "Assess arrester insulation, leakage current and discharge counters.",
+      "importance": "Comparing the phases and previous readings helps identify changes in arrester condition.",
+      "detailedOverview": "Record electrical measurements alongside the condition of the insulator stacks and the operation of the counters.",
+      "keyActivities": [
+        "Insulation resistance test",
+        "Leakage current check",
+        "Capacitance and tan delta",
+        "Counter checks",
+        "Insulator and stack inspection"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "coupling-capacitor-testing",
+      "number": "30",
+      "title": "Coupling Capacitor Testing",
+      "category": "switchgear",
+      "categoryLabel": "Coupling capacitors",
+      "iconName": "TanDelta",
+      "shortDescription": "Measure insulation resistance and dielectric losses in coupling capacitors.",
+      "importance": "Changes in dielectric loss can indicate deterioration in the insulation.",
+      "detailedOverview": "Review the results against previous readings and the applicable equipment specifications.",
+      "keyActivities": [
+        "Insulation resistance test",
+        "Tan Delta Test"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "earth-pit-testing",
+      "number": "31",
+      "title": "Earth Pit Testing",
+      "category": "switchgear",
+      "categoryLabel": "Earth pits",
+      "iconName": "Insulation",
+      "shortDescription": "Measure earth resistance at designated earthing points.",
+      "importance": "Measurements help the site team assess the earthing system against the installation requirements.",
+      "detailedOverview": "Identify the earth pit and record the resistance reading and site conditions for comparison with earlier inspections.",
+      "keyActivities": [
+        "Earth resistance test"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "wave-trap-testing",
+      "number": "32",
+      "title": "Wave Trap Testing",
+      "category": "switchgear",
+      "categoryLabel": "Wave traps",
+      "iconName": "Insulation",
+      "shortDescription": "Measure the insulation resistance of the wave trap.",
+      "importance": "A change in resistance can indicate contamination or deterioration of the insulation.",
+      "detailedOverview": "Record measurements against the equipment identification and compare the results with the agreed test criteria.",
+      "keyActivities": [
+        "Insulation resistance test"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "bus-post-insulator-testing",
+      "number": "33",
+      "title": "Bus Post Insulator Testing",
+      "category": "switchgear",
+      "categoryLabel": "Bus post insulators",
+      "iconName": "Insulation",
+      "shortDescription": "Measure the insulation resistance of the bus post insulator.",
+      "importance": "A change in resistance can indicate contamination or deterioration of the insulation.",
+      "detailedOverview": "Record measurements against the equipment identification and compare the results with the agreed test criteria.",
+      "keyActivities": [
+        "Insulation resistance test"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "busbar-testing",
+      "number": "34",
+      "title": "Busbar Testing",
+      "category": "switchgear",
+      "categoryLabel": "Busbars",
+      "iconName": "HiPot",
+      "shortDescription": "Check busbar insulation, dielectric withstand and joint resistance.",
+      "importance": "Contact measurements can reveal joints that require closer inspection.",
+      "detailedOverview": "Review insulation readings and compare resistance across comparable busbar joints. Confirm the required withstand test against the equipment rating.",
+      "keyActivities": [
+        "Insulation resistance test",
+        "Hi-pot test",
+        "Contact resistance measurement"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "hipot-testing",
+      "number": "15",
+      "title": "High-Voltage / Hi-Pot Testing",
+      "category": "switchgear",
+      "categoryLabel": "General switchgear tests",
+      "iconName": "HiPot",
+      "shortDescription": "Applies elevated AC or DC test voltage to switchgear panels, busbars, and cables to verify dielectric withstand strength and insulation safety margins.",
+      "importance": "Proves insulation withstand capability before energizing high-voltage circuits.",
+      "detailedOverview": "Controlled over-voltage withstand testing on medium and high-voltage apparatus, monitoring leakage current to verify vacuum bottle integrity and panel dielectric clearance.",
+      "keyActivities": [
+        "High-voltage AC/DC withstand dielectric testing",
+        "Vacuum interrupter integrity checks (VIDAR / Hi-Pot)",
+        "HT cable withstand and leakage current monitoring",
+        "Phase-to-phase and phase-to-earth dielectric verification"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "switchgear-insulation-resistance",
+      "number": "16",
+      "title": "Switchgear Insulation Resistance Testing",
+      "category": "switchgear",
+      "categoryLabel": "General switchgear tests",
+      "iconName": "Insulation",
+      "shortDescription": "Tests phase-to-phase and phase-to-earth insulation resistance across switchgear panels, bus ducts, and vacuum interrupters before connecting power sources.",
+      "importance": "Confirms switchgear panels are free from moisture, foreign objects, and insulation breakdowns.",
+      "detailedOverview": "Systematic 2.5 kV and 5 kV DC insulation resistance testing across all switchgear busbars, disconnectors, instrument transformers, and auxiliary power circuits.",
+      "keyActivities": [
+        "Busbar phase-to-phase and phase-to-ground IR testing",
+        "Breaker open contact pole insulation verification",
+        "Auxiliary control wiring and space heater IR checks",
+        "Pre-energization safety sign-off"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "switchgear-testing-commissioning",
+      "number": "17",
+      "title": "Switchgear Testing and Commissioning",
+      "category": "switchgear",
+      "categoryLabel": "General switchgear tests",
+      "iconName": "CircuitBreaker",
+      "shortDescription": "Verifies mechanical interlocks, breaker racking, auxiliary control circuits, and protection schemes for indoor and outdoor medium-voltage switchgear boards.",
+      "importance": "Validates smooth mechanical operation, electrical interlocks, and protection trip loops.",
+      "detailedOverview": "Complete site commissioning protocols for 11 kV, 22 kV, 33 kV, and 66 kV indoor/outdoor switchgear boards, testing bus transfer schemes, spring charging, and interlocks.",
+      "keyActivities": [
+        "Mechanical and electrical interlock testing (Castle key / electrical)",
+        "Breaker service, test, and disconnect racking checks",
+        "CT/PT secondary loop polarity and injection through switchgear",
+        "Primary and secondary injection commissioning protocols"
+      ],
+      "imageUrl": "",
+      "imageAlt": ""
+    },
+    {
+      "id": "ct-pt-tan-delta-testing",
+      "number": "20",
+      "title": "CT/PT Tan Delta Testing",
+      "category": "switchgear",
+      "categoryLabel": "General switchgear tests",
+      "iconName": "TanDelta",
+      "shortDescription": "Professional tan delta (dissipation factor) testing for Current Transformers (CTs) and Potential Transformers (PTs) to evaluate insulation condition, measure dielectric losses, and identify potential insulation deterioration.",
+      "importance": "Evaluates instrument transformer dielectric health and detects insulation moisture ingress before breakdown.",
+      "detailedOverview": "High-precision capacitance and dissipation factor (tan delta / tan δ) diagnostic testing on Current Transformers (CTs) and Potential Transformers (PTs) up to 10 kV test voltage, measuring dielectric losses across primary and secondary insulation barriers to ensure measurement accuracy, system reliability, and substation safety.",
+      "keyActivities": [
+        "High-voltage 10 kV dielectric dissipation factor (Tan Delta / Tan δ) measurement",
+        "Primary-to-secondary and primary-to-earth capacitance profiling",
+        "Evaluation of primary insulation aging, degradation, and moisture ingress",
+        "Standard benchmarking against IEC 61869 and IEEE C57.13 parameters"
       ],
       "imageUrl": "",
       "imageAlt": ""
@@ -2845,7 +3063,7 @@
     },
     "ProjectsPage": {
       "Our_Projects_amp_Track_Record": "Our Projects & Track Record",
-      "Explore_electrical_testing_projects_by": "Explore electrical testing projects by category, location and capacity across substations, power plants and industrial sites.",
+      "Explore_electrical_testing_projects_by": "Explore electrical testing and commissioning work by sector, location and capacity.",
       "Our_Projects": "Our Projects",
       "Demonstrated_Field_Reliability": "Field projects",
       "Turnkey_PreCommissioning_amp_Testing_Support": "Turnkey Pre-Commissioning & Testing Support",
@@ -2855,17 +3073,17 @@
     },
     "ServicesPage": {
       "Our_Electrical_Testing_Services": "Our Electrical Testing Services",
-      "Find_transformer_switchgear_protection_relay": "Find transformer, switchgear, protection relay and instrument transformer tests and request a quotation for your site.",
+      "Find_transformer_switchgear_protection_relay": "Choose an equipment category or search for a test to review its scope and request a quotation.",
       "Our_Services": "Our Services",
-      "Comprehensive_Engineering_Capabilities": "Comprehensive Engineering Capabilities",
+      "Comprehensive_Engineering_Capabilities": "Testing & commissioning",
       "Services_Subnavigation": "Services Sub-navigation",
       "Quick_Jump": "Quick Jump:",
       "All_Testing_Services": "All Testing Services",
       "Custom_Scope_amp_Consultation": "Custom Scope & Consultation",
       "Request_Quotation": "Request Quotation",
       "Custom_Test_Protocols_amp_Turnkey": "Custom Test Protocols & Turnkey Commissioning",
-      "Do_You_Have_a_Specific": "Do You Have a Specific Testing Specification or Custom Scope?",
-      "Our_engineers_can_execute_tailormade": "Our engineers can execute tailor-made testing procedures compliant with your project's consultant specifications, grid interconnection requirements, or utility guidelines.",
+      "Do_You_Have_a_Specific": "Need a testing plan for your site?",
+      "Our_engineers_can_execute_tailormade": "Share your equipment list, voltage ratings and shutdown window so our engineers can review the scope.",
       "Discuss_Scope_With_Our_Engineers": "Discuss Scope With Our Engineers"
     }
   },
@@ -3023,33 +3241,53 @@
   "FILTER_TABS": [
     {
       "id": "all",
-      "label": "All Services",
-      "shortLabel": "All"
+      "label": "All services",
+      "shortLabel": "All services"
     },
     {
       "id": "transformer",
-      "label": "Transformer Testing",
-      "shortLabel": "Transformer"
-    },
-    {
-      "id": "protection",
-      "label": "CT, PT & Protection Relay Testing",
-      "shortLabel": "CT, PT & Protection"
+      "label": "Power transformers",
+      "shortLabel": "Power transformers"
     },
     {
       "id": "switchgear",
-      "label": "Circuit Breaker & Switchgear Testing",
+      "label": "Indoor & outdoor switchgear",
       "shortLabel": "Switchgear"
     },
     {
-      "id": "advanced",
-      "label": "Advanced Testing Services",
-      "shortLabel": "Advanced Testing"
+      "id": "protection",
+      "label": "Protection relays",
+      "shortLabel": "Protection relays"
+    },
+    {
+      "id": "motors",
+      "label": "LT & HT motors",
+      "shortLabel": "LT & HT motors"
+    },
+    {
+      "id": "generators",
+      "label": "LT & HT generators",
+      "shortLabel": "LT & HT generators"
+    },
+    {
+      "id": "cables",
+      "label": "LT & HT cables",
+      "shortLabel": "LT & HT cables"
+    },
+    {
+      "id": "oil",
+      "label": "Transformer oil",
+      "shortLabel": "Transformer oil"
     },
     {
       "id": "solar",
-      "label": "Solar Power Plant Testing & Commissioning",
-      "shortLabel": "Solar Projects"
+      "label": "Solar power plants",
+      "shortLabel": "Solar power plants"
+    },
+    {
+      "id": "advanced",
+      "label": "Advanced diagnostics",
+      "shortLabel": "Advanced diagnostics"
     }
   ],
   "categories": [

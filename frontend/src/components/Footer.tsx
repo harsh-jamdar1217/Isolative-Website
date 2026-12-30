@@ -1,39 +1,44 @@
-import { cloud, services, useCatalog } from '../data/catalog';
+import { services, useCatalog } from '../data/catalog';
 import { useSite } from '../data/site';
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { MapPin, Phone, Mail, Linkedin, MessageSquare } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { ChevronDown, MapPin, Phone, Mail, Linkedin, MessageSquare } from 'lucide-react';
 
 import { BrandLogo } from './BrandLogo';
 
-
-
-
+function LinkGroup({title, children}: { title: string; children: React.ReactNode }) {
+  const [expanded, setExpanded] = useState(false);
+  return <div className="footer-links">
+    <h3 className="text-xs font-semibold text-white uppercase tracking-wider">
+      <span>{title}</span>
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded(open => !open)}>
+        {title}<ChevronDown size={16} aria-hidden="true"/>
+      </button>
+    </h3>
+    <ul className="space-y-1" data-expanded={expanded}>{children}</ul>
+  </div>;
+}
 
 export const Footer: React.FC = () => {
-  const { SITE_CONFIG, QUICK_LINKS, FOOTER_SERVICES, PAGE_TEXT: { Footer: copy } } = useSite();
-  const { items } = useCatalog(services, []);
-  const links = cloud ? items.slice(0, 6).map(row => ({label: row.title, serviceName: row.title})) : FOOTER_SERVICES;
-  const navigate = useNavigate();
-
-  const handleServiceClick = (serviceName: string) => {
-    navigate(`/contact?service=${encodeURIComponent(serviceName)}`);
-  };
+  const { SITE_CONFIG, QUICK_LINKS, SERVICES_LIST, FILTER_TABS, PAGE_TEXT: { Footer: copy } } = useSite();
+  const { items } = useCatalog(services, SERVICES_LIST);
+  const { pathname } = useLocation();
+  const links = FILTER_TABS.filter(tab => items.some(row => row.category === tab.id)).slice(0, 5);
 
   return (
     <footer className="bg-[#0B1528] text-slate-300 border-t border-slate-800">
       {/* Top Brand Accent Line */}
       <div className="h-px bg-white/15" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-5">
+        <div className="footer-grid">
           {/* Column 1: Company Logo, Tagline & Socials */}
-          <div className="lg:col-span-4 space-y-5">
+          <div className="footer-brand space-y-3">
             <Link
               to="/"
-              className="inline-block bg-white px-4 py-2.5 rounded-xl shadow-xs focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
+              className="inline-block bg-white px-2 py-1.5 rounded-xl shadow-xs focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
             >
-              <BrandLogo className="h-11 sm:h-12" />
+              <BrandLogo className="h-10" />
             </Link>
 
             <p className="text-sm font-semibold text-[#EB962A]">
@@ -43,7 +48,7 @@ export const Footer: React.FC = () => {
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">{copy.Electrical_engineering_company_specializing_in}</p>
 
             {/* Social Links: LinkedIn & WhatsApp */}
-            <div className="pt-2 flex items-center gap-3">
+            <div className="footer-social flex items-center gap-2">
               <a
                 href={SITE_CONFIG.contact.linkedInUrl}
                 target="_blank"
@@ -69,58 +74,44 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Column 2: Dedicated Page Quick Links */}
-          <div className="lg:col-span-2">
-            <h3 className="text-xs font-semibold text-white uppercase tracking-wider mb-4">{copy.Quick_Links}</h3>
-            <ul className="space-y-2.5">
+          <LinkGroup key={pathname + "-Quick_Links"} title={copy.Quick_Links}>
               {QUICK_LINKS.map((link) => (
                 <li key={link.label}>
                   <Link
                     to={link.path}
-                    className="text-sm text-slate-400 hover:text-[#EB962A] transition-colors duration-150"
+                    className="text-sm text-slate-300 hover:text-[#EB962A] transition-colors duration-150"
                   >
                     {link.label}
                   </Link>
                 </li>
               ))}
-            </ul>
-          </div>
+          </LinkGroup>
 
           {/* Column 3: Services */}
-          <div className="lg:col-span-3">
-            <h3 className="text-xs font-semibold text-white uppercase tracking-wider mb-4">{copy.Our_Services}</h3>
-            <ul className="space-y-2.5">
-              {links.map((srv) => (
-                <li key={srv.label}>
-                  <button
-                    type="button"
-                    onClick={() => handleServiceClick(srv.serviceName)}
-                    className="text-left text-sm text-slate-400 hover:text-[#EB962A] transition-colors duration-150 cursor-pointer"
-                  >
-                    {srv.label}
-                  </button>
+          <LinkGroup key={pathname + "-Our_Services"} title={copy.Our_Services}>
+              {links.map(group => (
+                <li key={group.id}>
+                  <Link to={'/services?category='+group.id} className="text-sm text-slate-300 hover:text-[#EB962A]">
+                    {group.shortLabel}
+                  </Link>
                 </li>
               ))}
-              <li className="pt-2">
+              <li>
                 <Link
                   to="/services"
-                  className="text-xs font-semibold text-[#EA5B25] hover:text-[#EB962A] transition-colors inline-flex items-center gap-1"
+                  className="text-xs font-semibold text-[#ffa263] hover:text-white transition-colors inline-flex items-center gap-1"
                 >{copy.View_All_13_Services_rarr}</Link>
               </li>
-            </ul>
-          </div>
+          </LinkGroup>
 
           {/* Column 4: Contact Details */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-semibold text-white uppercase tracking-wider mb-4">{copy.Contact}</h3>
+          <div className="footer-contact space-y-2.5">
+            <h3 className="text-xs font-semibold text-white uppercase tracking-wider mb-2">{copy.Contact}</h3>
 
             <div className="flex items-start gap-3">
               <MapPin className="w-4 h-4 text-[#EA5B25] shrink-0 mt-1" />
               <address className="not-italic text-xs sm:text-sm text-slate-300 leading-relaxed">
-                {SITE_CONFIG.contact.addressLines.map((line, i) => (
-                  <span key={i} className="block">
-                    {line}
-                  </span>
-                ))}
+                {SITE_CONFIG.contact.addressLines.join(' ')}
               </address>
             </div>
 
@@ -154,10 +145,10 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="mt-14 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
           <p>© {new Date().getFullYear()} {SITE_CONFIG.companyName}. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-4 text-slate-300">
-            <span>{copy.Professional_nbspnbsp_Reliable_nbspnbsp_Technical}</span>
+            <span className="hidden lg:inline">{copy.Professional_nbspnbsp_Reliable_nbspnbsp_Technical}</span>
             <Link to="/privacy-policy" className="underline">{copy.Privacy_policy}</Link>
           </div>
         </div>

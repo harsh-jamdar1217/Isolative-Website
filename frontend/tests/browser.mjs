@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { readFile } from 'node:fs/promises';
 
-const {SEO: routes, SITE_CONFIG, SERVICES_LIST, CAREER_OPENINGS} = JSON.parse(await readFile('src/data/site.json', 'utf8'));
+const {SEO: routes, SITE_CONFIG, SERVICES_LIST, PROJECTS_LIST, EQUIPMENT_LIST, CAREER_OPENINGS} = JSON.parse(await readFile('src/data/site.json', 'utf8'));
 const server = await preview({ preview: { host: '127.0.0.1', port: 4397, strictPort: true } });
 let browser;
 try {
@@ -60,9 +60,45 @@ try {
   await page.locator('.cap-link').first().click();
   await page.waitForSelector('#services article');
   assert.equal(await page.locator('#services article').count(), SERVICES_LIST.filter(row => row.category === 'transformer').length);
-  await page.locator('#services .catalog-tabs button').first().click();
-  await page.locator('#services article').nth(SERVICES_LIST.length-1).waitFor();
-  assert.equal(await page.locator('#services article').count(), SERVICES_LIST.length);
+  await page.locator('.directory-back').click();
+  await page.locator('.category-card').first().waitFor();
+  assert.equal(await page.locator('#services article').count(), 0);
+  for (const [path, rows, field, selector] of [
+    ['services', SERVICES_LIST, 'category', '.service-row'],
+    ['projects', PROJECTS_LIST, 'category', '.project-results tbody tr'],
+    ['equipment', EQUIPMENT_LIST, 'group', '.directory-equipment article'],
+  ]) {
+    await page.goto('/'+path);
+    const cards = page.locator('.category-card');
+    await cards.first().waitFor();
+    const ids = new Set(rows.map(row => row[field]));
+    assert.equal(await cards.count(), ids.size);
+    assert.equal(await page.locator(selector).count(), 0);
+    for (const id of ids) {
+      await page.locator('.category-card[href$="?category='+id+'"]').click();
+      await page.locator('.directory-back').waitFor();
+      assert.equal(await page.locator(selector).count(), rows.filter(row => row[field] === id).length);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path + '/' + id);
+      await page.locator('.directory-back').click();
+    }
+  }
+  const foot = page.locator('footer');
+  assert.ok(await foot.evaluate(el => el.clientHeight < 650));
+  const toggle = foot.getByRole('button', { name:/Our Services/i });
+  await toggle.click();
+  await foot.locator('a[href="/services?category=switchgear"]').click();
+  await page.waitForURL('**/services?category=switchgear');
+  const pt = page.locator('details').filter({hasText:'Potential transformers (PT)'});
+  await pt.locator('summary').click();
+  await pt.getByText('Voltage Ratio Test',{exact:true}).waitFor();
+  assert.doesNotMatch(await pt.innerText(), /Current Ratio Test/i);
+  await pt.getByRole('button',{name:'Request quote'}).click();
+  await page.locator('#enquiry-service').waitFor();
+  assert.match(await page.locator('#enquiry-service').inputValue(), /Voltage Ratio Test/);
+  await page.goto('/services?q=Current%20Ratio%20Test');
+  await page.locator('.service-row h3').filter({hasText:'Current Transformer (CT)'}).waitFor();
+  assert.equal(await page.locator('.service-row h3').filter({hasText:'Potential Transformer (PT)'}).count(),0);
+  console.log('Verified categories, mobile widths, CT/PT distinction and PT quotation');
   await page.locator('.quote-link').click();
   await page.waitForSelector('#enquiry-service');
   assert.equal(new URL(page.url()).pathname,'/contact');
@@ -72,6 +108,7 @@ try {
   assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
   for (const path of ['/services', '/equipment', '/careers']) {
     await page.goto(path);
+    if (path !== '/careers') await page.locator('.category-card').first().click();
     const trigger = path === '/careers' ? page.locator('#careers button').first() : page.locator('main article button').first();
     await trigger.click();
     await page.waitForSelector('dialog[open]');
@@ -79,7 +116,7 @@ try {
     await page.waitForSelector('dialog', {state:'detached'});
     assert.ok(await trigger.evaluate(button => document.activeElement === button));
   }
-  await page.goto('/services');
+  await page.goto('/services?category=transformer');
   await page.locator('main article').first().locator('button').last().click();
   const selector = page.locator('#enquiry-service');
   const quote = page.getByRole('link', {name: 'Open email draft'});

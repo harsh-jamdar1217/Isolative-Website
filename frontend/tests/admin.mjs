@@ -513,6 +513,7 @@ try {
   await page.goto('/services/' + SERVICES_LIST[0].id);
   await page.getByAltText('Field engineer', { exact: true }).first().evaluate((img) => img.decode());
   await page.goto('/equipment');
+  await page.locator('.category-card').click();
   await page.getByText(EQUIPMENT_LIST[0].name, { exact: true }).first().waitFor();
   assert.equal(await page.getByText(EQUIPMENT_LIST[1].name, { exact: true }).count(), 0);
   await page.goto('/industries');
@@ -524,6 +525,7 @@ try {
   offline = false;
   await btn('Try again').click();
   await page.getByRole('heading', { name: 'Our completed installations' }).waitFor();
+  await page.locator('.category-card').click();
   await page.getByText('Published test project').waitFor();
   await page.locator('tbody button').first().click();
   await page.getByAltText('Commissioning engineer on site').evaluate((img) => img.decode());

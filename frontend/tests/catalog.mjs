@@ -68,6 +68,9 @@ try {
   await page.getByText('Published test job',{exact:true}).waitFor();
   assert.equal(await page.locator('#careers article').count(), 1);
   await page.goto('/services');
+  await page.locator('.category-card').first().waitFor();
+  assert.equal(await page.locator('.category-card').count(), 1);
+  await page.locator('.category-card').click();
   await page.locator('main article').getByText('Published test service').waitFor();
   assert.equal(await page.locator('main article').count(), 1);
   await page.getByRole('link', {name: 'Published test service'}).first().click();

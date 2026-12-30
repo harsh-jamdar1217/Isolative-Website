@@ -25,6 +25,10 @@ export function ServiceDetailPage() {
     switchgear: PAGE_IMAGES.servicesHeroSubstation,
     solar: PAGE_IMAGES.solarField,
     advanced: PAGE_IMAGES.equipmentHeroSubstation,
+    motors: PAGE_IMAGES.equipmentHeroSubstation,
+    generators: PAGE_IMAGES.heroSubstationImg,
+    cables: PAGE_IMAGES.industriesHeroPanoramic,
+    oil: '/assets/images/transformer_testing_feature_1791359094285.webp',
   }[item.category];
 
   return <>

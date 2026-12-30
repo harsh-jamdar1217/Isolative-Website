@@ -68,7 +68,7 @@ try {
   await page.getByText(/No services are currently listed/).waitFor();
   await button('View samples').click();
   await page.getByText(/Sample catalog/).waitFor();
-  await page.locator('#services article').first().waitFor();
+  await page.locator('#services .category-card').first().waitFor();
   await page.goto('/admin');
   assert.ok(await button('Sign in').isEnabled());
   await page.getByRole('link', { name: 'Forgot password?' }).click();

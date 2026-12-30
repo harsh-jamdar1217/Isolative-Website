@@ -38,6 +38,10 @@ const capabilities = [
   ['protection', 'Protection & relays','calibration_safety_bg_1792396951705.webp'],
   ['switchgear', 'Switchgear testing','substation_pss_220kv_1791870045948.webp'],
   ['solar','Solar commissioning','solar_substation_inverter_bay_1791870081073.webp'],
+  ['motors','LT & HT motors','industry_manufacturing_1792227958610.webp'],
+  ['generators','LT & HT generators','thermal_power_plant_1792395479982.webp'],
+  ['cables','LT & HT cables','transmission_grid_india_1792395685133.webp'],
+  ['oil','Transformer oil','transformer_testing_feature_1791359094285.webp'],
   ['advanced','Advanced diagnostics','equipment_hero_substation_golden_hour_1792663159734.webp'],
 ];
 

@@ -28,7 +28,7 @@ const labels: Record<string, string> = {
   introduction: 'Homepage introduction',
   title: 'Service title',
   number: 'Service number',
-  category_label: 'Category label',
+  category_label: 'Category label (switchgear subgroup)',
   short_description: 'Summary',
   importance: 'Why it matters',
   detailed_overview: 'Technical overview',

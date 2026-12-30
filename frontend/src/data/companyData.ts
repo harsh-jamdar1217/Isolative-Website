@@ -2,6 +2,10 @@ export type ServiceCategoryKey =
   | 'transformer'
   | 'protection'
   | 'switchgear'
+  | 'motors'
+  | 'generators'
+  | 'cables'
+  | 'oil'
   | 'advanced'
   | 'solar';
 

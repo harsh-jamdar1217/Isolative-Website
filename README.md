@@ -6,6 +6,8 @@ The public site on `main` runs as a static React application. Node.js is needed 
 
 [Desktop](docs/design/desktop.jpg) · [Mobile](docs/design/mobile.jpg) · [Full homepage](docs/design/homepage.jpg) · [Service page](docs/design/service.jpg) · [Service page on mobile](docs/design/service-mobile.jpg)
 
+[Service categories](docs/design/services.jpg) · [Switchgear tests](docs/design/services-switchgear.jpg) · [Projects](docs/design/projects.jpg) · [Equipment](docs/design/equipment.jpg) · [Services on mobile](docs/design/services-mobile.jpg)
+
 ![Isolative Electricals homepage with a field engineer, transformer and links to services and projects](docs/design/desktop.jpg)
 
 These screenshots use the bundled catalog. The main field engineer image is an AI-generated illustration. Homepage counts reflect the entries in the selected catalog. Confirm equipment ratings, project details and permission to display client names and logos before launch.
@@ -42,9 +44,11 @@ After sign-in, **Overview** shows new submissions and publishing counts for your
 
 For a read-only check of the hosted staging catalog, run `npm run check:launch`. Review the [catalog and company details](docs/catalog-review.md) before approving publication.
 
+For an existing Supabase catalog, follow the [service category upgrade](supabase/README.md#service-category-upgrade) before importing the new service drafts.
+
 ## Visitor journeys
 
-- Search Services by test name or equipment and narrow the results by category. The URL preserves both filters. Open a service title for its scope, related tests and a shareable link such as `/services/transformer-tan-delta`.
+- Choose a category on Services, Projects or Equipment, or search across the entire section. Category links and search terms can be shared. On Services, open **Indoor & outdoor switchgear** to browse tests by equipment type. Open a service title for its scope, related tests and a shareable link such as `/services/transformer-tan-delta`.
 - Browse services, equipment, projects and industries. The quotation link carries the chosen item to Contact. Add your contact details and project scope, then select **Open email draft**. Review and send it in your email app.
 - On Careers, choose a job, review its responsibilities and add your experience, then select **Apply by email**. Attach the CV and send it in your email app.
 - The recipient is visible for visitors without a configured email client. Phone and WhatsApp links are also available on Contact.
