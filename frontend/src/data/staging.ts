@@ -3,11 +3,12 @@ declare const __TEST_FORMS__: boolean;
 declare const __CATALOG__: unknown;
 export const connected = Boolean(__CATALOG__);
 export const rehearsing = __TEST_FORMS__;
-// A new admin preview tab has its own session storage. Start it on actual public data.
+// Explicit staging links override the last catalog selected in this tab.
 if (rehearsing && connected) {
   const url = new URL(location.href);
-  if (url.searchParams.get('catalog') === 'published') {
-    sessionStorage.setItem('ie-catalog', 'published');
+  const catalog = url.searchParams.get('catalog');
+  if (catalog === 'published' || catalog === 'samples') {
+    sessionStorage.setItem('ie-catalog', catalog);
     url.searchParams.delete('catalog');
     history.replaceState(history.state, '', url);
   }

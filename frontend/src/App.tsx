@@ -42,7 +42,7 @@ export default function App() {
           {rehearsing&&<aside className="staging-bar">
             <strong>Test session</strong><span>{samples?'Sample catalog':'Published catalog'} · Forms stay in this tab</span>
             {connected && <button type="button" onClick={switchCatalog}>{samples?'View published data':'View samples'}</button>}
-            <a href="/admin">Staff sign-in</a>
+            {connected && <a href="/admin">Staff sign-in</a>}
           </aside>}
           <Header />
 

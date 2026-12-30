@@ -311,8 +311,8 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
             onClick={() => menu.current?.showModal()}><Menu size={22} /></button>
           <div className="staff-crumb">Staff portal <ChevronRight size={15} /><strong>{page?.name ?? 'Overview'}</strong></div>
           <BrandLogo className="staff-compact-logo" />
-          <a href={rehearsing ? "/?catalog=published" : "/"} target="_blank" rel="noopener" aria-label="View website">
-            <span>View website</span> <ArrowUpRight size={17} />
+          <a href={rehearsing ? "/?catalog=published" : "/"} target="_blank" rel="noopener" aria-label={rehearsing ? 'View published site' : 'View website'}>
+            <span>{rehearsing ? 'View published site' : 'View website'}</span> <ArrowUpRight size={17} />
           </a>
           <button onClick={() => end()} aria-label="Sign out"><LogOut size={17} /><span>Sign out</span></button>
         </header>
@@ -325,7 +325,13 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
           {rehearsing && (
             <div className="staff-staging">
               <FlaskConical size={17} />
-              <span><strong>Test mode</strong> · Sample forms stay in your browser. Staff edits save to Supabase and uploads are public.</span>
+              <div>
+                <strong>Test mode</strong> · The published site hides drafts. Forms stay in this browser.
+                Staff edits save to Supabase and uploads are public.
+                <div><a href="/services?catalog=samples" target="_blank" rel="noopener">
+                  Preview sample categories <ArrowUpRight size={16} />
+                </a></div>
+              </div>
             </div>
           )}
           <div key={key + (destination.reference ?? '') + (destination.newOnly ? '-new' : '')}>

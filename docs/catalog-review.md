@@ -36,6 +36,6 @@ The following proposed edits use the existing draft material. Confirm the engine
 
 1. In staging, use **View samples** to exercise enquiries, quotations and applications with fictional details. Each test produces two message previews in the browser. These tests create no inbox entries.
 2. Keep unapproved items as drafts. Saving company details or publishing listings writes to the real project and makes the record publicly readable. Save only approved details and publish at least one approved service before a hosted release.
-3. Open **View website** from the staff workspace. Check the **Published catalog** indicator, current listing counts and phone links. Confirm draft records stay hidden and quote buttons retain their topic.
+3. Open **View published site** from the staging staff workspace. Check the **Published catalog** indicator, current listing counts and phone links. Confirm draft records stay hidden and quote buttons retain their topic.
 4. Run `npm run check:launch`. It checks for published services, a saved profile when staff access is enabled and known unfinished phrases. The scan cannot validate business claims or permissions. Review empty pages and either supply approved content or leave them intentionally empty.
 5. Follow the [release checklist](release.md). Keep automated delivery disabled until independently approved and tested.

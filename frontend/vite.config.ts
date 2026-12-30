@@ -5,7 +5,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ mode, command }) => {
-  const env = loadEnv(mode, process.cwd());
+  // A local design review must work even with an empty hosted catalog or stale shell settings.
+  const review = command === 'serve' && mode === 'review';
+  const env: Record<string, string> = review ? {} : loadEnv(mode, process.cwd());
   const url = env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') || '';
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || '';
   if (
@@ -24,7 +26,7 @@ export default defineConfig(({ mode, command }) => {
   for (const flag of ['VITE_STAFF_PORTAL', 'VITE_MANAGED_CONTENT', 'VITE_TEST_FORMS']) {
     if (env[flag] && !['true', 'false'].includes(env[flag])) throw new Error(flag + ' must be true or false.');
   }
-  const rehearsal = command === 'serve' && mode === 'staging' && env.VITE_TEST_FORMS !== 'false';
+  const rehearsal = review || (command === 'serve' && mode === 'staging' && env.VITE_TEST_FORMS !== 'false');
   if (rehearsal && env.VITE_TURNSTILE_SITE_KEY) {
     throw new Error('Remove the live Turnstile key before testing forms.');
   }
@@ -36,6 +38,7 @@ export default defineConfig(({ mode, command }) => {
     collections.push('PROJECTS_LIST', 'CLIENTS_LIST', 'EQUIPMENT_LIST', 'INDUSTRIES_LIST');
   }
   return {
+    ...(review ? { envPrefix: [] } : {}),
     plugins: [react(), tailwindcss(), {
       name: 'omit-bundled-catalog',
       enforce: 'pre',

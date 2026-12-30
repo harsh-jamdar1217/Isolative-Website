@@ -69,6 +69,16 @@ try {
   await button('View samples').click();
   await page.getByText(/Sample catalog/).waitFor();
   await page.locator('#services .category-card').first().waitFor();
+  await button('View published data').click();
+  await page.getByText(/Published catalog/).waitFor();
+  await page.goto('/services?catalog=samples&category=switchgear');
+  await page.getByText(/Sample catalog/).waitFor();
+  assert.equal(new URL(page.url()).search, '?category=switchgear');
+  await page.getByText('Potential transformers (PT)', { exact: true }).click();
+  await page.getByText('Voltage Ratio Test', { exact: true }).waitFor();
+  await page.goto('/services');
+  await page.locator('.category-card').first().waitFor();
+  assert.equal(await page.locator('.category-card').count(), 8);
   await page.goto('/admin');
   assert.ok(await button('Sign in').isEnabled());
   await page.getByRole('link', { name: 'Forgot password?' }).click();

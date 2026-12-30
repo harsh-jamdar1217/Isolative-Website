@@ -24,11 +24,17 @@ npm run dev
 
 Open http://127.0.0.1:3000/. The frontend folder works independently.
 
+### Review the category layout on localhost
+
+From an updated checkout of `feat/launch-readiness`, run `npm run review` inside `frontend` after installing dependencies. Use the Services tab that opens. The server starts at port 3002 and tries the next available port when occupied. An old tab on 3000 or 3001 may still point to another checkout.
+
+The **Sample catalog** uses the local files, ignores hosted credentials and previews forms in the browser. Staff sign-in is disabled in this mode. Check for eight categories on Services, five on Projects and seven on Equipment. For a browser check, run `node tests/review.mjs` from a second terminal in `frontend` with Playwright Chromium installed. Set `REVIEW_PORT` if the preview selected another port.
+
 ## Private test session
 
 From `frontend` run `npm run staging`. Open http://127.0.0.1:3000/ and use **Fill sample details** on Contact or Careers. Submit fictional details to preview the visitor and staff emails. Each reference starts with IE-TEST. The test adapter runs in the browser, with no Turnstile, Resend, inbox writes or actual delivery. Reloading discards the previews. The production build excludes the test adapter.
 
-For the hosted database and staff portal, see [staging configuration](supabase/README.md#connect-a-frontend-preview). The public view starts with the bundled examples. **View published data** switches this tab to the hosted catalog, where unpublished records remain hidden. **View website** in the staff workspace opens the published catalog in a new tab. Staff edits and uploads use the actual project. In a second terminal run `npm run test:staging` after installing Chromium to check all three forms and the configured sign-in page.
+For the hosted database and staff portal, see [staging configuration](supabase/README.md#connect-a-frontend-preview). The public view starts with the bundled examples. **View published data** switches this tab to the hosted catalog, where unpublished records remain hidden. **View published site** in the staging staff workspace opens the published catalog in a new tab. **Preview sample categories** opens the bundled Services page even after viewing published data. Open `/services?catalog=samples` directly in staging to restore the samples in a tab. Staff edits and uploads use the actual project. In a second terminal run `npm run test:staging` after installing Chromium to check all three forms and the configured sign-in page.
 
 ### Staff workspace
 
