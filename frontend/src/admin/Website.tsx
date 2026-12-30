@@ -1,4 +1,5 @@
 import { publicationError } from '../data/publication.js';
+import { useCategoryFilter } from './CategoryFilter';
 import { usePublicationFilter } from './PublicationFilter';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ArrowLeft, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
@@ -16,13 +17,8 @@ const names = {
 };
 const pages = ['about', 'services', 'industries', 'equipment', 'projects', 'careers', 'contact'];
 const choices = {
-  category: {
-    msedcl: 'MSEDCL',
-    solar: 'Solar',
-    substation: 'Substation',
-    railway: 'Railway',
-    'sugar-cogen': 'Sugar & cogeneration',
-  },
+  category: Object.fromEntries(Object.values(defaults.CATEGORY_INTRO_CONFIG)
+    .filter(c => c.id !== 'all').map(c => [c.id, c.tabLabel])),
   sector: {
     'power-oem': 'Power & OEM',
     industrial: 'Industrial',
@@ -247,7 +243,15 @@ function Collection({ kind, token }: { kind: Kind; token: string }) {
   const [query, search] = useState('');
   const [editing, edit] = useState<Entry>();
   const [version, reload] = useState(0);
-  const publication = usePublicationFilter(rows);
+  const key = kind === 'equipment' ? 'group' : kind === 'project' ? 'category' : undefined;
+  const labels = key && choices[key];
+  const categoryName = (row: Entry) => key && labels?.[String(row.data[key])];
+  const searched = rows?.filter(row =>
+    [row.title, row.id, categoryName(row), row.data.location, row.data.manufacturer, row.data.supportedTests]
+      .join(' ').toLowerCase().includes(query.trim().toLowerCase())
+  );
+  const category = useCategoryFilter(searched, labels, row => key ? String(row.data[key]) : '');
+  const publication = usePublicationFilter(category.filtered);
   const [plural, single] = names[kind];
   useEffect(() => {
     let active = true;
@@ -291,15 +295,14 @@ function Collection({ kind, token }: { kind: Kind; token: string }) {
           if (note) {
             search('');
             publication.clear();
+            category.clear();
             refresh(note);
           }
         }}
       />
     );
   }
-  const filtered = rows?.filter(publication.matches).filter((row) =>
-    (row.title + ' ' + row.id).toLowerCase().includes(query.trim().toLowerCase())
-  );
+  const filtered = category.filtered?.filter(publication.matches);
   return (
     <>
       <div className='staff-tools collection-tools'>
@@ -310,6 +313,7 @@ function Collection({ kind, token }: { kind: Kind; token: string }) {
           value={query}
           onChange={(e) => search(e.target.value)}
         />
+        {category.control}
         {publication.control}
         <button onClick={() => refresh()}>
           <RefreshCw size={16} />Refresh
@@ -323,7 +327,7 @@ function Collection({ kind, token }: { kind: Kind; token: string }) {
               title: '',
               image_path: '',
               image_alt: '',
-              data: {},
+              data: key && category.selected ? { [key]: category.selected } : {},
               published: false,
               display_order: (rows?.at(-1)?.display_order ?? -1) + 1,
             })}
@@ -354,7 +358,8 @@ function Collection({ kind, token }: { kind: Kind; token: string }) {
                   {row.published ? 'Published' : 'Draft'}
                 </span>
                 <strong>{row.title}</strong>
-                <small>{row.id}</small>
+                {publication.issues.get(row) && <small className="staff-review">{publication.issues.get(row)}</small>}
+                <small>{categoryName(row) && <b>{categoryName(row)} · </b>}{row.id}</small>
               </button>
             ))}
           </div>

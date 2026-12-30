@@ -49,6 +49,9 @@ export default defineConfig(({ mode, command }) => {
     define: {
       __TEST_FORMS__: rehearsal,
       __SERVICE_ICONS__: JSON.stringify(icons),
+      __SWITCHGEAR_GROUPS__: JSON.stringify([...new Set(seed.SERVICES_LIST
+        .filter((item: { category: string }) => item.category === 'switchgear')
+        .map((item: { categoryLabel: string }) => item.categoryLabel))]),
       __SERVICE_IMAGES__: JSON.stringify(
         ['images', 'aistudio'].flatMap((folder) =>
           readdirSync('public/assets/' + folder).filter((name) => /^[\w.-]+\.webp$/i.test(name)).map((name) =>

@@ -1,4 +1,5 @@
 import { publicationError } from '../data/publication.js';
+import { useCategoryFilter } from './CategoryFilter';
 import { usePublicationFilter } from './PublicationFilter';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ArrowLeft, ChevronRight, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
@@ -28,7 +29,6 @@ const labels: Record<string, string> = {
   introduction: 'Homepage introduction',
   title: 'Service title',
   number: 'Service number',
-  category_label: 'Category label (switchgear subgroup)',
   short_description: 'Summary',
   importance: 'Why it matters',
   detailed_overview: 'Technical overview',
@@ -55,7 +55,6 @@ const fields = {
   services: [
     'title',
     'number',
-    'category_label',
     'short_description',
     'detailed_overview',
     'importance',
@@ -72,12 +71,47 @@ const fields = {
   ],
 };
 const categories = defaults.FILTER_TABS.filter((item) => item.id !== 'all');
+const categoryNames = Object.fromEntries(categories.map(c => [c.id, c.shortLabel]));
+declare const __SWITCHGEAR_GROUPS__: string[];
 declare const __SERVICE_ICONS__:string[];
 const icons=__SERVICE_ICONS__;
 const name = (r: Row) => String(r.title || r.position || r.company || '');
 type Props = { token: string; table: Table };
 
-function Editor({ token, table, row, finish }: { row: Row; finish: (result?: string) => void } & Props) {
+function ServiceCategory({ row, groups }: { row: Row; groups: string[] }) {
+  const [category, choose] = useState(String(row.category || 'transformer'));
+  // Keep unsaved labels with the category they belong to if the editor switches back.
+  const [labels, update] = useState<Record<string, string>>(
+    row.category_label ? { [category]: String(row.category_label) } : {},
+  );
+  const switchgear = category === 'switchgear';
+  const label = labels[category] ?? (switchgear ? '' : categoryNames[category]);
+  return <>
+    <label>
+      Category<select name="category" value={category} onChange={e => choose(e.target.value)}>
+        {categories.map(c => <option key={c.id} value={c.id}>{c.shortLabel}</option>)}
+      </select>
+    </label>
+    <label>
+      {switchgear ? 'Switchgear subgroup' : 'Category label'}
+      <input name="category_label" required maxLength={140} list={switchgear ? 'switchgear-groups' : undefined}
+        placeholder={switchgear ? 'Choose a group or type a new one' : undefined}
+        aria-describedby={switchgear ? 'subgroup-help' : undefined}
+        value={label} onChange={e => update({ ...labels, [category]: e.target.value })} />
+    </label>
+    {switchgear && <>
+      <datalist id="switchgear-groups">
+        {groups.map(group => <option key={group} value={group} />)}
+      </datalist>
+      <small id="subgroup-help" className="staff-wide">
+        Services with the same subgroup appear together. Use Voltage Ratio Test for potential transformers
+        and Current Ratio Test for current transformers.
+      </small>
+    </>}
+  </>;
+}
+
+function Editor({ token, table, row, groups, finish }: { row: Row; groups: string[]; finish: (result?: string) => void } & Props) {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
@@ -196,11 +230,7 @@ function Editor({ token, table, row, finish }: { row: Row; finish: (result?: str
         )}
         {service && (
           <>
-            <label>
-              Category<select name='category' defaultValue={String(row.category || 'transformer')}>
-                {categories.map((c) => <option key={c.id} value={c.id}>{c.shortLabel}</option>)}
-              </select>
-            </label>
+            <ServiceCategory row={row} groups={groups} />
             <label>
               Icon<select name='icon_name' defaultValue={String(row.icon_name || 'Transformer')}>
                 {icons.map((i) => <option key={i}>{i}</option>)}
@@ -287,9 +317,15 @@ function Editor({ token, table, row, finish }: { row: Row; finish: (result?: str
 export function Content({ token, table }: Props) {
   const company = table === 'company_profile';
   const [rows, setRows] = useState<Row[]>();
-  const publication = usePublicationFilter(rows);
+  const service = table === 'services';
   const [selected, edit] = useState<Row>();
   const [term, search] = useState('');
+  const searched = rows?.filter(r =>
+    [name(r), r.id, r.category_label, categoryNames[String(r.category)], r.key_activities]
+      .join(' ').toLowerCase().includes(term.trim().toLowerCase())
+  );
+  const category = useCategoryFilter(searched, service ? categoryNames : undefined, r => String(r.category));
+  const publication = usePublicationFilter(category.filtered);
   const [error, fail] = useState('');
   const [notice, announce] = useState('');
   const [version, reload] = useState(0);
@@ -314,10 +350,11 @@ export function Content({ token, table }: Props) {
     if (result) {
       search('');
       publication.clear();
+      category.clear();
       reload((n) => n + 1);
     }
   }
-  const filtered = rows?.filter(publication.matches).filter((r) => (name(r) + ' ' + r.id).toLowerCase().includes(term.trim().toLowerCase()));
+  const filtered = category.filtered?.filter(publication.matches);
   return (
     <>
       {notice && <p className='staff-note' role='status'>{notice}</p>}
@@ -332,6 +369,9 @@ export function Content({ token, table }: Props) {
         : company || selected
         ? (
           <Editor
+            groups={service ? [...new Set([...__SWITCHGEAR_GROUPS__, ...rows
+              .filter(r => r.category === 'switchgear' && r.category_label)
+              .map(r => String(r.category_label))])] : []}
             row={selected || rows[0] || { id: 'main', ...originalProfile }}
             token={token}
             table={table}
@@ -345,9 +385,10 @@ export function Content({ token, table }: Props) {
                 type='search'
                 value={term}
                 onChange={(e) => search(e.target.value)}
-                placeholder='Search by title or ID'
+                placeholder={service ? 'Search services, tests or IDs' : 'Search by title or ID'}
                 aria-label='Search listings'
               />
+              {category.control}
               {publication.control}
               <button onClick={() => reload((n) => n + 1)}>
                 <RefreshCw size={16} /> Refresh
@@ -356,7 +397,7 @@ export function Content({ token, table }: Props) {
                 className='staff-primary'
                 onClick={() => {
                   announce('');
-                  edit({ id: '', display_order: rows.length + 1 });
+                  edit({ id: '', display_order: rows.length + 1, category: category.selected });
                 }}
               >
                 <Plus size={18} />
@@ -377,8 +418,9 @@ export function Content({ token, table }: Props) {
                   <span className={'staff-badge ' + (r.published ? 'published' : '')}>
                     {r.published ? 'Published' : 'Draft'}
                   </span>
-                  <small>{r.id}</small>
+                  <small>{service && <b>{r.category_label} · </b>}{r.id}</small>
                   <ChevronRight size={16} />
+                  {publication.issues.get(r) && <small className="staff-review">{publication.issues.get(r)}</small>}
                 </button>
               ))}
             </div>

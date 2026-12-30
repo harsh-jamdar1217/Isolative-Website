@@ -116,7 +116,10 @@ body:has(.staff-drawer[open]) {overflow:hidden}
 .staff-tools form,.staff-tools>input[type=search] {position:relative;flex:1 1 260px;max-width:520px}
 .staff-tools form input[type=search] {padding-right:44px}
 .staff-tools form button {position:absolute;right:1px;width:44px}
-.staff-tools select {width:auto;text-transform:capitalize}
+.staff-tools select {width:auto;max-width:100%;text-transform:capitalize}
+.staff-tools.collection-tools select {text-transform:none;text-overflow:ellipsis}
+.staff-tools.collection-tools:has([aria-label="Filter by category"])>input[type=search] {min-width:180px;flex-basis:180px}
+.staff-list small b,.staff-cards small b {color:#234978;font-weight:650}
 .staff-tools>button {background:white;border:1px solid var(--rule);padding:10px 16px}
 .staff-tools>button:last-child {margin-left:auto}
 .staff-box {background:white;border:1px solid var(--rule);border-radius:13px;overflow:hidden;min-width:0;box-shadow:0 2px 4px #172e4e05}
@@ -183,6 +186,7 @@ body:has(.staff-drawer[open]) {overflow:hidden}
 .staff-cards button:hover {border-color:#245382;box-shadow:0 4px 16px #2035550f}
 .staff-cards strong,.staff-cards small {max-width:100%}
 .staff-cards small {font-weight:500;margin-top:auto}
+.staff small.staff-review {grid-column:1/-1;color:#913608;background:#fff0e5;padding:6px 10px;border-radius:6px;font-weight:550}
 .staff-cards img {width:100%;height:145px;object-fit:cover;border-radius:6px;margin-bottom:8px}
 .staff-cards img.instrument {object-fit:contain}
 .staff-cards img.logo {object-fit:contain;padding:20px}
@@ -246,6 +250,8 @@ body:has(.staff-drawer[open]) {overflow:hidden}
   .staff-list>button small {font-size:12px}
   .staff-list>button small+small {grid-column:1/-1}
   .staff-tools select {flex:1;min-width:142px}
+  .staff-tools.collection-tools:has([aria-label="Filter by category"])>input[type=search],
+  .staff-tools.collection-tools select[aria-label="Filter by category"] {flex-basis:100%;min-width:0}
   .staff-tools.collection-tools>button:last-child {flex:auto}
 }
 @media(max-width:389px) {

@@ -22,6 +22,7 @@ const row = (obj, i) => ({
   ),
 });
 const tables = { services: SERVICES_LIST.map(row), job_openings: CAREER_OPENINGS.map(row), company_profile: [] };
+tables.services[1].short_description = 'Test note to be confirmed';
 const entries = (kind, rows) =>
   rows.map(({ id, name, projectName, imageUrl, image, imageAlt, ...data }, i) => ({
     kind,
@@ -206,6 +207,9 @@ try {
       if (url.searchParams.get('select') === 'published') return reply(rows.map(({ published }) => ({ published })));
       return reply(rows);
     }
+    if (table === 'services' && body?.category === 'motors') {
+      return reply({ code: '23514', message: 'violates check constraint "services_category_check"' }, 400);
+    }
     if (req.method() === 'POST') {
       rows.push({ ...body, revision: 1 });
       return reply([rows.at(-1)], 201);
@@ -304,6 +308,40 @@ try {
   await page.getByText('No matching listings.').waitFor();
   await field('Publication status').selectOption('draft');
   await page.getByText(SERVICES_LIST[0].title, { exact: true }).waitFor();
+  const categories = field('Filter by category');
+  await field('Publication status').selectOption('review');
+  await page.getByText('Replace “to be confirmed” before publishing.').waitFor();
+  assert.equal(await page.locator('.staff-list button').count(), 1);
+  await field('Publication status').selectOption('draft');
+  await categories.selectOption('switchgear');
+  assert.equal(await page.locator('.staff-list button').count(), 19);
+  await field('Search listings').fill('voltage ratio test');
+  const pt = SERVICES_LIST.find(item => item.id === 'potential-transformer-testing');
+  await page.getByText(pt.title, { exact: true }).waitFor();
+  assert.equal(await page.locator('.staff-list button').count(), 1);
+  await page.setViewportSize({ width: 1440, height: 930 });
+  assert.equal(await categories.locator('option:checked').textContent(), 'Switchgear (1)');
+  await checkLayout('service-filter');
+  await btn('New service').click();
+  assert.equal(await field('Category').inputValue(), 'switchgear');
+  assert.equal(await field('Switchgear subgroup').inputValue(), '');
+  assert.equal(await page.locator('#switchgear-groups option').count(), 11);
+  await field('Switchgear subgroup').fill('Test subgroup');
+  await field('Category').selectOption('oil');
+  assert.equal(await field('Category label').inputValue(), 'Transformer oil');
+  await field('Category').selectOption('switchgear');
+  assert.equal(await field('Switchgear subgroup').inputValue(), 'Test subgroup');
+  await btn('Back to list').click();
+  await page.getByText(pt.title, { exact: true }).click();
+  assert.equal(await field('Switchgear subgroup').inputValue(), pt.categoryLabel);
+  await checkLayout('switchgear-editor');
+  await field('Category').selectOption('motors');
+  await btn('Save changes').click();
+  await page.getByRole('alert').filter({ hasText: 'service category update' }).waitFor();
+  assert.equal(await field('Service title').inputValue(), pt.title);
+  await btn('Back to list').click();
+  assert.equal(await categories.inputValue(), 'switchgear');
+  await page.setViewportSize({ width: 390, height: 844 });
   await btn('Open navigation').click();
   await btn('Overview').click();
   await page.setViewportSize({ width: 1440, height: 930 });
@@ -414,6 +452,13 @@ try {
   await page.getByText('Changes saved.').waitFor();
   assert.equal(tables.site_entries.at(-1).published, true);
   await btn('Projects').click();
+  await page.getByText(PROJECTS_LIST[0].projectName, { exact: true }).waitFor();
+  await categories.selectOption('railway');
+  await page.getByText('No matches.').waitFor();
+  await btn('New project').click();
+  assert.equal(await field('Project filter').inputValue(), 'railway');
+  await btn('Back to projects').click();
+  await categories.selectOption(PROJECTS_LIST[0].category);
   await page.getByText(PROJECTS_LIST[0].projectName, { exact: true }).click();
   await field('Project name').fill('Published test project');
   await field('Scope of work').fill('Details will be updated soon.');
@@ -451,6 +496,12 @@ try {
   await page.getByText('Changes saved.').waitFor();
   await btn('Equipment').click();
   await page.getByText(EQUIPMENT_LIST[0].name, { exact: true }).waitFor();
+  await categories.selectOption('protection');
+  assert.equal(await page.locator('.staff-cards button').count(), 3);
+  await btn('New equipment').click();
+  assert.equal(await field('Equipment filter').inputValue(), 'protection');
+  await btn('Back to equipment').click();
+  await categories.selectOption('');
   await checkLayout('library');
   await page.getByText(EQUIPMENT_LIST[0].name, { exact: true }).click();
   await field('Published on the website').check();

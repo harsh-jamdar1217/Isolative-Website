@@ -42,7 +42,10 @@ export async function request<T>(token: string, path: string, method = 'GET', bo
     throw new ApiError('Your session has expired.');
   }
   if (!res.ok) {
-    const code = (await res.json().catch(() => ({}))).code;
+    const { code, message } = await res.json().catch(() => ({})) ?? {};
+    if (code === '23514' && String(message).includes('services_category_check')) {
+      throw new ApiError('This category is unavailable in this database. Ask the administrator to apply the service category update.');
+    }
     if (code === 'P0002') {
       throw new ApiError('This record has changed or is no longer available. Refresh the list.');
     }

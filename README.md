@@ -32,7 +32,7 @@ For the hosted database and staff portal, see [staging configuration](supabase/R
 
 ### Staff workspace
 
-[Desktop overview](docs/design/staff-overview.jpg) · [Phone overview](docs/design/staff-overview-mobile.jpg) · [Inbox](docs/design/staff-inbox.jpg) · [Setup and permissions](supabase/dashboard.md)
+[Category review](supabase/dashboard.md#reviewing-categories) · [Desktop overview](docs/design/staff-overview.jpg) · [Phone overview](docs/design/staff-overview-mobile.jpg) · [Inbox](docs/design/staff-inbox.jpg) · [Setup and permissions](supabase/dashboard.md)
 
 Keep the hosted staging settings in the ignored `frontend/.env.staging.local` file so reopening the terminal preserves the configuration. From `frontend` on Windows, run the following to keep port 3001 for the local password recovery redirect.
 

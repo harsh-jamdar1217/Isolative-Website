@@ -26,6 +26,17 @@ A person can have multiple memberships. An authenticated account without a membe
 
 The portal tracks quotations through the sales workflow. Staff still prepare and send prices themselves. No pricing engine, invoice generation or visitor file upload is included. Visitor forms continue to use [email drafts](intake.md), so those drafts do not populate the inbox.
 
+## Reviewing categories
+
+[Service search](../docs/design/staff-service-filter.jpg) · [Phone layout](../docs/design/staff-service-filter-mobile.jpg) · [Switchgear editor](../docs/design/staff-switchgear-editor.jpg)
+
+In **Services** or **Website library → Projects / Equipment**, choose a category and a publication status. Search first to narrow the category counts. The publication counts reflect both the search and the selected category. Creating a record starts it in the selected category. Returning without saving keeps the filters.
+
+- Search services by test, subgroup, name or ID. Project search also checks locations. Equipment search includes manufacturers and supported tests.
+- For switchgear, choose an existing subgroup or enter a new name. Matching names group services together. Keep **Voltage Ratio Test** under potential transformers and **Current Ratio Test** under current transformers.
+- Choose **Needs review** to find known editing notes and unsupported guarantees. A message beside each flagged listing identifies the wording. This check cannot confirm technical accuracy or permission to publish.
+- The staff list reads the connected database even in test mode. Sample entries on the public site do not create staff records. The [service category upgrade](README.md#service-category-upgrade) is required before saving motor, generator, cable or transformer oil services in an older database.
+
 ## Editing content
 
 - Choose a permanent URL ID in lowercase letters, numbers and hyphens. New listings start as drafts. Select **Published on the website** and save to make one visible in the connected catalog. Clear the checkbox to withdraw it.
