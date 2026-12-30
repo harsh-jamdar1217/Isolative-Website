@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Staff password reset | Isolative Electricals</title>
+  <style>
+    * { box-sizing:border-box }
+    body { background:#102339; color:#142840; font:1rem/1.55 system-ui,sans-serif; margin:0;
+      min-height:100svh; display:grid; place-items:center; padding:1rem }
+    main { width:min(100%,28rem); padding:clamp(1.25rem,5vw,2.5rem); background:white;
+      border-top:5px solid #f47630; border-radius:12px }
+    strong { color:#a43806; font-size:.85rem; letter-spacing:.05em; text-transform:uppercase }
+    h1 { font-size:1.65rem; margin:.4rem 0 }
+    input,button { font:inherit; width:100%; padding:.7rem; border:1px solid #8493a3; border-radius:6px;
+      margin:.25rem 0 1rem }
+    button { background:#12385e; color:white; cursor:pointer; font-weight:600 }
+    button:disabled { opacity:.65; cursor:wait }
+    a { color:#154e85 }
+    #status { overflow-wrap:anywhere }
+  </style>
+</head>
+<body>
+  <main>
+    <strong>Isolative Electricals</strong>
+    <h1>Reset staff password</h1>
+    <p id="status" role="status">Checking local setup…</p>
+    <form id="request" hidden method="post">
+      <label>Staff email<input id="email" type="email" autocomplete="username" required></label>
+      <button>Send reset email</button>
+    </form>
+    <form id="update" hidden method="post">
+      <label>New password (12 or more characters)<input id="password" type="password" autocomplete="new-password" minlength="12" required></label>
+      <label>Confirm password<input id="confirm" type="password" autocomplete="new-password" minlength="12" required></label>
+      <button>Save new password</button>
+    </form>
+    <a href="/admin">Back to staff sign-in</a>
+  </main>
+  <script type="module">
+    import { AuthClient } from '@supabase/auth-js';
+
+    const el = id => document.getElementById(id);
+    const say = text => { el('status').textContent = text; };
+    const request = el('request');
+    const update = el('update');
+    const env = import.meta.env;
+    const callback = location.origin + location.pathname;
+    const params = new URLSearchParams(location.search);
+    const code = params.get('code');
+    const failed = params.has('error') || !!location.hash;
+    const clearURL = () => history.replaceState(null, '', location.pathname);
+    const expired = 'The link is invalid or expired. Request a new link and open it in this same browser profile.';
+
+    // Only the PKCE verifier crosses tabs. Session tokens stay in page memory.
+    const memory = new Map();
+    const storage = {
+      getItem: k => k.endsWith('-code-verifier') ? localStorage.getItem(k) : memory.get(k) ?? null,
+      setItem(k, v) {
+        if (k.endsWith('-code-verifier')) localStorage.setItem(k, v);
+        else memory.set(k, v);
+      },
+      removeItem(k) {
+        if (k.endsWith('-code-verifier')) localStorage.removeItem(k);
+        else memory.delete(k);
+      }
+    };
+
+    function onSubmit(form, run) {
+      const button = form.querySelector('button');
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (button.disabled || form.hidden) return;
+        button.disabled = true;
+        try { await run(); }
+        catch { say('Could not reach the authentication service. Check your connection and try again.'); }
+        finally { button.disabled = false; }
+      };
+    }
+
+    async function start() {
+      if (!env.DEV || env.MODE !== 'staging' || env.VITE_STAFF_PORTAL !== 'true' ||
+          !env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+          location.hostname !== '127.0.0.1' || !window.crypto?.subtle) {
+        clearURL();
+        say('Open this page on 127.0.0.1 using the configured staging server.');
+        return;
+      }
+      const auth = new AuthClient({
+        url: env.VITE_SUPABASE_URL.replace(/\/$/, '') + '/auth/v1',
+        headers: { apikey: env.VITE_SUPABASE_PUBLISHABLE_KEY },
+        flowType: 'pkce', storageKey: 'ie-staff-recovery', storage,
+        persistSession: true, autoRefreshToken: false, detectSessionInUrl: false,
+      });
+      const close = async () => {
+        try { await auth.signOut({ scope: 'local' }); } catch { /* Clear local state even if offline. */ }
+        finally { memory.clear(); }
+      };
+      onSubmit(request, async () => {
+        say('Requesting a reset link…');
+        const { error } = await auth.resetPasswordForEmail(el('email').value.trim(), { redirectTo: callback });
+        if (error) {
+          say(error.status === 429 ? 'Too many requests. Wait before requesting another email.' :
+            'Could not send the reset email. Check Supabase Auth email delivery settings.');
+          return;
+        }
+        request.hidden = true;
+        say('If the address is eligible, a link will arrive by email. Open the latest link in this same browser profile. Keep the local server running.');
+      });
+      if (code && !failed) {
+        say('Checking your reset link…');
+        let result;
+        try { result = await auth.exchangeCodeForSession(code); }
+        finally { clearURL(); }
+        if (!result.error && result.data?.session && result.data.redirectType === 'recovery') {
+          say('Choose a unique password for ' + result.data.user.email + '.');
+          onSubmit(update, async () => {
+            const password = el('password').value;
+            if (password.length < 12 || password !== el('confirm').value) {
+              say('Use 12 or more characters and enter the same password twice.');
+              return;
+            }
+            say('Saving…');
+            const { error } = await auth.updateUser({ password });
+            if (error) {
+              if (['same_password', 'weak_password'].includes(error.code)) {
+                say('Choose a stronger password that differs from your previous password.');
+                return;
+              }
+              update.reset();
+              update.hidden = true;
+              await close();
+              request.hidden = false;
+              say('The password could not be updated. Check the account settings or request a new link.');
+              return;
+            }
+            update.reset();
+            update.hidden = true;
+            await close();
+            say('Password saved. Return to staff sign-in and use your new password.');
+          });
+          update.hidden = false;
+          return;
+        }
+        if (result.data?.session) await close();
+      }
+      clearURL();
+      say(code || failed ? expired : 'Enter your staff email to request a private reset link.');
+      request.hidden = false;
+    }
+    start().catch(() => {
+      clearURL();
+      say('Unable to start recovery. Check browser storage and connectivity, then reopen the reset page.');
+    });
+  </script>
+</body>
+</html>
