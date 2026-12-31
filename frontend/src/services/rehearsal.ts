@@ -10,6 +10,7 @@ export async function rehearse(input: object, topic: string) {
   const origin = 'https://example.test';
   const address = 'sample@example.org';
   const settings = {
+    enabled: true, // Only the in-memory adapter below receives these calls.
     url: origin,
     origin,
     key: 'test',

@@ -16,6 +16,7 @@
     "build:hosted": "node scripts/require-hosted.mjs && npm run build:release",
     "build:release": "tsc && vite build && node scripts/pages.mjs --release && node tests/release.mjs",
     "test:staff": "node tests/admin.mjs",
+    "test:hosted": "node tests/hosted.mjs",
     "test:catalog": "node tests/catalog.mjs",
     "preview": "vite preview",
     "lint": "tsc --noEmit && eslint src",

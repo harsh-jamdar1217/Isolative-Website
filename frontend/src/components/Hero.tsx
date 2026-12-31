@@ -4,15 +4,17 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useSite } from '../data/site';
 
 export function Hero() {
-  const { PAGE_TEXT: {Hero: copy}, PAGE_IMAGES: images, introduction } = useSite();
+  const { PAGE_TEXT: {Hero: copy}, PAGE_IMAGES: images, introduction, PROJECTS_LIST, INDUSTRIES_LIST, EQUIPMENT_LIST } = useSite();
   const [index, select] = useState(0);
   const slides = [
     { image: images.fieldEngineer, eyebrow: 'High voltage engineering', line: 'Electrical Testing', end: 'Commissioning',
       text: introduction, path: '/services', link: copy.Explore_Services },
     { image: images.heroSubstationImg, eyebrow: 'Substation services', line: 'Protection Testing', end: 'Diagnostics',
-      text: 'From relay injection to trip circuit checks, we verify how protection systems respond before energisation.', path: '/equipment', link: 'Our Equipment' },
+      text: 'From relay injection to trip circuit checks, we verify how protection systems respond before energisation.', path: EQUIPMENT_LIST.length ? '/equipment' : '/services?category=protection',
+      link: EQUIPMENT_LIST.length ? 'Our Equipment' : 'Relay testing' },
     { image: images.solarField, eyebrow: 'Renewable energy', line: 'Solar Plants', end: 'Grid Integration',
-      text: 'We test inverter transformers, switchyards and grid connections for solar power projects.', path: '/industries', link: 'Our Industries' },
+      text: 'We test inverter transformers, switchyards and grid connections for solar power projects.', path: INDUSTRIES_LIST.length ? '/industries' : '/services?category=solar',
+      link: INDUSTRIES_LIST.length ? 'Our Industries' : 'Solar testing' },
   ];
   const slide = slides[index];
   return <section className="feature" aria-roledescription="carousel" aria-label="Engineering capabilities">
@@ -24,7 +26,7 @@ export function Hero() {
         <p className="feature-summary">{slide.text}</p>
         <div className="feature-links">
           <Link className="action action-orange" to={slide.path}>{slide.link}<ArrowRight size={19}/></Link>
-          <Link className="action action-outline" to="/projects">Our Projects<ArrowUpRight size={18}/></Link>
+          <Link className="action action-outline" to={PROJECTS_LIST.length ? "/projects" : "/contact"}>{PROJECTS_LIST.length ? "Our Projects" : "Contact us"}<ArrowUpRight size={18}/></Link>
         </div>
       </div>
       <div className="feature-foot">

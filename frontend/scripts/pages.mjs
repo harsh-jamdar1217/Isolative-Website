@@ -1,10 +1,12 @@
 import { checkPublication, readPublicCatalog } from './catalog.mjs';
+import { directoryVisible } from '../src/data/publication.js';
 import { pageSchema } from '../src/data/metadata.js';
 import { readFile, writeFile, mkdir, copyFile, readdir } from 'node:fs/promises';
 import { loadEnv } from 'vite';
+import { output as out } from '../scripts/output.mjs';
 
 const { SEO: pages, SERVICES_LIST, SITE_CONFIG } = JSON.parse(await readFile('src/data/site.json', 'utf8'));
-const template = await readFile('dist/index.html', 'utf8');
+const template = await readFile(`${out}/index.html`, 'utf8');
 const env = loadEnv('production', process.cwd());
 const url = env.VITE_SITE_URL?.trim();
 if (url && !/^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(url)) {
@@ -12,10 +14,11 @@ if (url && !/^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(url)) {
 }
 const origin = url ? new URL(url).origin : '';
 if (process.argv.includes('--release') && !origin) throw new Error('Set VITE_SITE_URL to the public HTTPS origin for release.');
-const assets=await readdir('dist/assets');
+const assets=await readdir(`${out}/assets`);
 const headingFont=assets.find(name=>name.startsWith('plus-jakarta-sans-latin-wght-') && name.endsWith('.woff2'));
 // Only generate share metadata from the same public catalog the visitor sees.
 let catalog = SERVICES_LIST;
+let counts = {};
 const catalogOrigin = env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '');
 const release = process.argv.includes('--release');
 let company = SITE_CONFIG.companyName;
@@ -24,6 +27,7 @@ if (catalogOrigin) {
   if (release) checkPublication(result);
   company = result.profile?.company ?? company;
   catalog = result.catalog;
+  counts = result.counts;
 } else if (release) {
   console.warn('Static release uses bundled content. Confirm approval of all records before deployment.');
 }
@@ -37,7 +41,7 @@ function escapeHtml(value) {
 pages['/admin'] = {title:'Staff portal',description:'Staff sign-in for Isolative Electricals.'};
 const urls = [];
 for (const [path, {title: name, description: summary}] of Object.entries(pages)) {
-  const hidden = path === '/404' || path === '/admin';
+  const hidden = path === '/404' || path === '/admin' || !directoryVisible(path, counts);
   const description = escapeHtml(summary);
   const title = escapeHtml(name) + ' | Isolative Electricals';
   const canonical = origin + path;
@@ -58,37 +62,37 @@ for (const [path, {title: name, description: summary}] of Object.entries(pages))
   if (html.split('content="' + description + '"').length !== 4 || !html.includes('rel="canonical" href="' + canonical + '"')) {
     throw new Error('Missing route metadata for ' + path);
   }
-  const dir = path === '/' ? 'dist' : 'dist' + path;
+  const dir = path === '/' ? out : out + path;
   await mkdir(dir, { recursive: true });
   await writeFile(dir + '/index.html', html);
 }
-await copyFile('dist/404/index.html', 'dist/404.html');
+await copyFile(`${out}/404/index.html`, `${out}/404.html`);
 for (const [alias, target] of [['our-equipment', 'equipment'], ['industries-we-serve', 'industries']]) {
-  await mkdir('dist/' + alias, { recursive: true });
-  await copyFile('dist/' + target + '/index.html', 'dist/' + alias + '/index.html');
+  await mkdir(`${out}/` + alias, { recursive: true });
+  await copyFile(`${out}/` + target + '/index.html', `${out}/` + alias + '/index.html');
 }
 let robots = 'User-agent: *\nAllow: /\n';
 if (origin) {
   robots += 'Sitemap: ' + origin + '/sitemap.xml\n';
-  await writeFile('dist/sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+  await writeFile(`${out}/sitemap.xml`, '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
     urls.map(loc => '<url><loc>' + loc + '</loc></url>').join('') + '</urlset>');
 } else {
   console.warn('Preview build without sitemap. Set VITE_SITE_URL before public release.');
 }
-await writeFile('dist/robots.txt', robots);
+await writeFile(`${out}/robots.txt`, robots);
 for (const family of ['public-sans', 'plus-jakarta-sans', 'jetbrains-mono']) {
-  await copyFile('node_modules/@fontsource-variable/' + family + '/LICENSE', 'dist/' + family + '-LICENSE.txt');
+  await copyFile('node_modules/@fontsource-variable/' + family + '/LICENSE', `${out}/` + family + '-LICENSE.txt');
 }
 
 if (origin) {
-  const base = await readFile('dist/_headers','utf8');
-  await writeFile('dist/_headers',base.replace('/*\n','/*\n  Strict-Transport-Security: max-age=31536000\n'));
+  const base = await readFile(`${out}/_headers`,'utf8');
+  await writeFile(`${out}/_headers`,base.replace('/*\n','/*\n  Strict-Transport-Security: max-age=31536000\n'));
 }
 if (catalogOrigin) {
-  const headers = await readFile('dist/_headers', 'utf8');
+  const headers = await readFile(`${out}/_headers`, 'utf8');
   const challenge = env.VITE_TURNSTILE_SITE_KEY?.trim()
     ? " script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com;" : '';
   const images = env.VITE_MANAGED_CONTENT === 'true' ? headers.replace("img-src 'self' data:", "img-src 'self' data: blob: "+catalogOrigin+"/storage/v1/object/public/ie-public-media/") : headers;
-  await writeFile('dist/_headers', images.replace("default-src 'self';",
+  await writeFile(`${out}/_headers`, images.replace("default-src 'self';",
     "default-src 'self'; connect-src 'self' " + catalogOrigin + ";" + challenge));
 }

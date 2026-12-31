@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowUpRight, ChevronRight, Menu, X } from 'lucide-react';
-import { useSite } from '../data/site';
+import { showDirectory, useSite } from '../data/site';
 import { BrandLogo } from './BrandLogo';
 
 export function Header() {
-  const { NAV_ITEMS, PAGE_TEXT: { Header: copy } } = useSite();
+  const site = useSite();
+  const { PAGE_TEXT: { Header: copy } } = site;
+  const NAV_ITEMS = site.NAV_ITEMS.filter(link => showDirectory(link.path, site));
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);

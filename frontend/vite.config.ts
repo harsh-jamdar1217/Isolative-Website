@@ -1,3 +1,4 @@
+import { checkFormSettings } from './scripts/forms.mjs';
 import { resolve } from 'node:path';
 import { readdirSync, readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
@@ -20,7 +21,7 @@ export default defineConfig(({ mode, command }) => {
       'Provide an HTTPS Supabase project URL and an sb_publishable_ key together, or leave both empty.',
     );
   }
-  if (env.VITE_TURNSTILE_SITE_KEY?.trim() && !url) throw new Error('Online forms require the hosted catalog.');
+  checkFormSettings(env);
   if (env.VITE_MANAGED_CONTENT === 'true' && (!url || env.VITE_STAFF_PORTAL !== 'true')) {
     throw new Error('Managed content needs a hosted catalog and staff portal.');
   }
@@ -49,6 +50,14 @@ export default defineConfig(({ mode, command }) => {
         if (rehearsal || (!demo && !url) || !id.replaceAll('\\', '/').endsWith('/src/data/site.json')) return;
         const data = JSON.parse(code);
         for (const key of collections) data[key] = [];
+        if (env.VITE_MANAGED_CONTENT === 'true') {
+          // The sample logo text is stored separately from the client records.
+          const labels = data.PAGE_TEXT.ClientsSection;
+          data.PAGE_TEXT.ClientsSection = Object.fromEntries(
+            ['Serving_premier_utilities_energy_developers', 'Paused', 'carousel',
+              'Slide_to_previous_logo', 'Slide_to_next_logo'].map(key => [key, labels[key]])
+          );
+        }
         return { code: JSON.stringify(data), map: null };
       },
     }],

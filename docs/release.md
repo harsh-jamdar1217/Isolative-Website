@@ -31,6 +31,29 @@ Configure the production build environment separately. Set `VITE_STAFF_PORTAL=tr
 
 For a configured hosted release, `npm run build:release` checks the production catalog before generating share metadata. A failed read, an empty public service catalog, a missing staff-managed company profile or a recognized placeholder in a public record stops the release. This scan only checks public records. Check the site in an anonymous browser again after edits.
 
+## Rehearse without a domain
+
+Run `npm run test:hosted` in `frontend` with the [staging settings](../supabase/README.md#connect-a-frontend-preview) and Chromium installed. It uses the staging project's public URL and key, reads the published catalog, builds under `node_modules/.hosted-preview` with `https://release.example`, and checks the generated files and browser flows. It forces email drafts, makes no staff login or form posts and leaves `dist` alone. Local route handling simulates a static host. It cannot confirm live DNS, TLS, host redirects or provider delivery.
+
+Empty managed project, industry and equipment directories are omitted from navigation and from the release sitemap. Their direct URLs remain usable for enquiries. Publishing the first record restores navigation after refresh. Rebuild for static metadata and the sitemap. Careers remains available for contact with HR when there are no vacancies.
+
+## First deployment settings
+
+Cloudflare Pages is an option compatible with the generated headers and static routes. The repository has no automatic deployment workflow. Set the production branch to `main`, the root to `frontend`, the build command to `npm ci && npm run build:hosted` and output to `dist`. Use the approved production project and the following public build settings. Replace every placeholder. Leave the Turnstile site key unset.
+
+```dotenv
+NODE_VERSION=24
+VITE_SITE_URL=https://YOUR-DOMAIN
+VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR-PUBLISHABLE-KEY
+VITE_MANAGED_CONTENT=true
+VITE_STAFF_PORTAL=true
+VITE_TEST_FORMS=false
+VITE_LIVE_FORMS=false
+```
+
+After choosing the domain, add it to the host first and apply the exact DNS records it supplies. Preserve existing MX and TXT records for company email. Verify HTTPS for the chosen domain and any alternate hostnames before switching traffic. Redirect alternate origins to the canonical origin, preserving paths and query strings. Check the Supabase Auth site URL and allow only the required sign-in or recovery redirects. The local staging password reset helper is excluded from production.
+
 ## Build for the host
 
 Set `VITE_SITE_URL` to the final HTTPS origin without a path. Use the settings in [frontend/.env.example](../frontend/.env.example) for the intended mode. Browser variables are public. Never place a database password, privileged key or email token in them.

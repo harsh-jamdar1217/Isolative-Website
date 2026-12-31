@@ -10,7 +10,7 @@
 | Quotation | Includes the selected service or equipment | Saves the request, returns an IE-Q reference and acknowledges the selected published service |
 | Careers | Opens an application email for the chosen position | Saves an HR record, returns an IE-APP reference with the job ID and offers a CV email link |
 
-In draft mode the form fields are optional. They prepare a message in the visitor's email app. The visitor must send it. Keep the Turnstile site key unset in draft mode. The site does not upload CVs or store drafts.
+In draft mode the form fields are optional. They prepare a message in the visitor's email app. The visitor must send it. Keep VITE_LIVE_FORMS=false and leave the Turnstile site key unset in draft mode. The site does not upload CVs or store drafts.
 
 The online implementation uses an explicit consent checkbox and a Turnstile challenge. It only shows success after receiving a database reference. A retry with unchanged form data in the same mounted form reuses its request ID. Reloading or closing the form resets that ID. A receipt confirms storage. Email delivery is separate.
 
@@ -22,6 +22,7 @@ The proposed Edge Function uses server-side settings only. No credentials are in
 
 | Setting | Purpose |
 | --- | --- |
+| IE_LIVE_FORMS | Only the exact value true allows submissions and queued mail delivery. Omit or set false to disable both. |
 | IE_SITE_ORIGIN | Exact HTTPS website origin without a trailing slash |
 | IE_TURNSTILE_SECRET | Cloudflare verification of the visitor token, hostname and action |
 | IE_FROM | Verified sender email address |
@@ -36,6 +37,13 @@ A database trigger limits new submissions to three per email address and 30 over
 Cloudflare would receive browser verification information. Resend would process visitor addresses, company addresses, receipt text and staff messages including contact details and application summaries. Visitor emails use approved listing titles and references, with no visitor-supplied message text. Staff alerts use fixed recipients. Confirm the sender, recipients, privacy terms, data retention and provider authorization before any activation.
 
 The handler starts up to two delivery attempts in the background after accepting a submission. Successive calls may process older messages first. A separate scheduled worker is required for unattended retries when traffic stops. It would call the protected drain route to process up to six due deliveries. No schedule is active. See [workflow contracts](workflows.md) for leases, retry timing and failure handling.
+
+## Later activation
+
+1. After the final domain and provider setup are approved, register the site hostname with Turnstile. Verify the sender domain with Resend, set the DNS records it supplies and confirm ownership of both recipient inboxes. Use a controlled staging domain with test addresses for the initial integration tests.
+2. Set server values in Supabase Edge Function secrets only. Leave `IE_LIVE_FORMS=false` during setup. Deploy the reviewed function and configure the authenticated retry worker before enabling delivery. A disabled handler rejects submissions and drain requests before contacting providers or reading the queue.
+3. When approved, enable `IE_LIVE_FORMS=true` on the test backend. Set `VITE_LIVE_FORMS=true`, `VITE_TEST_FORMS=false` and the public `VITE_TURNSTILE_SITE_KEY` on the corresponding host. Rebuild. Verify a fictional enquiry, quotation and job application with controlled recipients, including matching references, both messages and retry behaviour. Keep real visitor traffic out until checks and privacy review pass.
+4. To suspend delivery, set `IE_LIVE_FORMS=false`, disable the retry schedule and rebuild the frontend with `VITE_LIVE_FORMS=false` and no site key. Check outstanding deliveries before reactivation. This cannot recall a message already accepted by the provider.
 
 ## Tests
 

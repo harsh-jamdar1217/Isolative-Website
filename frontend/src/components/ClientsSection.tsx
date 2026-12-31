@@ -21,7 +21,7 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
     );
   }
 
-  if(managed) return <span className="font-semibold text-[#234075]">{client.name}</span>;
+  if ((import.meta.env.PROD && import.meta.env.VITE_MANAGED_CONTENT === 'true') || managed) return <span className="font-semibold text-[#234075]">{client.name}</span>;
   switch (client.id) {
     case 'tata-power':
       return (

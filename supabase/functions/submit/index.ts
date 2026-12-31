@@ -3,6 +3,7 @@ declare const EdgeRuntime: { waitUntil(task: Promise<unknown>): void };
 const get = (key: string) => Deno.env.get(key)?.trim() || '';
 const keys = JSON.parse(get('SUPABASE_SECRET_KEYS') || '{}');
 Deno.serve(createHandler({
+  enabled: get('IE_LIVE_FORMS') === 'true',
   url: get('SUPABASE_URL'),
   key: keys.default || get('SUPABASE_SERVICE_ROLE_KEY'),
   origin: get('IE_SITE_ORIGIN'),

@@ -1,6 +1,7 @@
 import {apiCredentials, samples} from './staging';
 import {decodeEntries,managed,publishedEntries} from './entries';
 import { useSyncExternalStore } from 'react';
+import {directoryVisible} from './publication';
 import seed from './site.json';
 import type { CategoryIntroData, ClientItem, EquipmentItem, IndustryItem, ProjectItem, PublicProjectCategoryTab, ServiceCategoryKey, ServiceItem } from './companyData';
 
@@ -92,6 +93,13 @@ function subscribe(notify:()=>void) {
       window.removeEventListener('online',refreshProfile);
     }
   };
+}
+export function showDirectory(path: string, content: Site) {
+  return directoryVisible(path, {
+    project: content.PROJECTS_LIST.length,
+    industry: content.INDUSTRIES_LIST.length,
+    equipment: content.EQUIPMENT_LIST.length,
+  });
 }
 export function useSite() {
   return useSyncExternalStore(subscribe,()=>site);

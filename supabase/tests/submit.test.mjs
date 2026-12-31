@@ -3,6 +3,7 @@ import test from 'node:test';
 import { createHandler } from '../functions/submit/handler.ts';
 
 const env = {
+  enabled: true,
   origin: 'https://site.example',
   url: 'https://test.supabase.co',
   key: 'sb_secret_test',
@@ -147,4 +148,14 @@ test('worker authentication and safe errors', async () => {
   assert.equal(res.status, 429);
   assert.deepEqual(await res.json(), { error: 'limit' });
   assert.deepEqual(await (await handle(worker(env.worker))).json(), { accepted: 0 });
+});
+
+test('a disabled deployment neither accepts submissions nor drains queued mail', async () => {
+  let calls = 0;
+  for (const enabled of [false, undefined]) {
+    const handle = createHandler({ ...env, enabled }, () => calls++, async () => calls++);
+    assert.equal((await handle(req(input))).status, 503);
+    assert.equal((await handle(worker(env.worker))).status, 503);
+  }
+  assert.equal(calls, 0);
 });

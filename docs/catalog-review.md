@@ -1,10 +1,10 @@
 # Isolative Electricals publication review
 
-The staging review found 139 private drafts, including 37 services in eight groups. No listings were published. These counts are a snapshot. Use the staff overview for current draft counts and run `npm run check:launch` from `frontend` to inspect the public staging catalog. The command uses the staging project's publishable key, makes read-only requests and never signs in or sends email.
+The approved company profile and 37 services in eight groups are public in the staging Supabase project. An anonymous API read verified all service and profile fields. The other 102 listings remain private. This is a catalog update only. The website domain and live submission providers are still pending. These counts are a snapshot. Use the staff overview for current draft counts and run `npm run check:launch` from `frontend` to inspect the public staging catalog. The command uses the staging project's publishable key, makes read-only requests and never signs in or sends email.
 
-| Section | Drafts | What to check |
+| Section | Private drafts | What to check |
 | --- | ---: | --- |
-| Services | 37 | Confirm equipment scope, ratings and exclusions with an engineer. |
+| Services | 0 | All 37 are published. Review scope, ratings and exclusions when updating. |
 | Equipment | 16 | Confirm model, ownership or availability, photo rights and actual instrument ratings. |
 | Projects | 43 | Verify location, scope, voltage, client permission and whether the work can be named. |
 | Industries | 8 | Match each entry to work the company offers. |
@@ -30,9 +30,9 @@ The eight groups after the upgrade were power transformers (6), switchgear (19),
 
 ## Company details
 
-The hosted profile was empty at review time. The bundled fallback uses the office address and three telephone numbers from page 12. Separate alternate numbers with a slash in **Other phones** to create individual call links. The office photo caption and copy button follow the saved address.
+The hosted profile is public. The bundled fallback uses the office address and three telephone numbers from page 12. Separate alternate numbers with a slash in **Other phones** to create individual call links. The office photo caption and copy button follow the saved address.
 
-Confirm the WhatsApp number ending in **78217** separately from the alternate phone ending in **78210**. The enquiry and HR inboxes remain the defaults. Confirm whether to list a separate testing inbox, and verify the Maps pin and LinkedIn page. Keep `frontend/src/data/site.json` in sync with the confirmed details. Saving in the staff portal publishes the company profile immediately.
+The approved WhatsApp number ends in **78217** and the alternate phone ends in **78210**. The profile lists the enquiry and HR inboxes. Check the Maps pin and LinkedIn page before launch. Keep `frontend/src/data/site.json` in sync with the confirmed details. Saving in the staff portal publishes the company profile immediately.
 
 ## Private draft cleanup
 

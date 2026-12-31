@@ -7,6 +7,8 @@ import { readFile } from 'node:fs/promises';
 const origin = 'https://catalogtest.supabase.co';
 process.env.VITE_SUPABASE_URL = origin;
 process.env.VITE_TURNSTILE_SITE_KEY = 'mock';
+process.env.VITE_LIVE_FORMS = 'true';
+process.env.VITE_TEST_FORMS = 'false';
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_browser_test';
 const { SERVICES_LIST, CAREER_OPENINGS } = JSON.parse(await readFile('src/data/site.json', 'utf8'));
 function row(item, published) {

@@ -2,12 +2,13 @@
 import { access, readdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { loadEnv } from 'vite';
+import { output as out } from '../scripts/output.mjs';
 import { gzipSync } from 'node:zlib';
 
 const env = loadEnv('production', process.cwd());
 const origin = new URL(env.VITE_SITE_URL).origin;
 assert.ok(origin.startsWith('https://'));
-const file = (path) => readFile('dist/' + path, 'utf8');
+const file = (path) => readFile(`${out}/` + path, 'utf8');
 const headers = await file('_headers');
 for (
   const header of [
@@ -45,7 +46,7 @@ for (const url of urls) {
   if (pathname.startsWith('/services/')) assert.equal(schema['@type'], 'Service');
 }
 for (const name of ['admin/index.html', '404.html']) assert.match(await file(name), /noindex, nofollow/);
-for (const path of ['share.jpg', 'favicon.svg']) await access('dist/' + path);
+for (const path of ['share.jpg', 'favicon.svg']) await access(`${out}/` + path);
 const home = await file('index.html');
 const entry = home.match(/<script type="module"[^>]+src="(\/assets\/[^"]+)"/)?.[1];
 assert.ok(entry);
@@ -53,12 +54,12 @@ const js = await file(entry.slice(1));
 const size = gzipSync(js).length;
 assert.ok(size <= 160 * 1024, 'Initial JavaScript exceeds 160 KiB gzip');
 assert.ok(!js.includes('sb_secret_'));
-const assets = await readdir('dist/assets');
+const assets = await readdir(`${out}/assets`);
 assert.ok(!assets.some(name => name.startsWith('rehearsal-')), 'Test adapter found in release assets');
 for (const name of assets.filter(n => n.endsWith('.js'))) {
   const content = await file('assets/' + name);
   assert.doesNotMatch(content, /demo@isolative\.example|\/demo\/(login|logout|receipt)|X-Demo-Session/i, 'PC demo code found in ' + name);
 }
 assert.ok(!assets.some((name) => name.endsWith('.map')));
-for (const [, path] of home.matchAll(/rel="preload"[^>]+href="(\/assets\/[^"]+)"/g)) await access('dist' + path);
+for (const [, path] of home.matchAll(/rel="preload"[^>]+href="(\/assets\/[^"]+)"/g)) await access(out + path);
 console.log(urls.length + ' indexable URLs verified. Initial JS ' + (size / 1024).toFixed(1) + ' KiB gzip.');

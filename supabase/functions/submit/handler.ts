@@ -1,4 +1,5 @@
 type Settings = {
+  enabled: boolean;
   url: string;
   key: string;
   origin: string;
@@ -169,7 +170,7 @@ export function createHandler(env: Settings, defer: (task: Promise<unknown>) => 
     }
     if (req.method !== 'POST') return json(405, { error: 'method' });
     if (
-      !env.key || !env.url || !env.resend || ![env.sender, env.hr, env.sales].every(validEmail) ||
+      env.enabled !== true || !env.key || !env.url || !env.resend || ![env.sender, env.hr, env.sales].every(validEmail) ||
       (!worker && (!env.turnstile || env.worker.length < 32))
     ) return json(503, { error: 'unavailable' });
     try {

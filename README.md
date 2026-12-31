@@ -84,6 +84,8 @@ The browser checks exercise the production build without sending mail. They cove
 
 ## Hosting
 
+The shared Supabase catalog has the approved company profile and 37 public services. Other listings are drafts. In staging choose **View published data** to see this catalog. The PC demo uses its own examples. Run `npm run check:launch` and `npm run test:hosted` from `frontend` for a read-only release rehearsal with the staging settings and Chromium installed. See [first deployment settings](docs/release.md#first-deployment-settings) for the host configuration.
+
 Follow the [release checklist](docs/release.md) for security settings, verification and rollback. Builds without a site origin mark all routes noindex. The staff dashboard now requires authenticator verification and the [MFA migration](supabase/migrations/20261227042123_require_staff_mfa.sql).
 
 Use `frontend` as the build directory, `npm ci && npm run build:hosted` as the managed build command and `dist` as output. Use `npm run build:release` for an intentionally static release with approved bundled content. Serve at the domain root over HTTPS. Enable directory index files for deep links and return `404.html` with status 404 on unknown paths. Apply the security headers in `public/_headers` through your host if it does not read that file automatically.

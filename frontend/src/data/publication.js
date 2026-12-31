@@ -37,3 +37,9 @@ export function publicationError(value) {
   const phrase = placeholder(value);
   return phrase ? 'Replace “' + phrase + '” before publishing.' : '';
 }
+
+// Missing counts mean the site uses the bundled library. A hosted zero is intentional.
+export function directoryVisible(path, counts) {
+  const section = { '/projects': 'project', '/industries': 'industry', '/equipment': 'equipment' }[path];
+  return !section || counts[section] !== 0;
+}

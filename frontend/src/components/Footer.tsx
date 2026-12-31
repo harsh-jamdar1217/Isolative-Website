@@ -1,5 +1,5 @@
 import { services, useCatalog } from '../data/catalog';
-import { useSite } from '../data/site';
+import { showDirectory, useSite } from '../data/site';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, MapPin, Phone, Mail, Linkedin, MessageSquare } from 'lucide-react';
@@ -20,7 +20,9 @@ function LinkGroup({title, children}: { title: string; children: React.ReactNode
 }
 
 export const Footer: React.FC = () => {
-  const { SITE_CONFIG, QUICK_LINKS, SERVICES_LIST, FILTER_TABS, PAGE_TEXT: { Footer: copy } } = useSite();
+  const site = useSite();
+  const { SITE_CONFIG, SERVICES_LIST, FILTER_TABS, PAGE_TEXT: { Footer: copy } } = site;
+  const QUICK_LINKS = site.QUICK_LINKS.filter(link => showDirectory(link.path, site));
   const { items } = useCatalog(services, SERVICES_LIST);
   const { pathname } = useLocation();
   const links = FILTER_TABS.filter(tab => items.some(row => row.category === tab.id)).slice(0, 5);

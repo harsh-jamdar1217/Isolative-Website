@@ -22,7 +22,7 @@ function CatalogCounts({ serviceCount }: { serviceCount: number }) {
     </> },
     { value: INDUSTRIES_LIST.length, label: 'Industry sectors', icon: <Factory size={45} strokeWidth={1} x="1" y="2"/> },
   ].filter(item => item.value > 0);
-  if (!metrics.length) return null;
+  if (metrics.length < 2) return null;
   return <section aria-label="Catalog overview" className="credentials">
     <dl className="wrap metrics" data-count={metrics.length}>
       {metrics.map(item => <div key={item.label} className="metric">
@@ -46,7 +46,7 @@ const capabilities = [
 ];
 
 export function HomePage() {
-  const { SITE_CONFIG: {contact}, PAGE_IMAGES, SERVICES_LIST } = useSite();
+  const { SITE_CONFIG: {contact}, PAGE_IMAGES, SERVICES_LIST, EQUIPMENT_LIST } = useSite();
   const {items, status} = useCatalog(services, SERVICES_LIST);
   const featured = capabilities.filter(([category]) => items.some(s => s.category === category)).slice(0,3);
   return <>
@@ -75,7 +75,7 @@ export function HomePage() {
           <h2>From site inspection to energisation</h2>
           <p>Based in Khandala, Maharashtra, our engineers test electrical assets for utilities, renewable energy developers and industrial plants.</p>
           <Link className="text-link" to="/about">Meet the company <ArrowRight size={18}/></Link>
-          <Link className="text-link" to="/equipment">Testing equipment <ArrowRight size={18}/></Link>
+          {EQUIPMENT_LIST.length > 0 && <Link className="text-link" to="/equipment">Testing equipment <ArrowRight size={18}/></Link>}
         </div>
       </div>
     </section>
