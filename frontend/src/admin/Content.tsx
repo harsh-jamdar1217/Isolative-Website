@@ -8,7 +8,7 @@ import { message, request, save } from './api';
 
 import { ImageField } from './ImageField';
 type Table = 'services' | 'job_openings' | 'company_profile';
-type Row = {
+export type Row = {
   id: string;
   revision?: number;
   published?: boolean;
@@ -111,7 +111,13 @@ function ServiceCategory({ row, groups }: { row: Row; groups: string[] }) {
   </>;
 }
 
-function Editor({ token, table, row, groups, finish }: { row: Row; groups: string[]; finish: (result?: string) => void } & Props) {
+export function switchgearGroups(rows: Row[]) {
+  return [...new Set([...__SWITCHGEAR_GROUPS__, ...rows
+    .filter(r => r.category === 'switchgear' && r.category_label)
+    .map(r => String(r.category_label))])];
+}
+
+export function Editor({ token, table, row, groups, finish, back }: { back?: string; row: Row; groups: string[]; finish: (result?: string) => void } & Props) {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
@@ -188,9 +194,9 @@ function Editor({ token, table, row, groups, finish }: { row: Row; groups: strin
   }
   return (
     <form onSubmit={submit} className='staff-box staff-editor'>
-      {!company && (
+      {(!company || back) && (
         <button className='staff-back' type='button' onClick={() => finish()} disabled={busy}>
-          <ArrowLeft size={16} /> Back to list
+          <ArrowLeft size={16} /> {back || 'Back to list'}
         </button>
       )}
       <h2>
@@ -369,9 +375,7 @@ export function Content({ token, table }: Props) {
         : company || selected
         ? (
           <Editor
-            groups={service ? [...new Set([...__SWITCHGEAR_GROUPS__, ...rows
-              .filter(r => r.category === 'switchgear' && r.category_label)
-              .map(r => String(r.category_label))])] : []}
+            groups={service ? switchgearGroups(rows) : []}
             row={selected || rows[0] || { id: 'main', ...originalProfile }}
             token={token}
             table={table}

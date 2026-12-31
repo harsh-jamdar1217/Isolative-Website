@@ -1,4 +1,5 @@
 import { pcDemo, rehearsing } from '../data/staging';
+import { PublicationReview } from './PublicationReview';
 import { Overview } from './Overview';
 import { visibleSections, type Destination } from './sections';
 import { Website } from './Website';
@@ -350,6 +351,7 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
             {key === 'overview' ? <Overview staff={staff} open={open} />
               : key === 'enquiry' || key === 'quote' || key === 'application'
               ? <InboxView token={staff.token} kind={key} newOnly={destination.newOnly} reference={destination.reference} />
+              : key === 'review' ? staff.access.editor && <PublicationReview token={staff.token} />
               : key === 'website' ? <Website token={staff.token} />
               : <Content token={staff.token} table={key} />}
           </div>

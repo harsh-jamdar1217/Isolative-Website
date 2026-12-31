@@ -50,6 +50,8 @@ Keep the hosted staging settings in the ignored `frontend/.env.staging.local` fi
 .\node_modules\.bin\vite.cmd --mode staging --port 3001 --strictPort --open /admin
 ```
 
+Editors can use **Publication review** to check launch blockers, filter drafts and open flagged records across all managed sections. See the [review guide](docs/catalog-review.md#review-the-catalog-in-the-staff-portal) and the [desktop](docs/design/publication-review.jpg) and [mobile](docs/design/publication-review-mobile.jpg) examples.
+
 After sign-in, **Overview** shows new submissions and publishing counts for your assigned sections. The screenshots use synthetic data. When testing on port 3001, set `$env:STAGING_PORT='3001'` in a second PowerShell window before running `npm run test:staging`.
 
 For a read-only check of the hosted staging catalog, run `npm run check:launch`. Review the [catalog and company details](docs/catalog-review.md) before approving publication.

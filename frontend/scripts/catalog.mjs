@@ -1,4 +1,4 @@
-import { publicationError } from '../src/data/publication.js';
+import { publicationError, publicationRequirements } from '../src/data/publication.js';
 
 // Use the same public access as a visitor, including for release builds.
 export async function readPublicCatalog(env, { inspect = false, get = fetch } = {}) {
@@ -37,8 +37,7 @@ export async function readPublicCatalog(env, { inspect = false, get = fetch } = 
   const issues = [];
   const catalog = services.filter(row => row.published === true);
   if (inspect) {
-    if (!catalog.length) issues.push('Publish at least one approved service in Services.');
-    if (staff && !profiles.length) issues.push('Review and save Company details in the staff portal.');
+    issues.push(...publicationRequirements(catalog.length > 0, staff, profiles.length > 0));
     for (const [table, rows] of Object.entries({ services, jobs, entries, profiles })) {
       for (const row of rows) {
         if (table !== 'profiles' && row.published !== true) {

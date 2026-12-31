@@ -159,6 +159,16 @@ try {
   await page.getByText(/Image uploaded/).waitFor();
   await btn('Save entry').click();
   await txt('Demo Electricals').waitFor();
+  await btn('Publication review').click();
+  await txt('Catalog checks passed').waitFor();
+  await btn('Drafts 1').click();
+  await txt('Demo Electricals').click();
+  await page.getByLabel('Client name').fill('Reviewed client');
+  await btn('Save entry').click();
+  await txt('Reviewed client').waitFor();
+  const publicEntries = await (await api('/rest/v1/site_entries?published=eq.true')).json();
+  assert.ok(!publicEntries.some(row => row.id === 'demo-client'));
+  console.log('Saved a draft from publication review without exposing it to visitors');
   const logout = page.waitForResponse(res => res.url() === baseURL + '/demo/logout');
   await btn('Sign out').click();
   assert.equal((await logout).status(), 200);

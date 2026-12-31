@@ -65,3 +65,14 @@ test('editing notes and unconditional relay guarantees require review', () => {
     assert.match(publicationError({data: [text]}), /before publishing/);
   }
 });
+
+test('review and hosted builds distinguish potential and current transformer ratio tests', async () => {
+  const pt = {...service, category:'switchgear', category_label:'Potential transformers (PT)',
+    key_activities:['Insulation Resistance Test', 'Current Ratio Test']};
+  const result = await inspect({ services:[pt], company_profile:[profile] });
+  assert.throws(() => checkPublication(result), /Voltage Ratio Test/);
+  const ct = {...pt, category_label:'Current transformers (CT)'};
+  assert.equal(publicationError(ct), '');
+  assert.equal(publicationError({...pt, key_activities:['Voltage Ratio Test']}), '');
+  assert.match(publicationError({...ct, title:'Voltage Ratio Test and Polarity'}), /Current Ratio Test/);
+});

@@ -71,7 +71,7 @@ const fields: Record<Kind, Field[]> = {
   ],
   banner: [['kicker', 'Text above heading'], ['subtitle', 'Introduction', 'long']],
 };
-function EntryForm({ row, token, finish }: { row: Entry; token: string; finish: (note?: string) => void }) {
+export function EntryForm({ row, token, finish, back }: { back?: string; row: Entry; token: string; finish: (note?: string) => void }) {
   const { kind } = row;
   const [plural, single, title] = names[kind];
   const creating = row.revision === undefined;
@@ -126,7 +126,7 @@ function EntryForm({ row, token, finish }: { row: Entry; token: string; finish: 
   return (
     <form className='staff-box staff-editor' onSubmit={submit}>
       <button type='button' className='staff-back' disabled={busy} onClick={() => finish()}>
-        <ArrowLeft size={16} />Back to {plural.toLowerCase()}
+        <ArrowLeft size={16} />{back || 'Back to ' + plural.toLowerCase()}
       </button>
       <h2>{creating ? 'New ' : 'Edit '}{single}</h2>
       <p>

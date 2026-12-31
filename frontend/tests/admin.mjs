@@ -42,7 +42,7 @@ tables.site_entries = [
 ];
 const uploads = new Map();
 let offline = false, enrolled = false, accessChecks = 0;
-let noRequests = false, failedInbox = false;
+let noRequests = false, failedInbox = false, failedReview = false;
 const records = [
   'Transformer diagnostics',
   'Substation commissioning',
@@ -204,8 +204,10 @@ try {
     }
     if (req.method() === 'GET') {
       if (!access.editor) errors.push('Unauthorised editor request');
+      if (failedReview && table === 'services') return reply({}, 503);
       if (url.searchParams.get('select') === 'published') return reply(rows.map(({ published }) => ({ published })));
-      return reply(rows);
+      const offset = Number(url.searchParams.get('offset'));
+      return reply(rows.slice(offset, offset + Number(url.searchParams.get('limit') || rows.length)));
     }
     if (table === 'services' && body?.category === 'motors') {
       return reply({ code: '23514', message: 'violates check constraint "services_category_check"' }, 400);
@@ -297,6 +299,49 @@ try {
   await page.getByText('IE-ENQ-TEST000').waitFor();
   await page.getByText('Review and save the default details').waitFor();
   await checkLayout('overview');
+  failedReview = true;
+  await btn('Publication review').click();
+  await page.getByText(/Review unavailable/).waitFor();
+  assert.equal(await page.getByText('Catalog checks passed').count(), 0);
+  failedReview = false;
+  await btn('Try again').click();
+  await page.getByText('2 publication blockers').waitFor();
+  await page.getByText('1–15 of 53').waitFor();
+  await checkLayout('publication-review');
+  await btn('Next listings').click();
+  await page.getByText('16–30 of 53').waitFor();
+  await btn('Needs review 1').click();
+  await page.getByText('1–1 of 1').waitFor();
+  await page.getByText(SERVICES_LIST[1].title, { exact: true }).click();
+  await field('Published on the website').check();
+  await btn('Save changes').click();
+  await page.getByText('Replace “to be confirmed” before publishing.').waitFor();
+  assert.equal(tables.services[1].published, false);
+  await btn('Back to review').click();
+  await btn('All listings 53').click();
+  await field('Review section').selectOption('equipment');
+  await field('Search review').fill(EQUIPMENT_LIST[0].id);
+  await page.getByText(EQUIPMENT_LIST[0].name, {exact:true}).click();
+  await btn('Back to review').click();
+  assert.equal(await field('Search review').inputValue(), EQUIPMENT_LIST[0].id);
+  await btn('Review company details').click();
+  await field('Company name').waitFor();
+  await btn('Back to review').click();
+  assert.equal(tables.company_profile.length, 0);
+  // An unfinished public record beyond the first API batch must still block release.
+  const previousCount = tables.site_entries.length;
+  for (let i = previousCount; i <= 200; i++) {
+    tables.site_entries.push({ ...tables.site_entries[0], id: 'item-' + i, published: i === 200,
+      title: i === 200 ? 'Coming soon' : 'Sample ' + i });
+  }
+  await btn('Refresh').click();
+  await page.getByText('3 publication blockers').waitFor();
+  await page.getByText('1 published listing needs a copy review.').waitFor();
+  await btn('Needs review 2').click();
+  await page.getByText('Coming soon', {exact:true}).waitFor();
+  tables.site_entries.length = previousCount;
+  await btn('Overview').click();
+  await page.getByText('Workspace overview').waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await btn('Open navigation').click();
   await btn('Close navigation').waitFor();
@@ -535,6 +580,7 @@ try {
   assert.equal(await btn('Enquiries').count(), 0);
   assert.equal(await btn('Services').count(), 0);
   assert.equal(await btn('Website library').count(), 0);
+  assert.equal(await btn('Publication review').count(), 0);
   assert.equal(await page.getByText('Profile saved').count(), 0);
   await page.getByText('IE-APP-TEST000').waitFor();
   assert.equal(await summary.locator('button').count(), 1);
