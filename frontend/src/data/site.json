@@ -1888,8 +1888,8 @@
       "category": "transformer",
       "categoryLabel": "Power transformers",
       "iconName": "Waveform",
-      "shortDescription": "Evaluates dielectric aging, moisture ingress, and bushing insulation health to prevent catastrophic power transformer breakdown.",
-      "importance": "Identifies insulation contamination and degradation before dielectric failure occurs.",
+      "shortDescription": "Measures capacitance and dielectric loss in transformer windings and bushings to assess insulation condition.",
+      "importance": "A rise in dielectric loss can indicate insulation contamination or deterioration.",
       "detailedOverview": "Capacitance and Dielectric Dissipation Factor (Tan Delta) testing performed on transformer windings, condenser bushings, and insulation systems up to 10 kV test levels.",
       "keyActivities": [
         "Winding and bushing capacitance measurement",
@@ -1908,7 +1908,7 @@
       "categoryLabel": "Power transformers",
       "iconName": "WindingResistance",
       "shortDescription": "Measures DC resistance across all windings and tap positions to detect loose connections, broken strands, and tap changer defects.",
-      "importance": "Detects internal winding damage, loose joints, and OLTC contact wear.",
+      "importance": "Comparing readings across phases and tap positions can reveal loose connections and worn tap changer contacts.",
       "detailedOverview": "High-precision four-wire DC resistance measurement across all phases and tap changer positions to detect winding asymmetry and contact degradation.",
       "keyActivities": [
         "Precision micro-ohm resistance measurement per phase",
@@ -1927,7 +1927,7 @@
       "categoryLabel": "Power transformers",
       "iconName": "Insulation",
       "shortDescription": "Assesses bulk insulation dryness and dielectric condition under high DC voltage before energizing power and distribution transformers.",
-      "importance": "Confirms insulation dryness and safety prior to applying system voltage.",
+      "importance": "Insulation resistance and absorption trends can indicate moisture or contamination before energisation.",
       "detailedOverview": "High-voltage DC insulation resistance testing at 5 kV and 10 kV levels, calculating Polarization Index (PI) and Dielectric Absorption Ratio (DAR) over timed intervals.",
       "keyActivities": [
         "High-voltage DC Insulation Resistance (IR) measurement",
@@ -1965,7 +1965,7 @@
       "categoryLabel": "Transformer oil",
       "iconName": "OilTesting",
       "shortDescription": "Assess oil condition using gas analysis, breakdown voltage and moisture measurements.",
-      "importance": "Ensures insulating fluid maintains required dielectric strength and thermal cooling.",
+      "importance": "Gas and moisture trends help the maintenance team decide whether to investigate a fault or treat the oil.",
       "detailedOverview": "Comprehensive diagnostic testing on transformer mineral insulating oil samples to identify moisture contamination, thermal breakdown, and dielectric degradation.",
       "keyActivities": [
         "Visual analysis",
@@ -1991,14 +1991,13 @@
       "categoryLabel": "Power transformers",
       "iconName": "Transformer",
       "shortDescription": "Comprehensive pre-commissioning verification, magnetic balance, vector group, and auxiliary protection checks for safe substation transformer energization.",
-      "importance": "Validates complete transformer readiness for safe synchronization with the grid.",
+      "importance": "The results help the commissioning team identify outstanding checks before energisation.",
       "detailedOverview": "End-to-end site testing and commissioning protocols for utility and plant transformers, coordinating mechanical protection, auxiliary alarms, and electrical diagnostics.",
       "keyActivities": [
         "Short circuit impedance test",
         "Frequency response of stray losses (FRSL)",
         "Neutral floating test",
         "Magnetic balance and magnetisation current test",
-        "Magnetic balance and excitation current checks",
         "Buchholz, PRV, OTI, and WTI alarm/trip contact checks",
         "Neutral grounding and earth continuity verification",
         "Formal commissioning protocols and energization handover"
@@ -2036,7 +2035,7 @@
       "categoryLabel": "Protection relays",
       "iconName": "ShieldCheck",
       "shortDescription": "Verifies specialized transformer differential, restricted earth fault (REF), sensitive earth fault (SEF), and overcurrent protection schemes for selective fault isolation.",
-      "importance": "Protects multi-crore transformers from internal faults while remaining stable on through-faults.",
+      "importance": "Checks whether the relay trips for internal faults and remains stable for faults outside its protection zone.",
       "detailedOverview": "Thorough verification of unit protection schemes, testing slope characteristics, harmonic restraint, high/low impedance REF stability, and directional overcurrent curves.",
       "keyActivities": [
         "Biased differential pickup and dual-slope curve testing",
@@ -2055,7 +2054,7 @@
       "categoryLabel": "Power transformers",
       "iconName": "Frequency",
       "shortDescription": "Sweep Frequency Response Analysis detects internal mechanical winding deformation, core displacement, or clamping looseness without opening the transformer tank.",
-      "importance": "Detects winding movement and core deformation caused by short-circuit faults or transportation.",
+      "importance": "Changes in frequency response can indicate winding movement after transport or a fault.",
       "detailedOverview": "Non-intrusive frequency signature diagnostics using Megger FRAX 99, comparing transfer functions across sub-bands to identify winding axial shifts, radial buckling, and core faults.",
       "keyActivities": [
         "Sweep Frequency Response Analysis (SFRA) signature capture",
@@ -2113,7 +2112,7 @@
       "categoryLabel": "Solar power plants",
       "iconName": "Substation",
       "shortDescription": "Field diagnostics and commissioning of inverter transformers, outdoor vacuum breakers, and metering CTs/PTs installed at utility-scale solar farms.",
-      "importance": "Ensures all primary switchyard components at solar sites meet grid interconnection criteria.",
+      "importance": "Checks transformer and switchgear performance against the site’s interconnection requirements.",
       "detailedOverview": "Systematic field testing for all primary apparatus at solar project pooling substations up to 220 kV, ensuring equipment meets DISCOM and TRANSCO technical requirements.",
       "keyActivities": [
         "Inverter transformer ratio, winding resistance, and Tan Delta",
@@ -2132,7 +2131,7 @@
       "categoryLabel": "Solar power plants",
       "iconName": "ShieldCheck",
       "shortDescription": "Calibrates reverse power, grid synchronization, anti-islanding, and feeder protection relays to satisfy state utility grid connection standards.",
-      "importance": "Mandatory for grid synchronization approval and safe interconnection with the grid.",
+      "importance": "Compares relay operation with the grid connection settings specified for the site.",
       "detailedOverview": "Secondary injection and relay trip logic verification for solar pooling substations, ensuring proper operation of under/over voltage, frequency, reverse power, and differential relays.",
       "keyActivities": [
         "Anti-islanding and reverse power relay calibration",
@@ -2151,7 +2150,7 @@
       "categoryLabel": "Solar power plants",
       "iconName": "Commissioning",
       "shortDescription": "Methodical pre-energization safety audits, statutory test protocols, and protection loop verification to ensure safe, flawless solar plant grid synchronization.",
-      "importance": "Ensures zero-defect electrical charging and statutory electrical inspectorate clearance.",
+      "importance": "Helps the project team resolve wiring and protection issues before inspection and energisation.",
       "detailedOverview": "Stage-by-stage pre-charging checks, control interlock testing, DC auxiliary supply verification, and preparation of documentation for Electrical Inspectorate (CEIG) approval.",
       "keyActivities": [
         "Cold commissioning point-to-point wiring and interlock checks",
@@ -2304,7 +2303,7 @@
       "categoryLabel": "Current transformers (CT)",
       "iconName": "CTAnalyzer",
       "shortDescription": "Performs rapid automated assessment of current transformers including ratio error, phase displacement, excitation curves, and secondary burden calculation.",
-      "importance": "Delivers automated high-accuracy multi-core characterization in minutes.",
+      "importance": "Compares CT core characteristics with the requirements of the connected meters and relays.",
       "detailedOverview": "Advanced testing using OMICRON CT Analyzer instruments, delivering complete parameter determination (ratio, phase, excitation, resistance, ALF, and burden) in a single setup.",
       "keyActivities": [
         "Automated ratio error and phase displacement measurement",
@@ -2366,7 +2365,7 @@
       "categoryLabel": "Circuit breakers",
       "iconName": "ContactResistance",
       "shortDescription": "Measures micro-ohm resistance across main breaker contacts under 100A+ DC current to detect contact erosion, misalignment, or overheating hazards.",
-      "importance": "Prevents severe terminal overheating and contact burning under continuous load.",
+      "importance": "High resistance can indicate a joint or contact that may overheat under load.",
       "detailedOverview": "Static Contact Resistance Measurement (CRM) using 100 A DC injection across circuit breaker poles, isolator blades, and busbar joints to verify low-resistance current paths.",
       "keyActivities": [
         "High-current 100A DC micro-ohm resistance measurement",
@@ -2544,7 +2543,7 @@
       "categoryLabel": "General switchgear tests",
       "iconName": "Insulation",
       "shortDescription": "Tests phase-to-phase and phase-to-earth insulation resistance across switchgear panels, bus ducts, and vacuum interrupters before connecting power sources.",
-      "importance": "Confirms switchgear panels are free from moisture, foreign objects, and insulation breakdowns.",
+      "importance": "Low readings can indicate moisture, contamination or deterioration of switchgear insulation.",
       "detailedOverview": "Systematic 2.5 kV and 5 kV DC insulation resistance testing across all switchgear busbars, disconnectors, instrument transformers, and auxiliary power circuits.",
       "keyActivities": [
         "Busbar phase-to-phase and phase-to-ground IR testing",
@@ -2602,13 +2601,13 @@
     "contact": {
       "company": "Isolative Electricals Private Limited",
       "addressLines": [
-        "Office No. 1, Taj Nandanvan Society,",
+        "Office No. 1, Taj Nandanvan Building,",
         "Shivajinagar Road,",
         "Near Shivaji Chowk,",
         "Khandala, Tal. Khandala,",
         "Dist. Satara, Maharashtra - 412802."
       ],
-      "fullAddress": "Office No. 1, Taj Nandanvan Society, Shivajinagar Road, Near Shivaji Chowk, Khandala, Tal. Khandala, Dist. Satara, Maharashtra - 412802.",
+      "fullAddress": "Office No. 1, Taj Nandanvan Building, Shivajinagar Road, Near Shivaji Chowk, Khandala, Tal. Khandala, Dist. Satara, Maharashtra - 412802.",
       "phonePrimary": "+91 97665 44040",
       "phoneSecondary": "+91 96078 78210 / +91 75583 75152",
       "emailPrimary": "isolativeelectricals@gmail.com",
@@ -2788,23 +2787,17 @@
       "Alt": "Alt:",
       "Email": "Email",
       "WhatsApp": "WhatsApp",
-      "Isolative_Electricals_Private_Limited_LinkedIn": "Isolative Electricals Private Limited LinkedIn Company Profile",
       "LinkedIn": "LinkedIn",
       "Company_Profile": "Company Profile",
       "REQUEST_FOR_QUOTATION_TECHNICAL_CONSULTATION": "REQUEST FOR QUOTATION / TECHNICAL CONSULTATION",
       "Company": "Company",
       "Multiple_Complete_Substation_Testing_amp": "Multiple / Complete Substation Testing & Commissioning",
       "Other_Electrical_Engineering_Requirement": "Other Electrical Engineering Requirement",
-      "Registered_amp_Operations_Office_nbspnbsp": "Registered & Operations Office  ·  Khandala, Satara",
       "Our_Office_Location": "Our Office Location",
-      "Isolative_Electricals_Private_Limited_mdash": "Isolative Electricals Private Limited — Engineering, Testing & Commissioning.",
-      "Isolative_Electricals_Private_Limited_complete": "Isolative Electricals Private Limited complete office building exterior at Taj Nandanvan Society, Khandala, Dist. Satara",
       "Office_Building_Exterior": "Office Building Exterior",
-      "Taj_Nandanvan_Society_Shivajinagar_Road": "Taj Nandanvan Society, Shivajinagar Road, Khandala",
       "Head_Office": "Head Office",
-      "Isolative_Electricals_Private_Limited_company": "Isolative Electricals Private Limited company name board and main entrance at Office No. 1",
       "Company_Name_Board_amp_Entrance": "Company Name Board & Entrance",
-      "Office_No_1_mdash_Reception": "Office No. 1 — Reception & Engineering Desk",
+      "Reception": "Reception & Engineering Desk",
       "Entrance": "Entrance",
       "View_on_Google_Maps": "View on Google Maps"
     },

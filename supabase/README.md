@@ -38,14 +38,15 @@ Cloud mode reads only published rows. It loads services for footer links and quo
 
 1. Use a company-controlled hosted Supabase project. Review available regions, backup options, data retention and costs before adding personal data. No local MySQL, Postgres server or Docker installation is required.
 2. Disable public Auth signup. Invite the initial editor through Auth. Require staff MFA before production. Keep server credentials and database passwords outside Git and Vite. When the frontend integration is enabled, only the project URL and publishable key belong in browser settings. Update the static host's connect-src policy for that exact project origin then.
-3. On a fresh project apply the [catalog](migrations/20261226202906_catalog.sql), [submission workflows](migrations/20261226210255_submission_workflows.sql), [catalog read policies](migrations/20261226210431_catalog_read_policies.sql) and [intake limits](migrations/20261226210847_intake_limits.sql) migrations once in order, each as one transaction. Use one migration workflow throughout. The original catalog file was renamed from 20261226000100 to match the hosted migration version. If you already applied that file on a separate project, check its migration history before syncing. Do not rerun the catalog creation script.
-4. Apply the [service category migration](migrations/20261230171123_service_categories.sql) before the catalog import. Run the following from the repository root with Node.js 24. It only generates SQL. Review the generated file and run its contents in the hosted SQL Editor.
+3. Apply **all eight** files in [migrations](migrations/) once, in ascending filename order. The sequence is catalog, submission workflows, catalog read policies, intake limits, staff dashboard, media and content, staff MFA, then service categories. Use one migration workflow throughout. If a database already exists, compare its migration history before applying missing files. The original catalog migration was renamed from 20261226000100 to match the hosted version.
+4. For a fresh staging catalog, generate both private draft imports with Node.js 24 from the repository root. These commands only write local files. Review the SQL and run it in the intended hosted SQL Editor. Skip sample data on a production project unless specifically approved.
 
 ```sh
 node supabase/catalog-import.mjs
+node supabase/content-import.mjs
 ```
 
-The generated supabase/catalog-import.sql is ignored by Git. New records default to unpublished. Repeating the import skips existing IDs and preserves edits. Review the six starting vacancies with HR before enabling them. The bundled preview continues to show the original listings until changed separately.
+The ignored files `supabase/catalog-import.sql` and `supabase/content-import.sql` insert unpublished rows and skip existing IDs. Repeating them will not update existing drafts. Review the six sample openings with HR before publishing any. The company profile is separate. Its first save makes the contact information publicly readable.
 
 5. Complete the [MFA setup](dashboard.md#authenticator-setup) before granting privileges. Grant access using the editor's verified UUID from Auth. Replace the placeholder before executing. Remove the row to revoke editing rights without deleting the account.
 
@@ -53,6 +54,12 @@ The generated supabase/catalog-import.sql is ignored by Git. New records default
 insert into private.site_editors (user_id)
 values ('EDITOR_UUID'::uuid) on conflict do nothing;
 ```
+
+## Read-only database review
+
+Run [readiness.sql](tests/readiness.sql) in the SQL Editor of the intended project after migrations. It reports access grants, row security, anonymous listing policies, MFA configuration markers, editor enrollment, revision triggers, media settings and two publication prerequisites. Investigate any REVIEW result. A new private project should fail the two publication checks until approval. Missing tables or functions may cause a SQL error, in which case compare the migration history first.
+
+This checks configuration only. Verify sign-in, MFA, staff permissions and public responses separately. Never use the rollback tests below against production.
 
 ## Verify before integration
 
@@ -64,4 +71,4 @@ union all
 select 'jobs', count(*), count(*) filter (where published) from public.job_openings;
 ```
 
-Expected totals are 26 services and 6 jobs, both with zero live rows. Test again through the hosted Data API with real Auth sessions before switching the website over. SQL role checks alone do not verify network or authentication configuration.
+An unedited import has 37 services and six jobs, both with zero live rows. The separate library import adds 43 projects, 16 equipment listings, eight industries and 29 clients. Together these make 139 private drafts. Test again through the hosted Data API with real Auth sessions before switching the website over. SQL role checks alone do not verify network or authentication configuration.

@@ -23,6 +23,8 @@ npm run test:staff
 
 ## Hosted catalog checks
 
+Compare the target database migration history with the repository and run the [read-only readiness checks](../supabase/tests/readiness.sql) in the hosted SQL Editor. Check the [expected results](../supabase/README.md#read-only-database-review) before enabling public traffic. Run the checks again on the production project if it differs from staging.
+
 Use `npm run check:launch` with the staging settings before a managed release. See the [catalog review](catalog-review.md) for the review queue. This uses anonymous public reads only. An empty jobs list is allowed. Inspect the publication status on the staff overview and confirm company details with the business.
 
 Configure the production build environment separately. Set `VITE_STAFF_PORTAL=true`, `VITE_MANAGED_CONTENT=true`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the managed site. The production build does not load `.env.staging.local`. Use `npm run build:hosted` to stop before compilation if the production integration settings are missing. Without hosted configuration, the separate static build uses the bundled examples and warns during release. Never deploy that output as the managed site.

@@ -1,6 +1,6 @@
 # Isolative Electricals publication review
 
-The initial hosted review found 128 drafts and no published listings. The category upgrade grouped the 26 existing service drafts and added 11 new ones. All 37 services were still private after the import. These counts are a snapshot. Use the staff overview for current draft counts and run `npm run check:launch` from `frontend` to inspect the public staging catalog. The command uses the staging project's publishable key, makes read-only requests and never signs in or sends email.
+The staging review found 139 private drafts, including 37 services in eight groups. No listings were published. These counts are a snapshot. Use the staff overview for current draft counts and run `npm run check:launch` from `frontend` to inspect the public staging catalog. The command uses the staging project's publishable key, makes read-only requests and never signs in or sends email.
 
 | Section | Drafts | What to check |
 | --- | ---: | --- |
@@ -26,24 +26,17 @@ The screen checks records visible to the signed-in editor. In the PC demo it che
 
 ## Staging service review
 
-The eight groups after the upgrade were power transformers (6), switchgear (19), protection relays (3), motors (1), generators (1), cables (1), transformer oil (1) and solar (5). The original service descriptions and scopes were preserved. Compare them with the company profile before publishing. In particular, check **Current Ratio Test** under current transformers and **Voltage Ratio Test** under potential transformers. The [staff category filters](../supabase/dashboard.md#reviewing-categories) search drafts and published records.
+The eight groups after the upgrade were power transformers (6), switchgear (19), protection relays (3), motors (1), generators (1), cables (1), transformer oil (1) and solar (5). The initial category import preserved older copy on existing drafts. A later private update aligned 17 service drafts with the bundled catalog, including eight changes to test lists. All 37 service records matched the bundled content on readback. Run `npm test` in `frontend` to check the service topics from company profile pages 9–10 against the bundled activities. These tests do not certify engineering capability or the separate solar offerings. In particular, check **Current Ratio Test** under current transformers and **Voltage Ratio Test** under potential transformers. The [staff category filters](../supabase/dashboard.md#reviewing-categories) search drafts and published records.
 
 ## Company details
 
-The hosted company profile was empty. The website falls back to the bundled contact details until a profile is saved. Confirm the office address, Maps pin, LinkedIn page, phone numbers and both inboxes. The alternate number ends in **78210** and the WhatsApp number ends in **78217**. They may be separate numbers. Verify each before saving. Keep the bundled fallback in sync with approved details in `frontend/src/data/site.json` for first load and network outages.
+The hosted profile was empty at review time. The bundled fallback uses the office address and three telephone numbers from page 12. Separate alternate numbers with a slash in **Other phones** to create individual call links. The office photo caption and copy button follow the saved address.
 
-## Six drafts flagged in the initial review
+Confirm the WhatsApp number ending in **78217** separately from the alternate phone ending in **78210**. The enquiry and HR inboxes remain the defaults. Confirm whether to list a separate testing inbox, and verify the Maps pin and LinkedIn page. Keep `frontend/src/data/site.json` in sync with the confirmed details. Saving in the staff portal publishes the company profile immediately.
 
-The following proposed edits use the existing draft material. Confirm the engineering details before publishing. Changes in the bundled preview do not update Supabase records.
+## Private draft cleanup
 
-| Staff section and ID | Suggested change |
-| --- | --- |
-| Projects · `substation-bibewadi` | Use “132/33 kV substation pre-commissioning and electrical testing.” for **Scope of work** and clear the optional **Additional details** until verified. |
-| Projects · `sugar-jai-hind` | Remove the final sentence about a future capacity update from **Additional details**. |
-| Equipment · `scope-trm-104` | Replace **Technical notes** with “The Scope TRM 104 measures winding resistance across phases and tap positions.” |
-| Equipment · `5kv-10kv-insulation-tester` | Replace **Technical notes** with “The test voltage depends on the asset rating and the approved test procedure.” |
-| Services · `ct-excitation-knee-point` | Use “Measures knee-point voltage and magnetising current to assess the risk of current transformer saturation during faults.” for **Summary**. Replace the linearity promise under **Why it matters** with “Helps identify current transformer characteristics that may affect relay operation during faults.” |
-| Services · `protection-relay-testing` | Under **Why it matters**, use “Checks relay operating times against the protection settings for the installation.” |
+The staging update removed copy-editing instructions from projects `substation-bibewadi` and `sugar-jai-hind` and equipment records `scope-trm-104` and `5kv-10kv-insulation-tester`. The service edits also removed the original protection CT and relay guarantees. Matching the original copy and revision before editing kept other fields unchanged. The follow-up scan of 139 records found no remaining flagged phrases. Company approval is still required for technical claims and public use of names and photos.
 
 ## Verification sequence
 

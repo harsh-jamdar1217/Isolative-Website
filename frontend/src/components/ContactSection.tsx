@@ -14,6 +14,7 @@ const otherService = 'Other Electrical Engineering Requirement';
 export const ContactSection: React.FC = () => {
   const { SERVICES_LIST: localServices, EQUIPMENT_LIST, PROJECTS_LIST, INDUSTRIES_LIST, FOOTER_SERVICES, SITE_CONFIG, PAGE_TEXT: { ContactSection: copy }, PAGE_IMAGES: { ContactSectionPhoto0, ContactSectionPhoto1 } } = useSite();
   const { items: SERVICES_LIST, status } = useCatalog(services, localServices);
+  const alternatePhones = SITE_CONFIG.contact.phoneSecondary.split('/').map(value => value.trim()).filter(Boolean);
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [params] = useSearchParams();
@@ -41,7 +42,7 @@ export const ContactSection: React.FC = () => {
 
   const handleCopyAddress = async () => {
     try {
-      await navigator.clipboard.writeText(SITE_CONFIG.contact.addressLines.join(' '));
+      await navigator.clipboard.writeText(SITE_CONFIG.contact.fullAddress);
       setCopyError(false);
       setCopiedAddress(true);
       setTimeout(() => setCopiedAddress(false), 2500);
@@ -117,9 +118,16 @@ export const ContactSection: React.FC = () => {
                   >
                     {SITE_CONFIG.contact.phonePrimary}
                   </a>
-                  {SITE_CONFIG.contact.phoneSecondary && (
-                    <p className="text-xs text-slate-500 mt-0.5 font-mono-tabular">{copy.Alt} {SITE_CONFIG.contact.phoneSecondary}
-                    </p>
+                  {alternatePhones.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-x-2 text-sm text-slate-600 mt-1 font-mono-tabular">
+                      {copy.Alt}
+                      {alternatePhones.map((phone, index) => {
+                        const number = phone.replace(/[ ()-]/g, '');
+                        return /^\+?\d{7,15}$/.test(number)
+                          ? <a key={index} className="py-1 underline underline-offset-4 hover:text-[#A5370C]" href={`tel:${number}`}>{phone}</a>
+                          : <span key={index}>{phone}</span>;
+                      })}
+                    </div>
                   )}
                 </div>
               </div>
@@ -179,7 +187,7 @@ export const ContactSection: React.FC = () => {
                   href={SITE_CONFIG.contact.linkedInUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={copy.Isolative_Electricals_Private_Limited_LinkedIn}
+                  aria-label={`${SITE_CONFIG.contact.company} on LinkedIn`}
                   className="flex items-center gap-3 p-3.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200/80 transition-colors cursor-pointer"
                 >
                   <Linkedin className="w-5 h-5 text-[#234075] shrink-0" />
@@ -232,10 +240,10 @@ export const ContactSection: React.FC = () => {
         <div className="mt-10 lg:mt-12 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-7 border-b border-slate-100">
             <div>
-              <p className="text-xs font-mono-tabular uppercase tracking-wider text-[#A5370C] mb-1.5">{copy.Registered_amp_Operations_Office_nbspnbsp}</p>
+              <p className="text-xs font-mono-tabular uppercase tracking-wider text-[#A5370C] mb-1.5">{copy.REGISTERED_amp_OPERATIONS_OFFICE}</p>
               <h3 className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">{copy.Our_Office_Location}</h3>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-md">{copy.Isolative_Electricals_Private_Limited_mdash}</p>
+            <p className="text-xs sm:text-sm text-slate-500 max-w-md">{SITE_CONFIG.contact.company}</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-[9fr_16fr] gap-6 lg:gap-8 items-stretch">
@@ -244,7 +252,7 @@ export const ContactSection: React.FC = () => {
               <div className="bg-slate-100 overflow-hidden">
                 <img
                   src={ContactSectionPhoto0}
-                  alt={copy.Isolative_Electricals_Private_Limited_complete}
+                  alt={`${SITE_CONFIG.contact.company} office building exterior`}
                   width={1086}
                   height={1448}
                   loading="lazy"
@@ -255,7 +263,7 @@ export const ContactSection: React.FC = () => {
               <figcaption className="mt-auto px-4 py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3">
                 <div>
                   <span className="block text-xs sm:text-sm font-semibold text-[#0F172A]">{copy.Office_Building_Exterior}</span>
-                  <span className="block text-xs text-slate-500">{copy.Taj_Nandanvan_Society_Shivajinagar_Road}</span>
+                  <span className="block text-xs text-slate-500">{SITE_CONFIG.contact.fullAddress}</span>
                 </div>
                 <span className="text-[11px] font-mono-tabular font-semibold uppercase tracking-wider text-[#234075] bg-[#234075]/8 px-2.5 py-1 rounded-md shrink-0">{copy.Head_Office}</span>
               </figcaption>
@@ -266,7 +274,7 @@ export const ContactSection: React.FC = () => {
               <div className="bg-slate-100 overflow-hidden">
                 <img
                   src={ContactSectionPhoto1}
-                  alt={copy.Isolative_Electricals_Private_Limited_company}
+                  alt={`${SITE_CONFIG.contact.company} sign and main entrance`}
                   width={1504}
                   height={1128}
                   loading="lazy"
@@ -277,7 +285,7 @@ export const ContactSection: React.FC = () => {
               <figcaption className="mt-auto px-4 py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3">
                 <div>
                   <span className="block text-xs sm:text-sm font-semibold text-[#0F172A]">{copy.Company_Name_Board_amp_Entrance}</span>
-                  <span className="block text-xs text-slate-500">{copy.Office_No_1_mdash_Reception}</span>
+                  <span className="block text-xs text-slate-500">{copy.Reception}</span>
                 </div>
                 <span className="text-[11px] font-mono-tabular font-semibold uppercase tracking-wider text-[#A5370C] bg-[#EA5B25]/10 px-2.5 py-1 rounded-md shrink-0">{copy.Entrance}</span>
               </figcaption>

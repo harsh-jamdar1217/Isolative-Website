@@ -19,7 +19,7 @@ const labels: Record<string, string> = {
   tagline: 'Tagline',
   address: 'Office address',
   phone: 'Primary phone',
-  alternate: 'Other phones',
+  alternate: 'Other phones (separate numbers with /)',
   whatsapp: 'WhatsApp number',
   email: 'Enquiry email',
   hr_email: 'HR email',
@@ -268,7 +268,7 @@ export function Editor({ token, table, row, groups, finish, back }: { back?: str
                 : (
                   <input
                     {...props}
-                    maxLength={['maps', 'linkedin'].includes(key)
+                    maxLength={key === 'alternate' ? 64 : ['maps', 'linkedin'].includes(key)
                       ? 500
                       : key === 'position'
                       ? 150

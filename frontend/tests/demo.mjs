@@ -143,9 +143,17 @@ try {
   await btn('Confirm deletion').click();
   await txt('Listing deleted.').waitFor();
   await btn('Company details').click();
+  await page.locator('textarea[name=address]').fill('Test office,\nSample building');
+  await page.locator('input[name=alternate]').fill('+1 (202) 555-0100 / +1 202 555 0101');
   await page.locator('textarea[name=introduction]').fill('Sample introduction for the client.');
   await btn('Save changes').click();
   await txt('Company details saved.').waitFor();
+  await visitor.goto('/contact');
+  await visitor.locator('#contact figcaption').getByText('Test office, Sample building', { exact:true }).waitFor();
+  for (const tel of ['+12025550100', '+12025550101']) {
+    assert.equal(await visitor.locator(`#contact a[href="tel:${tel}"]`).count(), 1);
+  }
+  assert.ok(!await visitor.locator('#contact').getByText(/Taj Nandanvan/).count());
   console.log('Published service edit, job posting, deletion and company profile passed');
   await btn('Website library').click();
   await btn('Client logos').click();
