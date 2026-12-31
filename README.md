@@ -30,7 +30,7 @@ Open http://127.0.0.1:3000/. The frontend folder works independently.
 
 ### Review the category layout on localhost
 
-From an updated checkout of `feat/launch-readiness`, run `npm run review` inside `frontend` after installing dependencies. Use the Services tab that opens. The server starts at port 3002 and tries the next available port when occupied. An old tab on 3000 or 3001 may still point to another checkout.
+From an updated checkout of `main`, run `npm run review` inside `frontend` after installing dependencies. Use the Services tab that opens. The server starts at port 3002 and tries the next available port when occupied. An old tab on 3000 or 3001 may still point to another checkout.
 
 The **Sample catalog** uses the local files, ignores hosted credentials and previews forms in the browser. Staff sign-in is disabled in this mode. Check for eight categories on Services, five on Projects and seven on Equipment. For a browser check, run `node tests/review.mjs` from a second terminal in `frontend` with Playwright Chromium installed. Set `REVIEW_PORT` if the preview selected another port.
 

@@ -8,7 +8,7 @@ Use Git, Node.js 24 with npm and desktop VS Code. Open a separate working copy s
 
 ```powershell
 $demo = Join-Path $env:TEMP ("Isolative-Demo-" + [guid]::NewGuid())
-git clone --depth 1 --branch feat/launch-readiness https://github.com/harsh-jamdar1217/Isolative-Website.git "$demo"
+git clone --depth 1 --branch main https://github.com/harsh-jamdar1217/Isolative-Website.git "$demo"
 if ($LASTEXITCODE -eq 0) { code "$demo" }
 ```
 
@@ -36,7 +36,9 @@ Open [the website](http://127.0.0.1:4177/) and [Admin sign-in](http://127.0.0.1:
 
 Compare [local services](http://127.0.0.1:4177/services) with the forwarded address followed by `/services`. Open the forwarded address in an Incognito window. If it asks for GitHub sign-in, check that port 4177 is public and that you copied the current address. Keep the demo password private.
 
-Older demo builds omitted the tunnel session cookie on data requests. To update a demo clone on `feat/launch-readiness`, first stop the demo with **Ctrl+C**. This clears temporary edits and the next run generates a new password. From the demo repository root, run
+Older demo builds omitted the tunnel session cookie on data requests. Stop the demo with **Ctrl+C** before updating it. This clears temporary edits and the next run generates a new password.
+
+If you cloned only `feat/launch-readiness`, follow the steps above to open a fresh copy of `main` in a separate folder. This keeps your existing checkout intact. If your demo already uses `main`, run these commands from the repository root.
 
 ```powershell
 git pull --ff-only
