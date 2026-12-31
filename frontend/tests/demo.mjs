@@ -1,17 +1,31 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { createDemo } from '../scripts/demo/server.mjs';
 
 const { server, password, email } = createDemo();
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
-const baseURL = 'http://127.0.0.1:' + server.address().port;
-const api = (path, method = 'GET', body, token) => fetch(baseURL + path, {
+const direct = 'http://127.0.0.1:' + server.address().port;
+// Model a forwarded port after the visitor has passed the tunnel's sign-in screen.
+// A missing tunnel cookie redirects even API requests to an HTML login page.
+const errors = [];
+const tunnel = createServer((req, res) => {
+  if (req.headers.cookie !== 'forwarded=accepted') {
+    errors.push('Missing forwarding cookie for ' + req.url.split('?')[0]);
+    res.writeHead(302, { Location: '/tunnel-sign-in' });
+    return res.end();
+  }
+  server.emit('request', req, res);
+});
+tunnel.listen(0, '127.0.0.1');
+await once(tunnel, 'listening');
+const baseURL = 'http://127.0.0.1:' + tunnel.address().port;
+const api = (path, method = 'GET', body, token) => fetch(direct + path, {
   method, body: JSON.stringify(body),
   headers: { 'Content-Type': 'application/json', ...(token ? { 'X-Demo-Session': token } : {}) },
 });
-const errors = [];
 let browser;
 try {
   for (const path of ['/.env', '/src/data/site.json', '/package.json', '/scripts/demo/server.mjs']) {
@@ -39,6 +53,7 @@ try {
 
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const context = await browser.newContext({ baseURL });
+  await context.addCookies([{ name: 'forwarded', value: 'accepted', url: baseURL, httpOnly: true }]);
   context.setDefaultTimeout(10000);
   context.on('page', p => {
     p.on('pageerror', e => errors.push(e.message));
@@ -64,7 +79,10 @@ try {
     assert.equal(await visitor.locator('.category-card').count(), count, path);
     assert.ok(await visitor.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
-  console.log('Mobile category directories passed');
+  await visitor.goto('/industries');
+  await visitor.getByText('8 of 8 sectors', { exact: true }).waitFor();
+  assert.equal(await visitor.locator('.catalog-section article').count(), 8);
+  console.log('Forwarded services, projects, equipment and industries passed');
   async function submit(tag) {
     await visitor.getByRole('button', { name: 'Fill sample details' }).click();
     await visitor.locator('form.ie-intake input[type=checkbox]').check();
@@ -141,12 +159,16 @@ try {
   await page.getByText(/Image uploaded/).waitFor();
   await btn('Save entry').click();
   await txt('Demo Electricals').waitFor();
+  const logout = page.waitForResponse(res => res.url() === baseURL + '/demo/logout');
   await btn('Sign out').click();
+  assert.equal((await logout).status(), 200);
   await btn('Sign in').waitFor();
   assert.deepEqual(errors, []);
   console.log('Public edit, image upload, draft creation, logout and zero external requests passed');
 } finally {
   await browser?.close();
+  tunnel.close();
+  tunnel.closeAllConnections();
   server.close();
   server.closeAllConnections();
 }

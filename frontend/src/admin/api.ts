@@ -1,4 +1,4 @@
-import { pcDemo } from '../data/staging';
+import { apiCredentials, pcDemo } from '../data/staging';
 import { AuthClient } from '@supabase/auth-js';
 
 declare const __CATALOG__: { url: string; key: string } | null;
@@ -35,7 +35,7 @@ export async function request<T>(token: string, path: string, method = 'GET', bo
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15000),
     cache: 'no-store',
-    credentials: 'omit',
+    credentials: apiCredentials,
     redirect: 'error',
   });
   if (res.status === 401) {
@@ -70,7 +70,7 @@ let demoToken = '';
 export async function demoLogin(email: string, password: string): Promise<Staff> {
   if (!pcDemo) throw new ApiError('Demo sign-in is disabled.');
   const res = await fetch('/demo/login', {
-    method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
+    method: 'POST', credentials: apiCredentials, redirect: 'error', cache: 'no-store',
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
     signal: AbortSignal.timeout(10000),
   });
@@ -84,7 +84,7 @@ export async function logout() {
   if (pcDemo && demoToken) {
     const token = demoToken;
     demoToken = '';
-    await fetch('/demo/logout', { method: 'POST', credentials: 'omit', redirect: 'error',
+    await fetch('/demo/logout', { method: 'POST', credentials: apiCredentials, redirect: 'error',
       keepalive: true, headers: { 'X-Demo-Session': token } }).catch(() => {});
     return;
   }

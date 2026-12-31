@@ -32,6 +32,19 @@ Open [the website](http://127.0.0.1:4177/) and [Admin sign-in](http://127.0.0.1:
 4. Copy the HTTPS **Forwarded Address**. Test it in a private browser window or on your phone over mobile data. A Microsoft tunnel warning can appear on first visit. Confirm that the address matches the one you copied and that the site shows **Client demo**.
 5. Send the client the HTTPS address. They can click **Admin sign-in** or add `/admin` to the address. Send the temporary password separately to the intended reviewer. Keep the laptop awake, plugged in and connected, with VS Code and the task running.
 
+## If the page opens but the catalog fails
+
+Compare [local services](http://127.0.0.1:4177/services) with the forwarded address followed by `/services`. Open the forwarded address in an Incognito window. If it asks for GitHub sign-in, check that port 4177 is public and that you copied the current address. Keep the demo password private.
+
+Older demo builds omitted the tunnel session cookie on data requests. To update a demo clone on `feat/launch-readiness`, first stop the demo with **Ctrl+C**. This clears temporary edits and the next run generates a new password. From the demo repository root, run
+
+```powershell
+git pull --ff-only
+if ($LASTEXITCODE -eq 0) { npm.cmd --prefix frontend run demo }
+```
+
+Refresh the forwarded page with **Ctrl+F5**. Check Services, Projects, Equipment and Industries before sending the address to the client.
+
 ## Five-minute walkthrough
 
 - Browse service, equipment and project categories. Pick a service, request a quote, select **Fill sample details**, accept the checkbox and submit. Compare the reference on both email previews.

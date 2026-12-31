@@ -1,4 +1,4 @@
-import {pcDemo,rehearsing} from '../data/staging';
+import {apiCredentials,pcDemo,rehearsing} from '../data/staging';
 import type {PreviewMail} from '../services/rehearsal';
 import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react';
 import {ArrowUpRight, CheckCircle2, Mail} from 'lucide-react';
@@ -74,7 +74,7 @@ export function SubmissionForm({children,catalogId,topic,recipient,requestQuote=
           // No visitor fields leave the tab. Only server-recognized topics can enter the demo inbox.
           const saved = await fetch('/demo/receipt', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(10000),
+            credentials: apiCredentials, redirect: 'error', signal: AbortSignal.timeout(10000),
             body: JSON.stringify({ kind, catalogId, reference: result.reference, topic }),
           });
           if (!saved.ok) throw new Error('Demo inbox unavailable');

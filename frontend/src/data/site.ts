@@ -1,4 +1,4 @@
-import {samples} from './staging';
+import {apiCredentials, samples} from './staging';
 import {decodeEntries,managed,publishedEntries} from './entries';
 import { useSyncExternalStore } from 'react';
 import seed from './site.json';
@@ -57,7 +57,7 @@ async function refreshProfile() {
   pending=true;
   try {
     const r=await fetch(__CATALOG__.url+'/rest/v1/company_profile?id=eq.main&limit=1',{
-      headers:{apikey:__CATALOG__.key},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(10000)
+      headers:{apikey:__CATALOG__.key},cache:'no-store',redirect:'error',credentials:apiCredentials,signal:AbortSignal.timeout(10000)
     });
     if(!r.ok)return;
     const [row]=await r.json();

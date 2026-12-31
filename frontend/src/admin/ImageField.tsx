@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Images, Upload } from 'lucide-react';
 import { bucket, imageSource, managed } from '../data/entries';
-import { pcDemo } from '../data/staging';
+import { apiCredentials, pcDemo } from '../data/staging';
 import { ApiError, message } from './api';
 
 declare const __CATALOG__: { url: string; key: string } | null;
@@ -43,7 +43,7 @@ async function storage(token: string, route: string, body: Blob | string) {
       'Content-Type': typeof body === 'string' ? 'application/json' : 'image/webp',
     },
     body,
-    credentials: 'omit',
+    credentials: apiCredentials,
     redirect: 'error',
     cache: 'no-store',
     signal: AbortSignal.timeout(30000),

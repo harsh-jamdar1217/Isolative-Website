@@ -1,5 +1,8 @@
 // The PC demo is a separate build. It always reads the local, temporary catalog.
 export const pcDemo = import.meta.env.MODE === 'pc-demo';
+// VS Code Dev Tunnels may require their session cookie on every demo request.
+// Never include cookies when contacting the hosted catalog or storage.
+export const apiCredentials: RequestCredentials = pcDemo ? 'same-origin' : 'omit';
 declare const __TEST_FORMS__: boolean;
 declare const __CATALOG__: unknown;
 export const connected = Boolean(__CATALOG__);

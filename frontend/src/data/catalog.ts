@@ -1,4 +1,4 @@
-import {samples} from './staging';
+import {apiCredentials, samples} from './staging';
 import {imageSource} from './entries';
 import { useSyncExternalStore } from 'react';
 import type { CareerOpening, ServiceItem, ServiceCategoryKey } from './companyData';
@@ -57,7 +57,7 @@ function resource<T>(table: string, columns: string, decode: (row: Row) => T) {
       url.searchParams.set('published', 'eq.true');
       url.searchParams.set('order', 'display_order.asc,id.asc');
       const response = await fetch(url, {
-        headers: { apikey: __CATALOG__.key }, credentials: 'omit',
+        headers: { apikey: __CATALOG__.key }, credentials: apiCredentials,
         redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(10000),
       });
       if (!response.ok) throw new Error('Catalog unavailable');

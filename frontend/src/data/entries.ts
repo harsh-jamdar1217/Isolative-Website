@@ -1,4 +1,4 @@
-import {samples} from './staging';
+import {apiCredentials, samples} from './staging';
 import type { ClientItem, EquipmentItem, IndustryItem, ProjectCategoryKey, ProjectItem } from './companyData';
 declare const __CATALOG__: { url: string; key: string } | null;
 export const managed = Boolean(!samples && __CATALOG__ && import.meta.env.VITE_MANAGED_CONTENT === 'true');
@@ -131,7 +131,7 @@ export async function publishedEntries() {
         headers: { apikey: __CATALOG__.key },
         cache: 'no-store',
         redirect: 'error',
-        credentials: 'omit',
+        credentials: apiCredentials,
         signal: AbortSignal.timeout(12000),
       },
     );
