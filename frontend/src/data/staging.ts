@@ -1,10 +1,11 @@
-// Replaced with false for every build, including builds using --mode staging.
+// The PC demo is a separate build. It always reads the local, temporary catalog.
+export const pcDemo = import.meta.env.MODE === 'pc-demo';
 declare const __TEST_FORMS__: boolean;
 declare const __CATALOG__: unknown;
 export const connected = Boolean(__CATALOG__);
 export const rehearsing = __TEST_FORMS__;
 // Explicit staging links override the last catalog selected in this tab.
-if (rehearsing && connected) {
+if (!pcDemo && rehearsing && connected) {
   const url = new URL(location.href);
   const catalog = url.searchParams.get('catalog');
   if (catalog === 'published' || catalog === 'samples') {
@@ -13,7 +14,7 @@ if (rehearsing && connected) {
     history.replaceState(history.state, '', url);
   }
 }
-export const samples = rehearsing && !/^\/admin\/?$/.test(location.pathname) &&
+export const samples = !pcDemo && rehearsing && !/^\/admin\/?$/.test(location.pathname) &&
   (!connected || sessionStorage.getItem('ie-catalog') !== 'published');
 
 export function switchCatalog() {

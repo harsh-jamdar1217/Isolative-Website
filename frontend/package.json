@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "demo:build": "vite build --mode pc-demo",
+    "demo": "npm run demo:build && node scripts/demo/server.mjs",
+    "test:demo": "npm run demo:build && node tests/demo.mjs",
     "review": "vite --mode review --port 3002 --open /services",
     "staging": "vite --mode staging --port 3000 --strictPort",
     "test:staging": "node tests/staging.mjs",

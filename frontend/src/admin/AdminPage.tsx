@@ -1,4 +1,4 @@
-import { rehearsing } from '../data/staging';
+import { pcDemo, rehearsing } from '../data/staging';
 import { Overview } from './Overview';
 import { visibleSections, type Destination } from './sections';
 import { Website } from './Website';
@@ -22,6 +22,7 @@ import { BrandLogo } from '../components/BrandLogo';
 import {
   cancelVerification,
   checkAccess,
+  demoLogin,
   enabled,
   login,
   logout,
@@ -73,6 +74,12 @@ function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }
     setBusy(true);
     setError('');
     try {
+      if (pcDemo) {
+        const staff = await demoLogin(String(data.get('email')).trim(), String(data.get('password')));
+        form.reset();
+        start(staff);
+        return;
+      }
       if (!pending) {
         const result = await login(String(data.get('email')).trim(), String(data.get('password')));
         form.reset();
@@ -167,9 +174,10 @@ function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }
           )
           : (
             <form onSubmit={submit} key='password'>
-              <SignInProgress />
+              {pcDemo ? <strong className="staff-label">Client demo</strong> : <SignInProgress />}
               <h1>Sign in</h1>
-              <p>Use your staff email and password, then verify with your authenticator app.</p>
+              <p>{pcDemo ? 'Enter the temporary password provided for this demo. Use sample data only.' :
+                'Use your staff email and password, then verify with your authenticator app.'}</p>
               {!enabled && <p role='status' className='staff-note'>
                 Staff sign-in is disabled in this preview.
                 {import.meta.env.DEV && import.meta.env.MODE === 'staging' &&
@@ -180,7 +188,7 @@ function SignIn({ start, notice }: { start: (s: Staff) => void; notice: string }
                   Email address
                   <span className="staff-credential">
                     <Mail size={18} />
-                    <input name="email" type="email" required autoComplete="username" />
+                    <input name="email" type="email" defaultValue={pcDemo ? "demo@isolative.example" : undefined} required autoComplete="username" />
                   </span>
                 </label>
                 <label>
@@ -254,7 +262,7 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
       )}
       <div className="staff-account">
         <span aria-hidden="true">{staff.email.slice(0, 2).toUpperCase()}</span>
-        <div><strong>{staff.email}</strong><small><ShieldCheck size={14} /> MFA verified</small></div>
+        <div><strong>{staff.email}</strong><small><ShieldCheck size={14} /> {pcDemo ? "Demo session" : "MFA verified"}</small></div>
       </div>
     </nav>
   );
@@ -311,8 +319,8 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
             onClick={() => menu.current?.showModal()}><Menu size={22} /></button>
           <div className="staff-crumb">Staff portal <ChevronRight size={15} /><strong>{page?.name ?? 'Overview'}</strong></div>
           <BrandLogo className="staff-compact-logo" />
-          <a href={rehearsing ? "/?catalog=published" : "/"} target="_blank" rel="noopener" aria-label={rehearsing ? 'View published site' : 'View website'}>
-            <span>{rehearsing ? 'View published site' : 'View website'}</span> <ArrowUpRight size={17} />
+          <a href={!pcDemo && rehearsing ? "/?catalog=published" : "/"} target="_blank" rel="noopener" aria-label={!pcDemo && rehearsing ? 'View published site' : 'View website'}>
+            <span>{!pcDemo && rehearsing ? 'View published site' : 'View website'}</span> <ArrowUpRight size={17} />
           </a>
           <button onClick={() => end()} aria-label="Sign out"><LogOut size={17} /><span>Sign out</span></button>
         </header>
@@ -322,7 +330,11 @@ function Dashboard({ staff, end }: { staff: Staff; end: (reason?: string) => voi
         </dialog>
         <main ref={main} tabIndex={-1}>
           {page && <h1>{page.name}</h1>}
-          {rehearsing && (
+          {pcDemo && <div className="staff-staging"><FlaskConical size={17}/>
+            <span><strong>Client demo</strong> · Published edits appear for everyone on this link.
+            Use sample details and images only. Stopping the demo clears all changes.</span>
+          </div>}
+          {!pcDemo && rehearsing && (
             <div className="staff-staging">
               <FlaskConical size={17} />
               <div>

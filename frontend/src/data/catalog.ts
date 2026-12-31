@@ -52,7 +52,7 @@ function resource<T>(table: string, columns: string, decode: (row: Row) => T) {
     if (!__CATALOG__ || pending || document.hidden) return;
     pending = true;
     try {
-      const url = new URL('/rest/v1/' + table, __CATALOG__.url);
+      const url = new URL('/rest/v1/' + table, __CATALOG__.url || location.origin);
       url.searchParams.set('select', 'published,' + columns);
       url.searchParams.set('published', 'eq.true');
       url.searchParams.set('order', 'display_order.asc,id.asc');

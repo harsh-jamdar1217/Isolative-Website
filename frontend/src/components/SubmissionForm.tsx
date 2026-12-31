@@ -1,9 +1,10 @@
-import {rehearsing} from '../data/staging';
+import {pcDemo,rehearsing} from '../data/staging';
 import type {PreviewMail} from '../services/rehearsal';
 import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react';
 import {ArrowUpRight, CheckCircle2, Mail} from 'lucide-react';
 import {loadChallenge, online, siteKey, submit} from '../services/intake';
 
+declare const __TEST_FORMS__: boolean;
 type Props = {
   children: ReactNode;
   catalogId?: string;
@@ -65,10 +66,19 @@ export function SubmissionForm({children,catalogId,topic,recipient,requestQuote=
     const key = JSON.stringify(data);
     if (retry.current.data !== key) retry.current = {data:key,id:crypto.randomUUID()};
     setBusy(true);setError('');
-    if(import.meta.env.DEV && rehearsing){
+    if(__TEST_FORMS__){
       try {
         const {rehearse}=await import('../services/rehearsal');
         const result=await rehearse({...data,requestId:retry.current.id,token},topic);
+        if (pcDemo) {
+          // No visitor fields leave the tab. Only server-recognized topics can enter the demo inbox.
+          const saved = await fetch('/demo/receipt', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(10000),
+            body: JSON.stringify({ kind, catalogId, reference: result.reference, topic }),
+          });
+          if (!saved.ok) throw new Error('Demo inbox unavailable');
+        }
         showMails(result.messages);
         setReceipt(result.reference);
         retry.current={data:'',id:''};
@@ -92,7 +102,7 @@ export function SubmissionForm({children,catalogId,topic,recipient,requestQuote=
 
   if (receipt) return <div className="ie-receipt" role="status" tabIndex={-1} ref={success}>
     <CheckCircle2 aria-hidden="true" size={32}/>
-    {rehearsing?<><h4>Test {label} complete</h4><p>No email was sent. This test is not saved to the staff inbox.</p>
+    {rehearsing?<><h4>Test {label} complete</h4><p>No email was sent. {pcDemo ? 'Find the reference in the demo inbox under Sample Visitor.' : 'This test is not saved to the staff inbox.'}</p>
       {mails.map((mail,i)=><details key={i} open={i===0}><summary>{i===0?'Visitor email preview':'Staff email preview'}</summary>
         <p>{mail.subject}</p><p style={{whiteSpace:'pre-wrap'}}>{mail.text}</p></details>)}</>:<>
     <h4>We received your {label}</h4>

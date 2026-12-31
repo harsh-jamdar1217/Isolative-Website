@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {connected,rehearsing,samples,switchCatalog} from './data/staging';
+import {pcDemo,connected,rehearsing,samples,switchCatalog} from './data/staging';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { RouteMetadata } from './components/RouteMetadata';
@@ -39,7 +39,11 @@ export default function App() {
 
         <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] selection:bg-[#EA580C] selection:text-white">
           {/* Consistent Corporate Navigation Header across all pages */}
-          {rehearsing&&<aside className="staging-bar">
+          {pcDemo && <aside className="staging-bar">
+            <strong>Client demo</strong><span>Sample data · No email delivery</span>
+            <a href="/admin">Admin sign-in</a>
+          </aside>}
+          {!pcDemo&&rehearsing&&<aside className="staging-bar">
             <strong>Test session</strong><span>{samples?'Sample catalog':'Published catalog'} · Forms stay in this tab</span>
             {connected && <button type="button" onClick={switchCatalog}>{samples?'View published data':'View samples'}</button>}
             {connected && <a href="/admin">Staff sign-in</a>}

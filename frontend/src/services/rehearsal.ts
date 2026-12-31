@@ -1,5 +1,5 @@
 // Browser-only rehearsal. Run the actual validation and email templates against
-// isolated adapters. No personal details, mail, or test records leave this tab.
+// isolated adapters. The PC demo separately sends a synthetic reference to its local inbox.
 import { createHandler } from '../../../supabase/functions/submit/handler';
 
 export type PreviewMail = { subject: string; text: string };

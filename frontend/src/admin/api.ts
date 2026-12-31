@@ -1,10 +1,11 @@
+import { pcDemo } from '../data/staging';
 import { AuthClient } from '@supabase/auth-js';
 
 declare const __CATALOG__: { url: string; key: string } | null;
 export type Access = { editor: boolean; sales: boolean; hr: boolean };
 export type Staff = { email: string; token: string; expires: number; access: Access };
 export const enabled = Boolean(__CATALOG__ && import.meta.env.VITE_STAFF_PORTAL === 'true');
-const auth = enabled && __CATALOG__
+const auth = !pcDemo && enabled && __CATALOG__
   ? new AuthClient({
     url: __CATALOG__.url + '/auth/v1',
     headers: { apikey: __CATALOG__.key },
@@ -27,7 +28,7 @@ export async function request<T>(token: string, path: string, method = 'GET', bo
     method,
     headers: {
       apikey: __CATALOG__.key,
-      Authorization: 'Bearer ' + token,
+      ...(pcDemo ? { 'X-Demo-Session': token } : { Authorization: 'Bearer ' + token }),
       'Content-Type': 'application/json',
       ...(!path.startsWith('rpc/') && method !== 'GET' ? { Prefer: 'return=representation' } : {}),
     },
@@ -65,7 +66,28 @@ export async function checkAccess(token: string) {
   ) throw new ApiError('This account has no staff access.');
   return access;
 }
+let demoToken = '';
+export async function demoLogin(email: string, password: string): Promise<Staff> {
+  if (!pcDemo) throw new ApiError('Demo sign-in is disabled.');
+  const res = await fetch('/demo/login', {
+    method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (res.status === 429) throw new ApiError('Please wait one minute before trying again.');
+  if (!res.ok) throw new ApiError('Check the demo email and current password from the VS Code terminal.');
+  const staff: Staff = await res.json();
+  demoToken = staff.token;
+  return staff;
+}
 export async function logout() {
+  if (pcDemo && demoToken) {
+    const token = demoToken;
+    demoToken = '';
+    await fetch('/demo/logout', { method: 'POST', credentials: 'omit', redirect: 'error',
+      keepalive: true, headers: { 'X-Demo-Session': token } }).catch(() => {});
+    return;
+  }
   await auth?.signOut({ scope: 'local' }).catch(() => {});
 }
 export type Verification = {

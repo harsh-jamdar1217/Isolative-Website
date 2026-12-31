@@ -2,6 +2,10 @@
 
 The public site on `main` runs as a static React application. Node.js is needed for the build. A static file host serves the result. The default preview uses the bundled catalog and requires no credentials. The optional cloud catalog reads published services and jobs directly from Supabase.
 
+## Client demo with admin login
+
+[Run a temporary website and staff portal from VS Code](docs/client-demo.md). Use a separate working copy and forward only port 4177. All edits disappear when the demo stops.
+
 ## Design preview
 
 [Desktop](docs/design/desktop.jpg) · [Mobile](docs/design/mobile.jpg) · [Full homepage](docs/design/homepage.jpg) · [Service page](docs/design/service.jpg) · [Service page on mobile](docs/design/service-mobile.jpg)

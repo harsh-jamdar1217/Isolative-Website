@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Images, Upload } from 'lucide-react';
 import { bucket, imageSource, managed } from '../data/entries';
+import { pcDemo } from '../data/staging';
 import { ApiError, message } from './api';
 
 declare const __CATALOG__: { url: string; key: string } | null;
@@ -38,7 +39,7 @@ async function storage(token: string, route: string, body: Blob | string) {
     method: 'POST',
     headers: {
       apikey: __CATALOG__.key,
-      Authorization: 'Bearer ' + token,
+      ...(pcDemo ? { 'X-Demo-Session': token } : { Authorization: 'Bearer ' + token }),
       'Content-Type': typeof body === 'string' ? 'application/json' : 'image/webp',
     },
     body,

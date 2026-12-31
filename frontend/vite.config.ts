@@ -7,7 +7,9 @@ import { defineConfig, loadEnv } from 'vite';
 export default defineConfig(({ mode, command }) => {
   // A local design review must work even with an empty hosted catalog or stale shell settings.
   const review = command === 'serve' && mode === 'review';
-  const env: Record<string, string> = review ? {} : loadEnv(mode, process.cwd());
+  const demo = mode === 'pc-demo';
+  if (demo && command !== 'build') throw new Error('Use npm run demo for the PC demo.');
+  const env: Record<string, string> = review || demo ? {} : loadEnv(mode, process.cwd());
   const url = env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '') || '';
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || '';
   if (
@@ -34,23 +36,28 @@ export default defineConfig(({ mode, command }) => {
   const icons = [...new Set(seed.SERVICES_LIST.map((item: { iconName: string }) => item.iconName))].sort();
   // Cloud builds should never ship sample entries in their JavaScript.
   const collections = ['SERVICES_LIST', 'CAREER_OPENINGS'];
-  if (env.VITE_MANAGED_CONTENT === 'true') {
+  if (demo || env.VITE_MANAGED_CONTENT === 'true') {
     collections.push('PROJECTS_LIST', 'CLIENTS_LIST', 'EQUIPMENT_LIST', 'INDUSTRIES_LIST');
   }
   return {
-    ...(review ? { envPrefix: [] } : {}),
+    ...(review || demo ? { envPrefix: [] } : {}),
+    ...(demo ? { build: { outDir: 'node_modules/.pc-demo', emptyOutDir: true } } : {}),
     plugins: [react(), tailwindcss(), {
       name: 'omit-bundled-catalog',
       enforce: 'pre',
       transform(code, id) {
-        if (rehearsal || !url || !id.endsWith('/src/data/site.json')) return;
+        if (rehearsal || (!demo && !url) || !id.replaceAll('\\', '/').endsWith('/src/data/site.json')) return;
         const data = JSON.parse(code);
         for (const key of collections) data[key] = [];
         return { code: JSON.stringify(data), map: null };
       },
     }],
     define: {
-      __TEST_FORMS__: rehearsal,
+      __TEST_FORMS__: rehearsal || demo,
+      ...(demo ? {
+        'import.meta.env.VITE_MANAGED_CONTENT': JSON.stringify('true'),
+        'import.meta.env.VITE_STAFF_PORTAL': JSON.stringify('true'),
+      } : {}),
       __SERVICE_ICONS__: JSON.stringify(icons),
       __SWITCHGEAR_GROUPS__: JSON.stringify([...new Set(seed.SERVICES_LIST
         .filter((item: { category: string }) => item.category === 'switchgear')
@@ -62,7 +69,7 @@ export default defineConfig(({ mode, command }) => {
           )
         ),
       ),
-      __CATALOG__: JSON.stringify(url ? { url, key } : null),
+      __CATALOG__: JSON.stringify(demo ? { url: '', key: 'demo' } : url ? { url, key } : null),
     },
     server: {
       host: '127.0.0.1',
