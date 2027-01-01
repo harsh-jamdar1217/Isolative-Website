@@ -1,7 +1,8 @@
 import {managed} from '../data/entries';
 import { useSite } from '../data/site';
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useReducedMotion } from './useReducedMotion';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { ClientItem } from '../data/companyData';
 
 /**
@@ -343,306 +344,82 @@ export const ClientsSection: React.FC = () => {
   return CLIENTS_LIST.length ? <Carousel key={CLIENTS_LIST.length} /> : null;
 };
 
-const Carousel: React.FC = () => {
-  const { CLIENTS_LIST, PAGE_TEXT: { ClientsSection: copy } } = useSite();
-  const [currentIndex, setCurrentIndex] = useState<number>(0);
-  const [visibleCount, setVisibleCount] = useState<number>(5);
-  const [containerWidth, setContainerWidth] = useState<number>(() => {
-    return typeof window !== 'undefined' ? Math.min(window.innerWidth - 32, 1280) : 1200;
-  });
+// Each copy is exactly one track width, including the gap after the last logo.
+const timePerLogo = 3900;
+
+function Carousel() {
+  const { CLIENTS_LIST: clients, PAGE_TEXT: { ClientsSection: copy } } = useSite();
+  const track = useRef<HTMLDivElement>(null);
+  const animation = useRef<Animation | null>(null);
+  const touch = useRef<number | null>(null);
+  const [hovered, setHovered] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [isHovered, setIsHovered] = useState<boolean>(false);
-  const [isTransitioning, setIsTransitioning] = useState<boolean>(true);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
+  const [touching, setTouching] = useState(false);
+  const reduced = useReducedMotion();
+  const stopped = reduced || paused || hovered || touching;
+  const duration = clients.length * timePerLogo;
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const isAnimatingRef = useRef<boolean>(false);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const touchStartX = useRef<number | null>(null);
-
-  // Total original clients count: 29
-  const totalOriginal = CLIENTS_LIST.length;
-
-  // Programmatically duplicate the client logo sequence 3 times for a seamless, continuous infinite loop
-  const duplicatedClients = useMemo(() => {
-    return [...CLIENTS_LIST, ...CLIENTS_LIST, ...CLIENTS_LIST];
-  }, [CLIENTS_LIST]);
-
-  // Check reduced-motion preference
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mediaQuery.matches);
+    const motion = track.current!.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }],
+      { duration, iterations: Infinity, easing: 'linear' }
+    );
+    animation.current = motion;
+    return () => motion.cancel();
+  }, [duration]);
 
-    const listener = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mediaQuery.addEventListener('change', listener);
-    return () => mediaQuery.removeEventListener('change', listener);
-  }, []);
-
-  // Update visible count responsively: 5 on desktop, 3 on tablet, 2 on mobile
   useEffect(() => {
-    const handleResize = () => {
-      const width = window.innerWidth;
-      if (width < 640) {
-        setVisibleCount(2);
-      } else if (width < 1024) {
-        setVisibleCount(3);
-      } else {
-        setVisibleCount(5);
-      }
-    };
+    if (stopped) animation.current?.pause();
+    else animation.current?.play();
+  }, [stopped, duration]);
 
-    handleResize();
-    window.addEventListener('resize', handleResize, { passive: true });
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  function move(step: number) {
+    const motion = animation.current;
+    if (motion) motion.currentTime = (Number(motion.currentTime) + step * timePerLogo + duration) % duration;
+  }
 
-  // Measure container width accurately using ResizeObserver
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const updateSize = () => {
-      if (containerRef.current) {
-        setContainerWidth(containerRef.current.offsetWidth);
-      }
-    };
-
-    updateSize();
-    const observer = new ResizeObserver(updateSize);
-    observer.observe(containerRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-  // Gap between cards in pixels based on viewport
-  const gap = visibleCount === 2 ? 12 : visibleCount === 3 ? 16 : 20;
-
-  // Step translation per card, ensuring visibleCount cards fit the container exactly
-  const step = useMemo(() => {
-    if (containerWidth <= 0) return 240;
-    return (containerWidth + gap) / visibleCount;
-  }, [containerWidth, visibleCount, gap]);
-
-  // Card width derived so visibleCount cards + (visibleCount - 1) gaps === containerWidth
-  const cardWidth = Math.max(step - gap, 80);
-
-  // Advance to next logo
-  const slideNext = useCallback(() => {
-    if (isAnimatingRef.current) return;
-    isAnimatingRef.current = true;
-    setIsTransitioning(true);
-    setCurrentIndex((prev) => prev + 1);
-  }, []);
-
-  // Slide to previous logo with seamless underflow boundary handling
-  const slidePrev = useCallback(() => {
-    if (isAnimatingRef.current) return;
-    isAnimatingRef.current = true;
-
-    if (currentIndex <= 0) {
-      // If at start, jump instantly to duplicate sequence (totalOriginal) with transition disabled,
-      // force layout reflow, then smoothly animate to totalOriginal - 1
-      const track = trackRef.current;
-      if (track) {
-        track.style.transition = 'none';
-        track.style.transform = `translate3d(-${totalOriginal * step}px, 0px, 0px)`;
-        void track.offsetHeight; // Force synchronous browser reflow
-      }
-      setIsTransitioning(true);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (track) {
-            track.style.transition = prefersReducedMotion ? 'none' : 'transform 800ms linear';
-          }
-          setCurrentIndex(totalOriginal - 1);
-        });
-      });
-    } else {
-      setIsTransitioning(true);
-      setCurrentIndex((prev) => prev - 1);
+  function endTouch(event: React.TouchEvent) {
+    if (touch.current !== null) {
+      const distance = touch.current - event.changedTouches[0].clientX;
+      if (Math.abs(distance) > 40) move(Math.sign(distance));
     }
-  }, [currentIndex, totalOriginal, step, prefersReducedMotion]);
+    touch.current = null;
+    setTouching(false);
+  }
 
-  // Handle transition end: seamlessly reset to position 0 when crossing totalOriginal boundary
-  const handleTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
-    // Only respond to transitions originating on the track element itself
-    if (e.target !== trackRef.current) return;
-    if (e.propertyName !== 'transform') return;
-
-    isAnimatingRef.current = false;
-
-    if (currentIndex >= totalOriginal) {
-      const track = trackRef.current;
-      if (track) {
-        // Instantly snap track to 0 position without animation
-        track.style.transition = 'none';
-        track.style.transform = 'translate3d(0px, 0px, 0px)';
-        void track.offsetHeight; // Force layout flush so browser commits 0 position immediately
-      }
-      setIsTransitioning(false);
-      setCurrentIndex(0);
-
-      // Re-arm smooth transition for subsequent slides
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setIsTransitioning(true);
-          if (track) {
-            track.style.transition = prefersReducedMotion ? 'none' : 'transform 800ms linear';
-          }
-        });
-      });
-    }
-  };
-
-  // Automatically slide the logos every 3 seconds with smooth linear movement
-  useEffect(() => {
-    if (paused || isHovered || prefersReducedMotion) {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-      return;
-    }
-
-    timerRef.current = setInterval(() => {
-      slideNext();
-    }, 3000);
-
-    return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, [paused, isHovered, prefersReducedMotion, slideNext]);
-
-  // Touch swipe handlers
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 40) {
-      if (diff > 0) {
-        slideNext();
-      } else {
-        slidePrev();
-      }
-    }
-    touchStartX.current = null;
-  };
-
-  // Calculate translation offset in pixels
-  const translateX = currentIndex * step;
-
-  // Normalized active index for display badge (1 to 29)
-  const displayIndex = (currentIndex % totalOriginal) + 1;
-
-  return (
-    <section
-      id="clients"
-      className="py-12 sm:py-16 lg:py-20 bg-white border-b border-slate-200/80 overflow-hidden select-none"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocusCapture={() => setIsHovered(true)}
-      onBlurCapture={() => setIsHovered(false)}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Heading & Controls — Tightened vertical space */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
-          <div>
-            <p className="eyebrow">Our clients</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">Industrial and utility clients</h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">{copy.Serving_premier_utilities_energy_developers}</p>
-          </div>
-
-          {/* Interactive Navigation Controls & Status Indicator */}
-          <div className="flex items-center gap-3 flex-wrap self-start sm:self-auto shrink-0">
-            {/* Live Auto-slide Indicator Badge */}
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-500 font-mono">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#EA5B25] animate-pulse" />
-              <span>
-                {displayIndex} / {totalOriginal}
-              </span>
-              {isHovered && <span className="text-[10px] text-amber-600 font-sans ml-1">{copy.Paused}</span>}
-            </div>
-
-            {!prefersReducedMotion && (
-            <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#234075]"
-              onClick={() => setPaused(value => !value)}>
-              {paused ? 'Resume' : 'Pause'} {copy.carousel}</button>
-          )}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={slidePrev}
-                aria-label={copy.Slide_to_previous_logo}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white border border-slate-200 text-[#234075] hover:text-[#EA5B25] hover:border-[#EA5B25]/50 hover:bg-orange-50/40 flex items-center justify-center transition-all duration-150 cursor-pointer shadow-2xs focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={slideNext}
-                aria-label={copy.Slide_to_next_logo}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white border border-slate-200 text-[#234075] hover:text-[#EA5B25] hover:border-[#EA5B25]/50 hover:bg-orange-50/40 flex items-center justify-center transition-all duration-150 cursor-pointer shadow-2xs focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
+  return <section id="clients" aria-label="Industrial and utility clients"
+    className="py-12 sm:py-16 lg:py-20 bg-white border-b border-slate-200/80 select-none"
+    onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }}
+    onPointerLeave={event => { if (event.pointerType === 'mouse') setHovered(false); }}>
+    <div className="wrap">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+          <p className="eyebrow">Our clients</p>
+          <h2>Industrial and utility clients</h2>
+          <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+            {copy.Serving_premier_utilities_energy_developers}
+          </p>
         </div>
-
-        {/* Carousel Viewport Container */}
-        <div
-          ref={containerRef}
-          className="relative w-full overflow-hidden"
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          {/* Animated Sliding Multi-Item Track with Smooth Linear Movement & Zero-Jump Seamless Loop */}
-          <div
-            ref={trackRef}
-            onTransitionEnd={handleTransitionEnd}
-            className="flex will-change-transform"
-            style={{
-              transform: `translate3d(-${translateX}px, 0px, 0px)`,
-              transition:
-                isTransitioning && !prefersReducedMotion ? 'transform 800ms linear' : 'none',
-              gap: `${gap}px`,
-            }}
-          >
-            {duplicatedClients.map((client, idx) => (
-              <div
-                key={`${client.id}-${idx}`}
-                style={{
-                  width: `${cardWidth}px`,
-                  flexShrink: 0,
-                }}
-                className="group bg-[#F8FAFC] hover:bg-white rounded-xl border border-slate-200/90 hover:border-[#EA5B25]/40 h-24 sm:h-28 flex flex-col items-center justify-center p-2.5 sm:p-3 text-center transition-colors duration-200 shadow-2xs hover:shadow-xs select-none"
-                title={`${client.name} — ${client.sectorLabel}`}
-              >
-                <ClientLogoMark client={client} />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Carousel Progress Line */}
-        <div className="mt-6 sm:mt-7 max-w-xs mx-auto">
-          <div className="h-1 w-full bg-slate-200 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-[#EA5B25] to-[#EB962A] rounded-full"
-              style={{
-                width: `${(displayIndex / totalOriginal) * 100}%`,
-                transition: isTransitioning && !prefersReducedMotion ? 'width 800ms linear' : 'none',
-              }}
-            />
-          </div>
+        <div className="client-controls">
+          {!reduced && <button type="button" onClick={() => setPaused(value => !value)}
+            aria-label={(paused ? 'Resume ' : 'Pause ') + copy.carousel}>
+            {paused ? <Play size={18}/> : <Pause size={18}/>}
+          </button>}
+          <button type="button" onClick={() => move(-1)} aria-label={copy.Slide_to_previous_logo}><ChevronLeft/></button>
+          <button type="button" onClick={() => move(1)} aria-label={copy.Slide_to_next_logo}><ChevronRight/></button>
         </div>
       </div>
-    </section>
-  );
-};
+      <div className="client-viewport"
+        onTouchStart={event => { touch.current = event.touches[0].clientX; setTouching(true); }}
+        onTouchEnd={endTouch} onTouchCancel={() => { touch.current = null; setTouching(false); }}>
+        <div ref={track} className="client-track" style={{'--count': clients.length} as React.CSSProperties}>
+          {[0, 1].map(group => <ul key={group} className="client-set" aria-hidden={group === 1}>
+            {clients.map(client => <li key={client.id} title={client.name + ' — ' + client.sectorLabel}>
+              <ClientLogoMark client={client}/>
+            </li>)}
+          </ul>)}
+        </div>
+      </div>
+    </div>
+  </section>;
+}

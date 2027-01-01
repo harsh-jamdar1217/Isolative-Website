@@ -1,3 +1,4 @@
+import { checkMotion } from './motion.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
@@ -52,7 +53,7 @@ try {
   await page.getByRole('button', { name:'Next slide' }).click();
   assert.match(await page.locator('h1').innerText(), /Protection Testing/);
   await page.getByRole('button', { name:'Show Renewable energy' }).click();
-  assert.equal(await page.locator('.feature-links a').first().getAttribute('href'), '/industries');
+  assert.equal(await page.locator('.feature-panel:not([inert]) .feature-links a').first().getAttribute('href'), '/industries');
   await page.getByRole('button', { name:'Previous slide' }).click();
   assert.match(await page.locator('h1').innerText(), /Protection Testing/);
   await page.locator('.approach summary').first().click();
@@ -228,6 +229,7 @@ try {
   await page.locator('main .page-banner h1').waitFor();
   assert.equal(await page.title(),routes['/projects'].title+' | Isolative Electricals');
   console.log('Verified recovery after a missing page chunk');
+  await checkMotion(page);
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();
