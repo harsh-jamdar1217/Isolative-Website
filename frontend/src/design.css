@@ -398,3 +398,20 @@ main .catalog-tabs button:hover { border-color:#234075 }
 .asset-group summary:hover,.asset-group[open] summary {color:var(--burnt)}
 .directory .asset-group .service-row {border:0; border-radius:0 0 9px 9px; border-top:1px solid var(--rule); box-shadow:none}
 @media(max-width:480px){.asset-group summary {padding:15px 12px;gap:8px;font-size:14px}}
+
+/* Email drafts stay in the visitor's browser until they choose how to send. */
+.draft-actions {display:grid;gap:14px;min-width:0}
+.draft-actions>div {display:flex;flex-wrap:wrap;gap:10px}
+.draft-actions .action {justify-content:center;padding-inline:18px;min-height:48px}
+.draft-actions .copy-draft {background:white;color:var(--ink);border:1px solid #b4c0cf}
+.draft-actions .copy-draft:hover {background:#edf3f8}
+@media (max-width:540px) {.draft-actions .action {width:100%}}
+.hiring-status {display:flex;gap:24px;align-items:center;background:white;border:1px solid var(--rule);border-radius:16px;padding:clamp(22px,3vw,44px)}
+.hiring-status h2 {font-size:clamp(22px,2vw,30px);letter-spacing:-.04em;font-weight:750}
+.hiring-status p {margin-top:6px;color:#45566a;line-height:1.6}
+.hiring-status .action {margin-left:auto;flex:none}
+@media (max-width:820px) {
+  .hiring-status {align-items:flex-start;flex-direction:column;gap:16px}
+  .hiring-status .action {margin:0}
+}
+.hiring-status .category-icon {margin:0;flex:none}

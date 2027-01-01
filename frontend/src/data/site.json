@@ -2680,23 +2680,15 @@
       "Isolating_Problems_Delivering_Solutions": "Isolating Problems, Delivering Solutions."
     },
     "CareersSection": {
-      "Engineering_amp_Operations_Careers_nbspnbsp": "Engineering & Operations Careers  ·  Recruitment",
-      "Build_Your_Career_With_Isolative": "Build Your Career With Isolative Electricals",
-      "We_are_looking_for_motivated": "We are looking for motivated and technically oriented professionals and fresh talent to grow with our organization.",
-      "APPLY_NOW": "APPLY NOW",
-      "There_are_no_open_positions": "There are no open positions at the moment. Please check back later.",
-      "text_0": "0",
+      "There_are_no_open_positions": "There are no open positions at the moment. Check back here for new roles.",
       "Experience": "Experience:",
       "Apply_Now": "Apply Now",
       "Open_Role": "Open Role",
-      "RECRUITMENT": "RECRUITMENT",
-      "Ready_to_Join_Our_Electrical": "Ready to Join Our Electrical Testing & Commissioning Team?",
       "Job_application": "Job application",
       "nbspnbsp": " · ",
       "Apply_for": "Apply for",
       "Close_application_modal": "Close application modal",
-      "Role_Responsibilities": "Role Responsibilities",
-      "Email_resume_to": "Email your CV and the position you’re applying for to"
+      "Role_Responsibilities": "Role Responsibilities"
     },
     "ClientsSection": {
       "TATA": "TATA",
@@ -2955,9 +2947,9 @@
     },
     "CareersPage": {
       "Careers_at_Isolative_Electricals": "Careers at Isolative Electricals",
-      "Browse_electrical_engineering_and_field": "Browse electrical engineering and field testing vacancies and submit your application to Isolative Electricals.",
+      "Browse_electrical_engineering_and_field": "Learn about electrical fieldwork at Isolative Electricals and check for openings with our team.",
       "Careers": "Careers",
-      "Join_Our_Technical_Engineering_Practice": "Join Our Technical Engineering Practice",
+      "Join_Our_Technical_Engineering_Practice": "Field engineering careers",
       "Engineering_Culture_amp_Growth": "Working on site",
       "Why_Build_Your_Career_at": "What field engineering involves",
       "We_empower_our_engineers_with": "Field roles combine practical measurements, safety checks and clear communication with the site team.",
@@ -3126,7 +3118,7 @@
     },
     "/careers": {
       "title": "Careers",
-      "description": "Browse electrical engineering and field testing vacancies and submit your application to Isolative Electricals."
+      "description": "Learn about electrical fieldwork at Isolative Electricals and check for openings with our team."
     },
     "/privacy-policy": {
       "title": "Privacy Policy",

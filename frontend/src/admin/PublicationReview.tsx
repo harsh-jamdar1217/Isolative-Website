@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Building2, ChevronLeft, ChevronRight, ClipboardCheck, RefreshCw, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Building2, Download, ChevronLeft, ChevronRight, ClipboardCheck, RefreshCw, TriangleAlert } from 'lucide-react';
 import { imageSource, managed, type Entry } from '../data/entries';
 import { publicationError, publicationRequirements } from '../data/publication.js';
 import { originalProfile } from '../data/site';
 import { message, request } from './api';
+import { reviewSheet } from './reviewSheet.js';
 import { Editor, switchgearGroups, type Row } from './Content';
 import { EntryForm } from './Website';
 
@@ -112,6 +113,18 @@ export function PublicationReview({ token }: { token: string }) {
     (status === 'all' || (status === 'flagged' ? issue : item.row.published ? status === 'published' : status === 'draft')) &&
     (!query || [title, item.row.id, issue, labels[key]].join(' ').toLowerCase().includes(query))
   );
+  function downloadReview() {
+    const csv = reviewSheet(matches.map(({ section, item, title, issue }) => ({
+      section, label: labels[section], row: item.row, title, issue,
+    })));
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'isolative-review-' + new Date().toISOString().slice(0, 10) + '.csv';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   const current = Math.min(page, Math.max(0, Math.ceil(matches.length / size) - 1));
   const start = current * size;
   const count = blockers.length + live;
@@ -144,8 +157,13 @@ export function PublicationReview({ token }: { token: string }) {
           <option value="">All sections</option>
           {sections.map(key => <option value={key} key={key}>{labels[key]}</option>)}
         </select>
+        <button disabled={!matches.length} onClick={downloadReview} aria-describedby="review-download-note">
+          <Download size={16}/>Download CSV
+        </button>
         <button onClick={() => refresh()}><RefreshCw size={16} />Refresh</button>
       </div>
+      <p id="review-download-note">The private CSV includes all {matches.length} matching listings across pages.
+        Record decisions in the file. Nothing is published.</p>
       <section className="staff-box review-list" aria-label="Website listings">
         <div className="staff-paging">
           <span role="status">{matches.length ? (start + 1) + '–' + Math.min(start + size, matches.length) + ' of ' + matches.length : 'No matching listings'}</span>

@@ -1,7 +1,8 @@
 import {apiCredentials,pcDemo,rehearsing} from '../data/staging';
 import type {PreviewMail} from '../services/rehearsal';
 import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react';
-import {ArrowUpRight, CheckCircle2, Mail} from 'lucide-react';
+import {EmailDraft} from './EmailDraft';
+import {ArrowUpRight, CheckCircle2} from 'lucide-react';
 import {loadChallenge, online, siteKey, submit} from '../services/intake';
 
 declare const __TEST_FORMS__: boolean;
@@ -12,10 +13,9 @@ type Props = {
   requestQuote?: boolean;
   recipient: string;
   application?: boolean;
-  draftUrl: string;
 };
 
-export function SubmissionForm({children,catalogId,topic,recipient,requestQuote=false,application=false,draftUrl}:Props) {
+export function SubmissionForm({children,catalogId,topic,recipient,requestQuote=false,application=false}:Props) {
   const [mails,showMails]=useState<PreviewMail[]>([]);
   const [busy,setBusy] = useState(false);
   const [receipt,setReceipt] = useState('');
@@ -112,9 +112,6 @@ export function SubmissionForm({children,catalogId,topic,recipient,requestQuote=
     <button type="button" onClick={()=>{setReceipt('');restart();}}>Start another {label}</button>
   </div>;
 
-  const draft = new URL(draftUrl);
-  const lines = [details.fullName,details.email,details.phone,details.message].filter(Boolean);
-  if (lines.length) draft.searchParams.set('body', [draft.searchParams.get('body'),...lines].filter(Boolean).join('\n'));
   function field(key:keyof typeof details) {
     return {value:details[key],onChange:(event:FormEvent<HTMLInputElement|HTMLTextAreaElement>)=>{
       setDetails({...details,[key]:event.currentTarget.value});
@@ -122,7 +119,7 @@ export function SubmissionForm({children,catalogId,topic,recipient,requestQuote=
   }
   return <form className="ie-intake" onSubmit={send} aria-busy={busy}>
     <fieldset disabled={busy}>
-      {!application && online && <div className="ie-kind" role="group" aria-label="Request type">
+      {!application && <div className="ie-kind" role="group" aria-label="Request type">
         {(['enquiry','quote'] as const).map(k=><button key={k} type="button" aria-pressed={kind===k} onClick={()=>setKind(k)}>
           {k==='quote'?'Request a quote':'General enquiry'}
         </button>)}
@@ -151,13 +148,7 @@ export function SubmissionForm({children,catalogId,topic,recipient,requestQuote=
           {busy?'Submitting…':application?'Submit application':kind==='quote'?'Send quote request':'Send enquiry'}<ArrowUpRight size={18}/>
         </button>
         {!rehearsing&&<p>Prefer email? <a href={'mailto:'+recipient}>{recipient}</a></p>}
-      </> : <>
-        <p>{application?'Attach your CV in your email app. ':''}Review and send the draft in your email app. Opening it doesn’t submit your {label}.</p>
-        <a className="action action-orange" href={draft.protocol + draft.pathname + draft.search.replaceAll('+','%20')}>
-          <Mail size={18} aria-hidden="true"/>{application?'Apply by email':'Open email draft'}
-        </a>
-        <p>Or write directly to <a href={'mailto:'+recipient}>{recipient}</a>.</p>
-      </>}
+      </> : <EmailDraft kind={kind} recipient={recipient} topic={topic} details={details}/>}
     </fieldset>
   </form>;
 }

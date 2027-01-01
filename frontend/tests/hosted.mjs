@@ -98,7 +98,13 @@ try {
   assert.equal(draft.pathname, data.profile.email);
   assert.ok(draft.searchParams.get('subject').includes(first.title));
   await page.goto('/careers/');
-  if (!data.counts.jobs) await page.getByText(/There are no open positions/).waitFor();
+  if (!data.counts.jobs) {
+    await page.getByText(/There are no open positions/).waitFor();
+    assert.equal(await page.locator('#careers button').count(), 0);
+    const hrLink = await page.getByRole('link', {name:'Contact HR'}).getAttribute('href');
+    assert.equal(new URL(hrLink).pathname, data.profile.hr_email);
+    assert.equal(await page.getByText(/Email your CV/).count(), 0);
+  }
   await page.goto('/admin/');
   await page.getByRole('button', {name:'Sign in'}).waitFor();
   assert.ok(await page.getByRole('button', {name:'Sign in'}).isEnabled());

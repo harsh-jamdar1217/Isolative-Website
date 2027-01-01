@@ -308,10 +308,24 @@ try {
   await page.getByText('2 publication blockers').waitFor();
   await page.getByText('1–15 of 53').waitFor();
   await checkLayout('publication-review');
+  async function exportReview() {
+    const event = page.waitForEvent('download');
+    await btn('Download CSV').click();
+    const download = await event;
+    assert.match(download.suggestedFilename(), /^isolative-review-.*[.]csv$/);
+    return (await readFile(await download.path(), 'utf8')).trim().split('\r\n');
+  }
+  const exported = await exportReview();
+  assert.equal(exported.length, 54);
+  assert.ok(exported.some(line => line.includes(PROJECTS_LIST[1].id)));
+  assert.ok(!exported.join('').includes('IE-ENQ-TEST000'));
   await btn('Next listings').click();
   await page.getByText('16–30 of 53').waitFor();
   await btn('Needs review 1').click();
   await page.getByText('1–1 of 1').waitFor();
+  const flagged = await exportReview();
+  assert.equal(flagged.length, 2);
+  assert.ok(flagged[1].includes(SERVICES_LIST[1].id));
   await page.getByText(SERVICES_LIST[1].title, { exact: true }).click();
   await field('Published on the website').check();
   await btn('Save changes').click();

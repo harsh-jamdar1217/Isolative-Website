@@ -16,6 +16,12 @@ The public site on `main` runs as a static React application. Node.js is needed 
 
 These screenshots use the bundled catalog. The main field engineer image is an AI-generated illustration. Homepage counts reflect the entries in the selected catalog. Confirm equipment ratings, project details and permission to display client names and logos before launch.
 
+### Preview using the published catalog
+
+[Contact on desktop](docs/design/hosted-contact.jpg) · [Contact on mobile](docs/design/hosted-contact-mobile.jpg) · [Careers on desktop](docs/design/hosted-careers.jpg) · [Careers on mobile](docs/design/hosted-careers-mobile.jpg)
+
+These views use the published company profile and 37 services. The contact form prepares a draft for the visitor to send. Careers shows the HR contact while there are no published openings.
+
 ## Run locally
 
 Use Node.js 24 and npm. From the repository root run
@@ -61,9 +67,9 @@ For an existing Supabase catalog, follow the [service category upgrade](supabase
 ## Visitor journeys
 
 - Choose a category on Services, Projects or Equipment, or search across the entire section. Category links and search terms can be shared. On Services, open **Indoor & outdoor switchgear** to browse tests by equipment type. Open a service title for its scope, related tests and a shareable link such as `/services/transformer-tan-delta`.
-- Browse services, equipment, projects and industries. The quotation link carries the chosen item to Contact. Add your contact details and project scope, then select **Open email draft**. Review and send it in your email app.
-- On Careers, choose a job, review its responsibilities and add your experience, then select **Apply by email**. Attach the CV and send it in your email app.
-- The recipient is visible for visitors without a configured email client. Phone and WhatsApp links are also available on Contact.
+- Browse services, equipment, projects and industries. The quotation link carries the chosen item to Contact. Choose **General enquiry** or **Request a quote**, select a service by category if needed and add project details. Select **Open email draft** to review and send in your email app.
+- On Careers, choose a job, review its responsibilities and add your experience, then select **Apply by email**. Attach the CV and send it in your email app. When there are no openings, use **Contact HR** for questions.
+- For webmail, use **Copy draft** on either page. If the browser blocks copying, select the draft text and copy it manually. Phone and WhatsApp links are also available on Contact.
 
 Opening a draft sends nothing. The default preview issues no reference numbers or automatic replies. Staff sign-in is disabled by default. Edit the catalog, company details, vacancies, page text and metadata in `frontend/src/data/site.json`. Store public images in `frontend/public/assets`. Rebuild to publish updates.
 
@@ -97,6 +103,8 @@ Before launch confirm the contact addresses, claims, project and client permissi
 The separate `full-stack-reference` branch preserves the previous React, Spring Boot and MySQL implementation from source snapshot `e2c8a38`. It is reference material for later design decisions. Deploy only `main`. No database contents, private environment files or upstream Git history were imported.
 
 ## Staff dashboard
+
+Editors can use **Website → Publication review → Drafts → Download CSV** for a [private review sheet and approval checklist](docs/catalog-review.md#review-private-listings-with-the-company). Downloading a sheet leaves all publication settings unchanged.
 
 [Staff dashboard guide](supabase/dashboard.md) · [Sign in](docs/design/staff-login.jpg) · [Sales inbox](docs/design/staff-inbox.jpg) · [Mobile record](docs/design/staff-mobile.jpg) · [Service editor](docs/design/staff-service.jpg)
 

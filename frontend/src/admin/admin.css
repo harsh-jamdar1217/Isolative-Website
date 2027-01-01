@@ -274,6 +274,7 @@ body:has(.staff-drawer[open]) {overflow:hidden}
 .review-stats button:hover,.review-panel button:hover,.review-list .staff-empty button:hover {background:#f1f5fa}
 .staff .review-stats button[aria-pressed=true] {box-shadow:inset 0 -3px #cf4a0a;background:#fff3ea;color:#943409}
 .staff .review-stats button[aria-pressed=true]:focus-visible {outline:3px solid #2060a2}
+#review-download-note {font-size:13px;color:#445b74;margin:-9px 0 16px;line-height:1.5}
 .review-list .staff-paging {padding:5px 12px 5px 20px}
 .review-list .staff-paging>div {display:flex}
 .review-list img {flex:none;object-fit:contain;border-radius:6px;height:48px;width:64px;background:#f3f6fa}

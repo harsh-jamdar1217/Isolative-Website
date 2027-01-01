@@ -24,6 +24,25 @@ The screenshots use synthetic records. Sign in at `/admin` with editor permissio
 
 The screen checks records visible to the signed-in editor. In the PC demo it checks temporary records only. Website library sections appear only when managed content is enabled. A passing result does not establish business approval or public access. Recheck the actual public catalog using the steps below.
 
+## Review private listings with the company
+
+Under **Website → Publication review**, choose **Drafts**. Filter by section or search if only some listings need review, then select **Download CSV**. The sheet contains all matching pages and includes each listing ID, revision, visibility, details, suggested checks and any flagged copy. It excludes staff accounts, company settings and submitted forms. Keep this file private.
+
+Record **Approve**, **Revise** or **Hold** under **Decision** and add the reviewer, date and any corrections under **Reviewer notes**. The file is for offline review only. Download a fresh sheet before publishing and compare the ID and revision. If a record has changed, review it again. Publish approved items individually in the editor.
+
+### Items to confirm before publication
+
+- **Projects** — Five listings omit voltage and five omit capacity. Ask the project lead to confirm these values or leave the missing information out of public copy. A missing rating alone does not mean the project is invalid.
+- **Equipment** — Pages 7–8 of the supplied profile identify the TESTRANO 600, TRM-104, DELTA 4110 and ERT-1501. The relay and SFRA entries do not establish the specific CMC 310, CMC 500 and FRAX99 models. Check the knee-point kit label against the SKE-5200 and SKE-VKP references, confirm the 60 kV AC / 70 kV DC Hi-Pot ratings and verify DCRM kit availability against the current inventory.
+- **Industries** — Have an engineer verify the four listings that refer to 400 kV work. Check permission for named project references.
+- **Clients** — The profile's logo page (page 11) shows 29 clients. Confirm current brand assets and permission for website use before publishing each one.
+- **Careers** — Ask HR which of the six roles are accepting applications. With no published roles, visitors see the vacancy status and a contact link for HR.
+
+| Missing project detail | Listing IDs to check |
+| --- | --- |
+| Voltage | `msedcl-pride-purple-city`, `solar-avaada-amravati-200mw`, `solar-avaada-keij-100mw`, `solar-dhotri-substation`, `sugar-shripati` |
+| Capacity | `msedcl-urjabhavan-gis`, `substation-nagothane-400kv`, `sugar-datta-india`, `sugar-jai-hind`, `sugar-rayat-athani` |
+
 ## Staging service review
 
 The eight groups after the upgrade were power transformers (6), switchgear (19), protection relays (3), motors (1), generators (1), cables (1), transformer oil (1) and solar (5). The initial category import preserved older copy on existing drafts. A later private update aligned 17 service drafts with the bundled catalog, including eight changes to test lists. All 37 service records matched the bundled content on readback. Run `npm test` in `frontend` to check the service topics from company profile pages 9–10 against the bundled activities. These tests do not certify engineering capability or the separate solar offerings. In particular, check **Current Ratio Test** under current transformers and **Voltage Ratio Test** under potential transformers. The [staff category filters](../supabase/dashboard.md#reviewing-categories) search drafts and published records.
