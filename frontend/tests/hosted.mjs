@@ -1,3 +1,4 @@
+import { rehearseHost } from './host-fixture.mjs';
 // Build with public staging data. No login, external form submissions or deployment.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -7,6 +8,7 @@ import { chromium } from 'playwright';
 import { rehearsalDir } from '../scripts/output.mjs';
 import { checkPublication, readPublicCatalog } from '../scripts/catalog.mjs';
 
+const launch = process.argv.includes('--first-launch') ? ['--first-launch'] : [];
 const staging = loadEnv('staging', process.cwd());
 const origin = 'https://release.example';
 const api = staging.VITE_SUPABASE_URL?.replace(/\/$/, '');
@@ -18,12 +20,13 @@ Object.assign(process.env, {
   VITE_TEST_FORMS: 'false', VITE_LIVE_FORMS: 'false', VITE_TURNSTILE_SITE_KEY: '',
 });
 const run = (...args) => execFileSync(process.execPath, args, { stdio:'inherit' });
-run('scripts/require-hosted.mjs', '--rehearse');
+run('scripts/require-hosted.mjs', '--rehearse', ...launch);
 const data = await readPublicCatalog(process.env, { inspect:true });
 checkPublication(data);
 await build({ build:{ outDir:rehearsalDir, emptyOutDir:true }, logLevel:'error' });
-run('scripts/pages.mjs', '--release', '--rehearse');
+run('scripts/pages.mjs', '--release', '--rehearse', ...launch);
 run('tests/release.mjs', '--rehearse');
+await rehearseHost(origin, rehearsalDir);
 const file = path => readFile(rehearsalDir + '/' + path, 'utf8');
 const sitemap = await file('sitemap.xml');
 for (const row of data.catalog) assert.ok(sitemap.includes(origin + '/services/' + row.id + '</loc>'));

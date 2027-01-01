@@ -1,3 +1,4 @@
+import {companyProfile} from './profile.js';
 import {apiCredentials, samples} from './staging';
 import {decodeEntries,managed,publishedEntries} from './entries';
 import { useSyncExternalStore } from 'react';
@@ -18,13 +19,8 @@ export type Site = Omit<typeof seed, keyof Catalog> & Catalog;
 export const defaults = seed as Site;
 
 declare const __CATALOG__: {url:string; key:string} | null;
-const {contact,tagline} = defaults.SITE_CONFIG;
-export const originalProfile = {
-  company:contact.company, tagline, address:contact.addressLines.join('\n'), phone:contact.phonePrimary,
-  alternate:contact.phoneSecondary, whatsapp:contact.whatsappDisplay, email:contact.emailPrimary,
-  hr_email:contact.emailHr, other_email:contact.emailSecondary, maps:contact.mapsUrl, linkedin:contact.linkedInUrl,
-  introduction:'Testing and diagnostics for transformers, switchgear and protection systems across India.',
-};
+const {contact} = defaults.SITE_CONFIG;
+export const originalProfile = companyProfile(defaults.SITE_CONFIG);
 export type Profile = typeof originalProfile;
 function applyProfile(p:Profile) {
   return {...defaults,introduction:p.introduction,SITE_CONFIG:{

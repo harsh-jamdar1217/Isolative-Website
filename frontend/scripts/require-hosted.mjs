@@ -1,13 +1,19 @@
-import { checkDeploymentOrigin } from './output.mjs';
-import { checkFormSettings } from './forms.mjs';
+import { readFile } from 'node:fs/promises';
 import { loadEnv } from 'vite';
+import { checkPublication, readPublicCatalog } from './catalog.mjs';
+import { checkHostedSettings, checkFirstLaunch } from './first-launch.mjs';
 
-// Guard the managed deployment before Vite can substitute bundled records.
 const env = loadEnv('production', process.cwd());
-if (!env.VITE_SUPABASE_URL?.trim() || !env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
-    env.VITE_MANAGED_CONTENT !== 'true' || env.VITE_STAFF_PORTAL !== 'true') {
-  throw new Error('Managed build requires Supabase settings, VITE_MANAGED_CONTENT=true and VITE_STAFF_PORTAL=true.');
+const firstLaunch = process.argv.includes('--first-launch');
+try {
+  checkHostedSettings(env, { firstLaunch, rehearse: process.argv.includes('--rehearse') });
+  if (process.argv.includes('--check-catalog')) {
+    const data = await readPublicCatalog(env, { inspect: true });
+    checkPublication(data);
+    if (firstLaunch) checkFirstLaunch(data, JSON.parse(await readFile('src/data/site.json', 'utf8')));
+  }
+  console.log('Hosted settings verified. Delivery mode is ' + (env.VITE_LIVE_FORMS === 'true' ? 'live forms.' : 'email drafts.'));
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
 }
-if (!process.argv.includes('--rehearse')) checkDeploymentOrigin(env.VITE_SITE_URL);
-if (env.VITE_TEST_FORMS === 'true') throw new Error('Disable VITE_TEST_FORMS for a managed deployment.');
-checkFormSettings(env);

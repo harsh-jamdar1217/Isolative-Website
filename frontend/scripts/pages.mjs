@@ -1,3 +1,4 @@
+import { checkFirstLaunch } from './first-launch.mjs';
 import { checkPublication, readPublicCatalog } from './catalog.mjs';
 import { directoryVisible } from '../src/data/publication.js';
 import { pageSchema } from '../src/data/metadata.js';
@@ -25,6 +26,7 @@ let company = SITE_CONFIG.companyName;
 if (catalogOrigin) {
   const result = await readPublicCatalog(env, { inspect: release });
   if (release) checkPublication(result);
+  if (process.argv.includes('--first-launch')) checkFirstLaunch(result, { SITE_CONFIG, SERVICES_LIST });
   company = result.profile?.company ?? company;
   catalog = result.catalog;
   counts = result.counts;
