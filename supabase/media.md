@@ -12,7 +12,7 @@ Sign in at `/admin` with a site editor account and open **Website library**. Sel
 | --- | --- |
 | Projects | Category, client, location, capacity and scope in the project list and detail view. The photo appears in the detail view. |
 | Equipment | Instrument photo, manufacturer, purpose, applications and supported tests. |
-| Client logos | Homepage logo or the client name when no logo is selected. Confirm permission before publishing either. |
+| Client logos | The homepage uses your selected logo first, then the company profile logo matched by name, then the client name. Removing an upload restores the matching profile logo. Unpublish the client to hide its card. Confirm permission before publishing either. |
 | Industries | Industry image, capabilities, equipment and associated project information. |
 | Page banners | Heading, short label, introduction and optional background on About, Services, Equipment, Industries, Projects, Careers and Contact. One override per page. Withdraw it to restore the bundled header. |
 

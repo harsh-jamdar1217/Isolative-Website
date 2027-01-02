@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useSite } from '../data/site';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -21,10 +21,9 @@ export function Hero() {
   const count = slides.length;
   const [frame, setFrame] = useState({index: 0, previous: -1, direction: 1});
   const {index, previous, direction} = frame;
-  const [paused, setPaused] = useState(false);
   const [reading, setReading] = useState(false);
   const reduced = useReducedMotion();
-  const rotating = !reduced && !paused && !reading;
+  const rotating = !reduced && !reading;
 
   useEffect(() => {
     if (!rotating) return;
@@ -73,9 +72,6 @@ export function Hero() {
         <span>0{count}</span>
       </div>
       <div className="arrows">
-        {!reduced && <button aria-label={paused ? 'Resume slides' : 'Pause slides'} onClick={() => setPaused(p => !p)}>
-          {paused ? <Play size={18}/> : <Pause size={18}/>}
-        </button>}
         <button aria-label="Previous slide" onClick={() => select((index + count - 1) % count, -1)}><ArrowLeft size={21}/></button>
         <button aria-label="Next slide" onClick={() => select((index + 1) % count, 1)}><ArrowRight size={21}/></button>
       </div>

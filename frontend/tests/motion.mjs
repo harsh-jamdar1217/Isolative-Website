@@ -23,7 +23,21 @@ export async function checkMotion(page) {
     await page.clock.fastForward(2999);
     assert.ok((await active.innerText()).includes(title));
   }
-  await hero.getByLabel('Pause slides').click();
+  assert.equal(await hero.locator('.arrows button').count(), 2);
+  assert.equal(await page.locator('#clients button').count(), 2);
+  assert.equal(await page.getByRole('button', {name:/pause|resume/i}).count(), 0);
+  const logos = track.locator('ul:first-child img');
+  const cards = await track.locator('ul:first-child li').count();
+  assert.ok(cards > 5);
+  assert.equal(await logos.count(), cards);
+  const urls = await logos.evaluateAll(nodes => Promise.all(nodes.map(async img => {
+    img.loading = 'eager';
+    await img.decode();
+    return img.alt && img.naturalWidth && img.src;
+  })));
+  assert.ok(urls.every(Boolean));
+  assert.equal(new Set(urls).size, cards);
+  await active.locator('a').first().focus();
   await page.clock.fastForward(6000);
   assert.match(await active.innerText(), /Electrical Testing/);
 
@@ -48,7 +62,7 @@ export async function checkMotion(page) {
   const resumed = await state();
   assert.ok(resumed.x < frozen.x && resumed.time - frozen.time < 1500);
   await page.emulateMedia({ reducedMotion:'reduce' });
-  await hero.getByLabel('Resume slides').waitFor({state:'detached'});
+  await page.waitForFunction(() => document.querySelector('.client-track').getAnimations()[0].playState === 'paused');
   assert.equal((await state()).state, 'paused');
   await hero.getByLabel('Next slide').click();
   await page.clock.fastForward(6000);

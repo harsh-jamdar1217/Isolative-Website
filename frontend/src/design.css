@@ -135,13 +135,19 @@ main section > .max-w-7xl,footer > .max-w-7xl { max-width:calc(min(100% - 2 * va
 .client-viewport {overflow:hidden; --visible:5; --gap:1.25rem; touch-action:pan-y pinch-zoom}
 .client-track {display:flex; width:calc((100% + var(--gap)) * var(--count) / var(--visible))}
 .client-set {display:grid; min-width:0; flex:0 0 100%; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr)}
-.client-set li {display:grid; grid-template-columns:minmax(0,1fr); place-items:center; overflow-wrap:anywhere; text-align:center; margin-right:var(--gap); height:7rem; padding:.75rem;
-  background:#f8fafc; border:1px solid var(--rule); border-radius:.75rem; overflow:hidden}
-.client-set li:hover {border-color:var(--hot); background:white}
+.client-set li {display:grid; grid-template-rows:minmax(0,1fr); grid-template-columns:minmax(0,1fr); place-items:center; overflow-wrap:anywhere; text-align:center; margin-right:var(--gap); height:7rem; padding:.75rem;
+  background:white; border:1px solid var(--rule); border-radius:.75rem; overflow:hidden; box-shadow:inset 0 -3px 0 #0b234006}
+.client-logo {width:88%; height:4.5rem; max-height:100%; object-fit:contain; margin:auto}
+.client-set li:hover {border-color:var(--hot)}
+@media (prefers-reduced-motion:no-preference) {
+  .client-logo {transition:transform .2s ease}
+  .client-set li:hover .client-logo {transform:scale(1.05)}
+}
 @media(max-width:1023px){.client-viewport {--visible:3; --gap:1rem}}
 @media(max-width:639px){
   .client-viewport {--visible:2; --gap:.75rem}
   .client-set li {height:6rem; padding:.5rem}
+  .client-logo {height:3.75rem; width:94%}
 }
 @media(max-width:1119px) {
   :root { --nav-height:74px; --gutter:5vw }

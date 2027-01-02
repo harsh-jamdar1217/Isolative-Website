@@ -50,14 +50,6 @@ export default defineConfig(({ mode, command }) => {
         if (rehearsal || (!demo && !url) || !id.replaceAll('\\', '/').endsWith('/src/data/site.json')) return;
         const data = JSON.parse(code);
         for (const key of collections) data[key] = [];
-        if (env.VITE_MANAGED_CONTENT === 'true') {
-          // The sample logo text is stored separately from the client records.
-          const labels = data.PAGE_TEXT.ClientsSection;
-          data.PAGE_TEXT.ClientsSection = Object.fromEntries(
-            ['Serving_premier_utilities_energy_developers', 'Paused', 'carousel',
-              'Slide_to_previous_logo', 'Slide_to_next_logo'].map(key => [key, labels[key]])
-          );
-        }
         return { code: JSON.stringify(data), map: null };
       },
     }],
